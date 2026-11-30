@@ -845,7 +845,7 @@ body.d1mode .hero6 .ring, body.d1mode .hero6 [data-preview] { display:none; }
 .q3c { margin:0; font-size:18px; line-height:26px; font-weight:600; color:var(--ref-color-grey-100); }
 .sl3c { display:flex; align-items:center; gap:6px; padding-top:var(--ref-spacing-xs); border-top:1px solid var(--ref-color-grey-20); font-size:var(--sys-text-style-caption-size); color:var(--ref-color-grey-80); min-width:0; } .sl3c svg { width:14px; height:14px; display:block; } .sl3c > span:last-child { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .fc3c textarea { width:100%; }
-.ac3c { display:flex; align-items:center; gap:var(--ref-spacing-xxs); flex-wrap:wrap; } .pa12 { display:flex; align-items:center; gap:var(--ref-spacing-xxs); margin-left:auto; } .fh3c .ap-avatar { flex:none; }
+.ac3c { display:flex; align-items:center; gap:var(--ref-spacing-xxs); flex-wrap:wrap; } .pa12 { display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:var(--ref-spacing-xxs); margin-left:auto; } .fh3c .ap-avatar { flex:none; }
 @media (prefers-reduced-motion:reduce) { .dk3c.in .fc3c { animation:none; } }
 </style>
 </head>
@@ -1387,7 +1387,7 @@ body.d1mode .hero6 .ring, body.d1mode .hero6 [data-preview] { display:none; }
       ${o.off ? "" : reply || like ? `<div class="ap-textarea-field autoresize"><textarea class="draft92" rows="1" data-draft="${x.id}" aria-label="Reply to ${esc(x.author)}" placeholder="${like ? "Write a comment…" : empty ? "The agent didn't draft a reply. Write yours…" : ""}">${esc(draft)}</textarea></div>` : ""}
       ${x.dm && !o.off ? `<div class="i9-dm">${ic("send")}Then sends a DM with <b>${esc(x.dm)}</b></div>` : ""}
       ${refusing ? `<div class="rf11"><label class="rf11-l" for="rf-${x.id}">Why is this not right?</label><div class="ap-textarea-field"><textarea id="rf-${x.id}" rows="2" data-rwhy="${x.id}" placeholder="Ex: we never offer discounts, the tone is too formal">${esc(S.rwhy)}</textarea></div><div class="rf11-f"><span class="cap11">${a.short} learns from it.</span><span class="sp"></span><button class="ap-button ghost grey" data-rcancel="1">Cancel</button><button class="ap-button secondary orange" data-rsend="${x.id}" ${S.rwhy.trim() ? "" : "disabled"}>Send feedback</button></div></div>`
-        : `<div class="ac3c" ${o.off ? 'inert aria-disabled="true"' : ""}>${alt ? `<button class="ap-button ghost grey" data-do="${x.id}:${alt.a}">${ic(ACT[alt.a].ic)}${ACT[alt.a].w} instead</button>` : ""}${like ? `<button class="ap-button ghost grey" data-do="${x.id}:like">${ic("heart")}Like only</button>` : ""}<span class="sp"></span><div class="pa12"><button class="ap-button stroked grey" data-dismiss="${x.id}">${ic("x")}Refuse suggestion</button>${prim}</div></div>`}
+        : `<div class="ac3c" ${o.off ? 'inert aria-disabled="true"' : ""}>${alt ? `<button class="ap-button ghost grey" data-do="${x.id}:${alt.a}">${ic(ACT[alt.a].ic)}${ACT[alt.a].w} instead</button>` : ""}<span class="sp"></span><div class="pa12"><button class="ap-button stroked grey" data-dismiss="${x.id}">${ic("x")}Refuse suggestion</button>${prim}${like ? `<button class="ap-button ghost grey" data-do="${x.id}:like">${ic("heart")}Like only</button>` : ""}</div></div>`}
     </article>`;
   }
   const deck3c = (x, total) => card3c(x, { total });

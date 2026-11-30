@@ -344,7 +344,7 @@ body.nonotes .note { display:none; }
 .q3c { margin:0; font-size:18px; line-height:26px; font-weight:600; color:var(--ref-color-grey-100); }
 .sl3c { display:flex; align-items:center; gap:6px; padding-top:12px; border-top:1px solid var(--ref-color-grey-20); font-size:var(--sys-text-style-caption-size); color:var(--ref-color-grey-80); min-width:0; } .sl3c > span:last-child { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .fc3c textarea { width:100%; }
-.ac3c { display:flex; align-items:center; gap:var(--ref-spacing-xxs); flex-wrap:wrap; } .pa12 { display:flex; align-items:center; gap:var(--ref-spacing-xxs); margin-left:auto; } .fh3c .ap-avatar { flex:none; } .ac3c .ap-button[disabled] { opacity:.45; pointer-events:none; }
+.ac3c { display:flex; align-items:center; gap:var(--ref-spacing-xxs); flex-wrap:wrap; } .pa12 { display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:var(--ref-spacing-xxs); margin-left:auto; } .fh3c .ap-avatar { flex:none; } .ac3c .ap-button[disabled] { opacity:.45; pointer-events:none; }
 .c3c { text-align:center; }
 </style>
 </head>
@@ -590,7 +590,7 @@ body.nonotes .note { display:none; }
       ? `<div class="rf11"><label class="rf11-l" for="rf11">Why is this not right?</label>
            <div class="ap-textarea-field"><textarea id="rf11" rows="2" data-rother="1" placeholder="Ex: we never reply to this kind of comment, or the tone is too formal">${esc(A.rother || "")}</textarea></div>
            <div class="rf11-f"><span class="cap">${a.n} learns from your words and applies them to messages like this one.</span><span style="flex:1"></span><button class="ap-button ghost grey" data-rback="1">Cancel</button><button class="ap-button secondary orange" data-rsave="1" ${(A.rother || "").trim() ? "" : "disabled"}>Send feedback</button></div></div>`
-      : `<div class="ac3c">${like ? `<button class="ap-button ghost grey" data-rlike="1">${ic("heart")}Like only</button>` : ""}<span style="flex:1"></span><div class="pa12"><button class="ap-button stroked grey" data-rrefuse="1">${ic("close")}Refuse suggestion</button>${prim}</div></div>`;
+      : `<div class="ac3c"><span style="flex:1"></span><div class="pa12"><button class="ap-button stroked grey" data-rrefuse="1">${ic("close")}Refuse suggestion</button>${prim}${like ? `<button class="ap-button ghost grey" data-rlike="1">${ic("heart")}Like only</button>` : ""}</div></div>`;
     return headHTML + `<div class="dk3c"><article class="fc3c">
       <div class="fh3c">${avatar(x.who, x.net, 36)}<div><b>${esc(x.who)}</b><span>${x.f || "—"} followers · ${net.n || net.s} · just now</span></div><span style="flex:1"></span>${count ? `<span class="n3c">${count}</span>` : ""}</div>
       <p class="q3c">“${esc(x.text)}”</p>
