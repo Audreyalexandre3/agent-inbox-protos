@@ -825,7 +825,11 @@ body.d1mode .hero6 .ring, body.d1mode .hero6 [data-preview] { display:none; }
 .ct3c { display:inline-flex; align-items:center; gap:var(--ref-spacing-xxs); padding:var(--ref-spacing-xxxs) var(--ref-spacing-xs); border-radius:999px; background:var(--ref-color-grey-05); font-size:var(--sys-text-style-caption-size); color:var(--ref-color-grey-80); white-space:nowrap; } .ct3c b { font-weight:700; }
 /* V12: DS toggle in the agent card header, compact Auto card, Needs you escalation, Off card */
 .tg12 { margin-left:var(--ref-spacing-xxxs); flex:none; }
-.gc3c.cmp12, .gc3c.off { align-self:start; }
+.gc3c.cmp12 { align-self:start; }
+.gc3c.off { background:var(--ref-color-grey-05); }
+.of12 { display:flex; align-items:flex-start; gap:var(--ref-spacing-xxs); font-size:var(--sys-text-style-body-size); color:var(--ref-color-grey-80); } .of12 b { color:var(--ref-color-grey-100); font-weight:700; } .of12 > .i, .of12 > i { flex:none; margin-top:2px; }
+.dk3c.off12 { opacity:.6; filter:grayscale(1); pointer-events:none; user-select:none; }
+.dk3c.off12 .ap-button { cursor:default; }
 .gc3c.off h2, .gc3c.off .av3c { opacity:.55; }
 .au12 { display:flex; align-items:center; gap:var(--ref-spacing-xxs); padding:var(--ref-spacing-xxs) var(--ref-spacing-xxs) var(--ref-spacing-xxs) var(--ref-spacing-xs); border-radius:var(--sys-border-radius-lg); background:var(--ref-color-green-10); font-size:var(--sys-text-style-body-size); color:var(--ref-color-grey-100); }
 .au12 .auic11 { flex:none; } .aut12 { min-width:0; } .aut12 b { font-weight:700; }
@@ -889,7 +893,7 @@ body.d1mode .hero6 .ring, body.d1mode .hero6 [data-preview] { display:none; }
     undo: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
     dots: '<circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/>'
   };
-  const DSI = { target: "target", chat: "single-chat-bubble", inbox: "feature-inbox", cal: "feature-publishing", chart: "feature-analytics", radio: "feature-listening", mega: "megaphone", archie: "feature-archie", book: "bookmark", plus: "plus", search: "search", bell: "bell", help: "question", send: "paper-plane", heart: "heart", eyeoff: "eye-off", trash: "trash", check: "check", x: "close", reply: "reply", pen: "pen", spark: "sparkles", right: "chevron-right", left: "arrow-left", alert: "warning", gear: "cog", tag: "tag", msg: "single-chat-bubble", dots: "more", clock: "clock", undo: "rotate-left", broom: "eye-off" };
+  const DSI = { pause: "pause", target: "target", chat: "single-chat-bubble", inbox: "feature-inbox", cal: "feature-publishing", chart: "feature-analytics", radio: "feature-listening", mega: "megaphone", archie: "feature-archie", book: "bookmark", plus: "plus", search: "search", bell: "bell", help: "question", send: "paper-plane", heart: "heart", eyeoff: "eye-off", trash: "trash", check: "check", x: "close", reply: "reply", pen: "pen", spark: "sparkles", right: "chevron-right", left: "arrow-left", alert: "warning", gear: "cog", tag: "tag", msg: "single-chat-bubble", dots: "more", clock: "clock", undo: "rotate-left", broom: "eye-off" };
   // V12: DS avatar (ap-avatar) with fake profile pictures + official network badge
   const NETI = { IG: "instagram-official", FB: "facebook-official", TT: "tiktok-official", in: "linkedin-official", LI: "linkedin-official", X: "x-official", "@": "threads-official", YT: "youtube-official" };
   const PIC = (name) => { let h = 0; for (const c of String(name)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return `https://randomuser.me/api/portraits/${h % 2 ? "women" : "men"}/${h % 90}.jpg`; };
@@ -1117,7 +1121,7 @@ body.d1mode .hero6 .ring, body.d1mode .hero6 [data-preview] { display:none; }
       Object.entries(byAct).forEach(([k, ids]) => { const e = act(ids, k, "agent"); if (e) e.typed = false; });
     }
     render();
-    toast(m === "auto" ? `${a.name} now acts on its own. Everything shows in the Log, with Undo.` : m === "off" ? `${a.name} is off. New messages stay untouched in your inbox.` : `${a.name} suggests, you approve.`);
+    toast(m === "auto" ? `${a.name} now acts on its own. Everything shows in the Log, with Undo.` : m === "off" ? `${a.name} is off. It keeps sorting messages, without suggestions.` : `${a.name} is on. It's preparing suggestions for the messages it sorted.`);
   }
   function nudgeHTML() {
     const ag = S.nudge; if (!ag || S.mode[ag] !== "suggest") return "";
@@ -1140,7 +1144,7 @@ body.d1mode .hero6 .ring, body.d1mode .hero6 [data-preview] { display:none; }
     S.scanned += 2 + Math.floor(Math.random() * 4);
     if (li < LIVE.length && Math.random() < 0.8) {
       const x = add({ ...LIVE[li++], ago: 0, followers: LIVE[li - 1].followers || 200 + Math.round(Math.random() * 900), why: LIVE[li - 1].why || "Positive comment." });
-      if (S.mode[agentOf(x)] === "off") { x.status = "skipped"; }
+      if (S.mode[agentOf(x)] === "off") { /* V12: off = still sorted here, no suggestion until it is turned back on */ }
       else if (S.mode[agentOf(x)] === "auto") { const e = act([x.id], TH[x.theme].act, "agent"); e.typed = false; }
       else { x.fresh = true; setTimeout(() => { x.fresh = false; }, 8000); const e = log({ agent: agentOf(x), icon: x.theme === "buy" ? "target" : x.theme === "question" ? "pen" : "tag", text: x.theme === "buy" ? `Spotted a buying question from ${x.author}` : x.theme === "question" ? `Drafted a reply to ${x.author}` : `Flagged 1 ${TH[x.theme].label.toLowerCase().replace(/s$/, "")} from ${x.author}`, by: "agent", count: 0 }); e.typed = false; }
     } else {
@@ -1354,7 +1358,7 @@ body.d1mode .hero6 .ring, body.d1mode .hero6 [data-preview] { display:none; }
     const th = TH[x.theme], a = AGENTS[th.agent], reply = th.act === "reply", draft = reply ? draftOf(x) : "", empty = reply && !String(draft).trim();
     const what = reply ? "Suggested reply" : th.act === "like" ? "Suggests liking it" : th.act === "delete" ? "Suggests deleting it" : "Suggests hiding it";
     const prim = reply ? `<button class="ap-button secondary orange" data-do="${x.id}:reply" data-send="${x.id}" ${empty ? "disabled" : ""}>${ic("send")}Send</button>` : `<button class="ap-button secondary orange" data-do="${x.id}:${th.act}">${ic(ACT[th.act].ic)}${ACT[th.act].w}</button>`;
-    const refusing = S.refusing === x.id;
+    const refusing = S.refusing === x.id && !o.off;
     return `<div class="im11" id="it-${x.id}">
       <div class="im11-r">${avatar(x.author, x.net, 32)}
         <div class="im11-b"><div class="im11-h"><b>${esc(x.author)}</b><span>${kf(x.followers || 0)} followers · ${rel(x.at)}</span></div><p class="im11-t">${esc(x.text)}</p></div>
@@ -1379,11 +1383,11 @@ body.d1mode .hero6 .ring, body.d1mode .hero6 [data-preview] { display:none; }
     return `<article class="fc3c ${o.sel && S.sel.has(x.id) ? "sel" : ""} ${x.fresh && o.sel ? "fresh" : ""}" id="it-${x.id}">
       <div class="fh3c">${chk}${avatar(x.author, x.net, 32)}<div><b>${esc(x.author)}</b><span>${kf(x.followers || 0)} followers · ${rel(x.at)}</span></div><span class="sp"></span>${o.theme ? `<span class="ap-status grey no-dot">${th.label}</span>` : ""}${x.fresh && o.sel ? '<span class="ap-status blue">New</span>' : ""}${o.total ? `<span class="n3c">1 of ${o.total}</span>` : ""}</div>
       <p class="q3c">“${esc(x.text)}”</p>
-      <div class="sl3c"><span style="color:${a.dot}">${ic("spark")}</span><b style="color:${a.dot}">${what}</b><span>· ${esc(why)}</span></div>
-      ${reply || like ? `<div class="ap-textarea-field autoresize"><textarea class="draft92" rows="1" data-draft="${x.id}" aria-label="Reply to ${esc(x.author)}" placeholder="${like ? "Write a comment…" : empty ? "The agent didn't draft a reply. Write yours…" : ""}">${esc(draft)}</textarea></div>` : ""}
-      ${x.dm ? `<div class="i9-dm">${ic("send")}Then sends a DM with <b>${esc(x.dm)}</b></div>` : ""}
+      ${o.off ? `<div class="sl3c"><span>${ic("spark")}</span><b>No suggestion while ${a.short} is off</b></div>` : `<div class="sl3c"><span style="color:${a.dot}">${ic("spark")}</span><b style="color:${a.dot}">${what}</b><span>· ${esc(why)}</span></div>`}
+      ${o.off ? "" : reply || like ? `<div class="ap-textarea-field autoresize"><textarea class="draft92" rows="1" data-draft="${x.id}" aria-label="Reply to ${esc(x.author)}" placeholder="${like ? "Write a comment…" : empty ? "The agent didn't draft a reply. Write yours…" : ""}">${esc(draft)}</textarea></div>` : ""}
+      ${x.dm && !o.off ? `<div class="i9-dm">${ic("send")}Then sends a DM with <b>${esc(x.dm)}</b></div>` : ""}
       ${refusing ? `<div class="rf11"><label class="rf11-l" for="rf-${x.id}">Why is this not right?</label><div class="ap-textarea-field"><textarea id="rf-${x.id}" rows="2" data-rwhy="${x.id}" placeholder="Ex: we never offer discounts, the tone is too formal">${esc(S.rwhy)}</textarea></div><div class="rf11-f"><span class="cap11">${a.short} learns from it.</span><span class="sp"></span><button class="ap-button ghost grey" data-rcancel="1">Cancel</button><button class="ap-button secondary orange" data-rsend="${x.id}" ${S.rwhy.trim() ? "" : "disabled"}>Send feedback</button></div></div>`
-        : `<div class="ac3c">${alt ? `<button class="ap-button ghost grey" data-do="${x.id}:${alt.a}">${ic(ACT[alt.a].ic)}${ACT[alt.a].w} instead</button>` : ""}${like ? `<button class="ap-button ghost grey" data-do="${x.id}:like">${ic("heart")}Like only</button>` : ""}<span class="sp"></span><div class="pa12"><button class="ap-button stroked grey" data-dismiss="${x.id}">${ic("x")}Refuse suggestion</button>${prim}</div></div>`}
+        : `<div class="ac3c" ${o.off ? 'inert aria-disabled="true"' : ""}>${alt ? `<button class="ap-button ghost grey" data-do="${x.id}:${alt.a}">${ic(ACT[alt.a].ic)}${ACT[alt.a].w} instead</button>` : ""}${like ? `<button class="ap-button ghost grey" data-do="${x.id}:like">${ic("heart")}Like only</button>` : ""}<span class="sp"></span><div class="pa12"><button class="ap-button stroked grey" data-dismiss="${x.id}">${ic("x")}Refuse suggestion</button>${prim}</div></div>`}
     </article>`;
   }
   const deck3c = (x, total) => card3c(x, { total });
@@ -1416,7 +1420,8 @@ body.d1mode .hero6 .ring, body.d1mode .hero6 [data-preview] { display:none; }
       const ghead = `<div class="gh3c"><span class="av3c" style="background:${a.dot}">${ic(a.icon)}</span><h2>${TITLE[id]}</h2>${m === "suggest" ? `<span class="lk3c">${xs.length} waiting</span>` : ""}<span class="sp"></span>${counter}<button class="ap-button ghost grey of3c" data-go="${id}"><span>Open feed</span><i class="ap-icon-arrow-right"></i></button><button class="ap-icon-button ghost cog" data-go="${id}" data-tab="config" title="Agent configuration" aria-label="${a.name} configuration">${ic("gear")}</button>${onoff}</div>`;
       let gb;
       if (m === "auto") gb = `<div class="au12"><span class="auic11">${ic("bolt")}</span><span class="aut12"><b>${done} handled</b> on its own</span><span class="sp"></span><button class="ap-button ghost grey" data-go="${id}">See log</button><button class="ap-button ghost grey" data-mode="${id}:suggest">Back to Suggest</button></div>${xs.length ? `<div class="nd12"><span class="ap-status orange">Needs you · ${xs.length}</span><span class="cap11">${a.short} didn't have an answer for ${xs.length === 1 ? "this one" : "these"}.</span></div><div class="dk3c ${S.anim === id ? "in" : ""}">${deck3c(xs[0], xs.length)}${xs.length > 1 ? '<i class="e1"></i>' : ""}</div>` : ""}`;
-      else if (m === "off") gb = `<p class="cap11 gm11">New messages stay untouched in your inbox.</p>`;
+      else if (m === "off") { const sorted = items.filter((x) => x.status === "pending" && agentOf(x) === id).sort((p, q) => q.at - p.at);
+        gb = `<div class="of12">${ic("pause")}<span><b>${a.short} is off but keeps sorting.</b> ${sorted.length ? `${sorted.length} message${sorted.length === 1 ? "" : "s"} sorted here. ` : ""}Turn it on to get suggestions again.</span></div>${sorted.length ? `<div class="dk3c off12">${card3c(sorted[0], { total: sorted.length, off: true })}${sorted.length > 1 ? '<i class="e1"></i><i class="e2"></i>' : ""}</div>` : ""}`; }
       else if (!xs.length) gb = `<p class="cap11 gm11">All caught up. New suggestions show up here.</p>`;
       else gb = `<div class="dk3c ${S.anim === id ? "in" : ""}">${deck3c(xs[0], xs.length)}<i class="e1"></i><i class="e2"></i></div>`;
       return `<section class="tr11s gc3c ${m} ${m === "auto" && !xs.length ? "cmp12" : ""}" id="sec-${id === "lead" ? "leads" : id}">${ghead}${gb}</section>`;
