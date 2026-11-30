@@ -344,7 +344,7 @@ body.nonotes .note { display:none; }
 .q3c { margin:0; font-size:18px; line-height:26px; font-weight:600; color:var(--ref-color-grey-100); }
 .sl3c { display:flex; align-items:center; gap:6px; padding-top:12px; border-top:1px solid var(--ref-color-grey-20); font-size:var(--sys-text-style-caption-size); color:var(--ref-color-grey-80); min-width:0; } .sl3c > span:last-child { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .fc3c textarea { width:100%; }
-.ac3c { display:flex; align-items:center; gap:6px; flex-wrap:wrap; } .ac3c .ap-button[disabled] { opacity:.45; pointer-events:none; }
+.ac3c { display:flex; align-items:center; gap:var(--ref-spacing-xxs); flex-wrap:wrap; } .pa12 { display:flex; align-items:center; gap:var(--ref-spacing-xxs); margin-left:auto; } .fh3c .ap-avatar { flex:none; } .ac3c .ap-button[disabled] { opacity:.45; pointer-events:none; }
 .c3c { text-align:center; }
 </style>
 </head>
@@ -357,6 +357,11 @@ body.nonotes .note { display:none; }
   const $ = (s) => document.querySelector(s);
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const ic = (n) => `<i class="ap-icon-${n}"></i>`;
+  // V12: DS avatar (ap-avatar) with fake profile pictures + official network badge
+  const NETI = { IG: "instagram-official", FB: "facebook-official", TT: "tiktok-official", in: "linkedin-official", LI: "linkedin-official", X: "x-official", "@": "threads-official", YT: "youtube-official" };
+  const PIC = (name) => { let h = 0; for (const c of String(name)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return `https://randomuser.me/api/portraits/${h % 2 ? "women" : "men"}/${h % 90}.jpg`; };
+  const avatar = (name, net, size = 32) => `<span class="ap-avatar size-${size}"><img src="${PIC(name)}" alt="" loading="lazy"><span class="ap-avatar-network"><i class="ap-icon-${NETI[net] || "instagram-official"}"></i></span></span>`;
+
   const params = new URLSearchParams(location.search);
 
   // ---------- flow
@@ -578,16 +583,16 @@ body.nonotes .note { display:none; }
     const ini = x.who.replace(/[^A-Za-zÀ-ÿ ._&]/g, "").split(/[ ._&]/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join("") || "?";
     const editable = x.act === "reply" || like, text = A.rtext ?? draftFor(x), empty = editable && !text.trim();
     const what = like ? "Suggests liking it and replying" : REAL_WHAT[x.act].replace(" this comment", " it");
-    const prim = like ? `<button class="ap-button stroked grey" data-rlike="1">${ic("heart")}Like only</button><button class="ap-button primary orange" data-rdo="1" ${empty ? "disabled" : ""}>${ic("heart")}Accept suggestion</button>`
-      : x.act === "reply" ? `<button class="ap-button primary orange" data-rdo="1" ${empty ? "disabled" : ""}>${ic("paper-plane")}Accept suggestion</button>`
-      : `<button class="ap-button primary orange" data-rdo="1">${ic(REAL_ACT[x.act][0])}Accept suggestion</button>`;
+    const prim = like ? `<button class="ap-button primary orange" data-rdo="1" ${empty ? "disabled" : ""}>${ic("check")}Accept suggestion</button>`
+      : x.act === "reply" ? `<button class="ap-button primary orange" data-rdo="1" ${empty ? "disabled" : ""}>${ic("check")}Accept suggestion</button>`
+      : `<button class="ap-button primary orange" data-rdo="1">${ic("check")}Accept suggestion</button>`;
     const acts = A.refusing
       ? `<div class="rf11"><label class="rf11-l" for="rf11">Why is this not right?</label>
            <div class="ap-textarea-field"><textarea id="rf11" rows="2" data-rother="1" placeholder="Ex: we never reply to this kind of comment, or the tone is too formal">${esc(A.rother || "")}</textarea></div>
            <div class="rf11-f"><span class="cap">${a.n} learns from your words and applies them to messages like this one.</span><span style="flex:1"></span><button class="ap-button ghost grey" data-rback="1">Cancel</button><button class="ap-button secondary orange" data-rsave="1" ${(A.rother || "").trim() ? "" : "disabled"}>Send feedback</button></div></div>`
-      : `<div class="ac3c"><button class="ap-button stroked grey" data-rrefuse="1">${ic("close")}Refuse suggestion</button><span style="flex:1"></span>${prim}</div>`;
+      : `<div class="ac3c">${like ? `<button class="ap-button ghost grey" data-rlike="1">${ic("heart")}Like only</button>` : ""}<span style="flex:1"></span><div class="pa12"><button class="ap-button stroked grey" data-rrefuse="1">${ic("close")}Refuse suggestion</button>${prim}</div></div>`;
     return headHTML + `<div class="dk3c"><article class="fc3c">
-      <div class="fh3c"><span class="sc9-av">${esc(ini)}<span class="nb9" style="background:${net.c}">${net.s}</span></span><div><b>${esc(x.who)}</b><span>${x.f || "—"} followers · ${net.n || net.s} · just now</span></div><span style="flex:1"></span>${count ? `<span class="n3c">${count}</span>` : ""}</div>
+      <div class="fh3c">${avatar(x.who, x.net, 36)}<div><b>${esc(x.who)}</b><span>${x.f || "—"} followers · ${net.n || net.s} · just now</span></div><span style="flex:1"></span>${count ? `<span class="n3c">${count}</span>` : ""}</div>
       <p class="q3c">“${esc(x.text)}”</p>
       <div class="sl3c"><span style="color:${a.c}">${ic("sparkles")}</span><b style="color:${a.c}">${what}</b><span>· ${esc(x.why)}</span></div>
       ${editable ? `<div class="ap-textarea-field"><textarea class="rt" rows="2" data-rtext="1" placeholder="${like ? "Write a comment…" : empty ? "The agent didn't draft a reply. Write yours…" : ""}">${esc(text)}</textarea></div>` : ""}

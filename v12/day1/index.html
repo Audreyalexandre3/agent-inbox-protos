@@ -818,7 +818,7 @@ body.d1mode .hero6 .ring, body.d1mode .hero6 [data-preview] { display:none; }
 .av3c { width:28px; height:28px; border-radius:var(--sys-border-radius-md); display:grid; place-items:center; color:var(--ref-color-white); flex:none; } .av3c svg { width:14px; height:14px; }
 .lk3c { padding-left:2px; font-size:var(--sys-text-style-body-size); color:var(--ref-color-grey-80); white-space:nowrap; }
 .gc3c { container-type:inline-size; } .of3c { white-space:nowrap; flex:none; }
-@container (max-width:680px) { .lk3c { display:none; } } @container (max-width:600px) { .ct3c .pp11 { display:none; } } .gh3c h2 { min-width:0; overflow:hidden; text-overflow:ellipsis; } @container (max-width:470px) { .ct3c b { display:none; } }
+@container (max-width:680px) { .lk3c { display:none; } } @container (max-width:600px) { .ct3c .pp11 { display:none; } } .gh3c h2 { min-width:0; overflow:hidden; text-overflow:ellipsis; } @container (max-width:480px) { .ct3c b { display:none; } .ct3c .pp11 { display:inline-flex; } .pa12 { width:100%; } .pa12 .ap-button { flex:1; justify-content:center; } }
 .sc9-list .fc3c { box-shadow:none; } .sc9-list { display:flex; flex-direction:column; gap:var(--ref-spacing-xs); }
 .fc3c.sel { border-color:var(--ref-color-electric-blue-100); } .fc3c.fresh { border-color:var(--ref-color-electric-blue-40); }
 .fc3c .sc9-chk { margin-right:2px; }
@@ -830,7 +830,7 @@ body.d1mode .hero6 .ring, body.d1mode .hero6 [data-preview] { display:none; }
 .au12 { display:flex; align-items:center; gap:var(--ref-spacing-xxs); padding:var(--ref-spacing-xxs) var(--ref-spacing-xxs) var(--ref-spacing-xxs) var(--ref-spacing-xs); border-radius:var(--sys-border-radius-lg); background:var(--ref-color-green-10); font-size:var(--sys-text-style-body-size); color:var(--ref-color-grey-100); }
 .au12 .auic11 { flex:none; } .aut12 { min-width:0; } .aut12 b { font-weight:700; }
 .nd12 { display:flex; align-items:center; gap:var(--ref-spacing-xxs); flex-wrap:wrap; }
-@container (max-width:440px) { .of3c span { display:none; } } @container (max-width:480px) { .au12 { flex-wrap:wrap; } }
+@container (max-width:500px) { .of3c span { display:none; } } @container (max-width:480px) { .au12 { flex-wrap:wrap; } }
 .ct3c .pp11 { gap:3px; } .ct3c .pp11 i { width:6px; height:6px; border-radius:50%; background:var(--ref-color-grey-40); } .ct3c .pp11 i.f { background:var(--ref-color-green-100); }
 .dk3c { display:flex; flex-direction:column; align-items:center; }
 .dk3c > i { display:block; height:7px; border:1px solid var(--ref-color-grey-20); border-top:0; border-radius:0 0 10px 10px; background:var(--ref-color-white); }
@@ -841,7 +841,7 @@ body.d1mode .hero6 .ring, body.d1mode .hero6 [data-preview] { display:none; }
 .q3c { margin:0; font-size:18px; line-height:26px; font-weight:600; color:var(--ref-color-grey-100); }
 .sl3c { display:flex; align-items:center; gap:6px; padding-top:var(--ref-spacing-xs); border-top:1px solid var(--ref-color-grey-20); font-size:var(--sys-text-style-caption-size); color:var(--ref-color-grey-80); min-width:0; } .sl3c svg { width:14px; height:14px; display:block; } .sl3c > span:last-child { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .fc3c textarea { width:100%; }
-.ac3c { display:flex; align-items:center; gap:var(--ref-spacing-xxs); flex-wrap:wrap; }
+.ac3c { display:flex; align-items:center; gap:var(--ref-spacing-xxs); flex-wrap:wrap; } .pa12 { display:flex; align-items:center; gap:var(--ref-spacing-xxs); margin-left:auto; } .fh3c .ap-avatar { flex:none; }
 @media (prefers-reduced-motion:reduce) { .dk3c.in .fc3c { animation:none; } }
 </style>
 </head>
@@ -890,6 +890,10 @@ body.d1mode .hero6 .ring, body.d1mode .hero6 [data-preview] { display:none; }
     dots: '<circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/>'
   };
   const DSI = { target: "target", chat: "single-chat-bubble", inbox: "feature-inbox", cal: "feature-publishing", chart: "feature-analytics", radio: "feature-listening", mega: "megaphone", archie: "feature-archie", book: "bookmark", plus: "plus", search: "search", bell: "bell", help: "question", send: "paper-plane", heart: "heart", eyeoff: "eye-off", trash: "trash", check: "check", x: "close", reply: "reply", pen: "pen", spark: "sparkles", right: "chevron-right", left: "arrow-left", alert: "warning", gear: "cog", tag: "tag", msg: "single-chat-bubble", dots: "more", clock: "clock", undo: "rotate-left", broom: "eye-off" };
+  // V12: DS avatar (ap-avatar) with fake profile pictures + official network badge
+  const NETI = { IG: "instagram-official", FB: "facebook-official", TT: "tiktok-official", in: "linkedin-official", LI: "linkedin-official", X: "x-official", "@": "threads-official", YT: "youtube-official" };
+  const PIC = (name) => { let h = 0; for (const c of String(name)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return `https://randomuser.me/api/portraits/${h % 2 ? "women" : "men"}/${h % 90}.jpg`; };
+  const avatar = (name, net, size = 32) => `<span class="ap-avatar size-${size}"><img src="${PIC(name)}" alt="" loading="lazy"><span class="ap-avatar-network"><i class="ap-icon-${NETI[net] || "instagram-official"}"></i></span></span>`;
   const ic = (n) => DSI[n] ? `<i class="ap-icon-${DSI[n]}"></i>` : `<svg class="i" viewBox="0 0 24 24">${P[n] || ""}</svg>`;
 
   // ---------- agents and themes
@@ -1352,7 +1356,7 @@ body.d1mode .hero6 .ring, body.d1mode .hero6 [data-preview] { display:none; }
     const prim = reply ? `<button class="ap-button secondary orange" data-do="${x.id}:reply" data-send="${x.id}" ${empty ? "disabled" : ""}>${ic("send")}Send</button>` : `<button class="ap-button secondary orange" data-do="${x.id}:${th.act}">${ic(ACT[th.act].ic)}${ACT[th.act].w}</button>`;
     const refusing = S.refusing === x.id;
     return `<div class="im11" id="it-${x.id}">
-      <div class="im11-r"><span class="sc9-av sm">${initials(x.author)}<span class="net ${x.net}">${x.net}</span></span>
+      <div class="im11-r">${avatar(x.author, x.net, 32)}
         <div class="im11-b"><div class="im11-h"><b>${esc(x.author)}</b><span>${kf(x.followers || 0)} followers · ${rel(x.at)}</span></div><p class="im11-t">${esc(x.text)}</p></div>
         <div class="im11-a">${refusing ? "" : `${prim}<button class="ap-icon-button stroked" data-dismiss="${x.id}" title="Refuse" aria-label="Refuse">${ic("x")}</button>`}</div></div>
       <div class="im11-s"><div class="im11-l">${ic("spark")}<span>${what}</span><span class="im11-w">· ${esc(x.why)}</span></div>
@@ -1366,20 +1370,20 @@ body.d1mode .hero6 .ring, body.d1mode .hero6 [data-preview] { display:none; }
     const th = TH[x.theme], a = AGENTS[th.agent], reply = th.act === "reply", like = th.act === "like", draft = reply || like ? draftOf(x) : "", empty = reply && !String(draft).trim();
     const what = reply ? "Suggested reply" : like ? "Suggests liking it and replying" : th.act === "delete" ? "Suggests deleting it" : "Suggests hiding it";
     const why = x.needs ? cap(x.needs.split(": ")[1] || x.why) : x.why;
-    const prim = like ? `<button class="ap-button stroked grey" data-do="${x.id}:like">${ic("heart")}Like only</button><button class="ap-button primary orange" data-likerep="${x.id}" data-send="${x.id}" ${String(draft).trim() ? "" : "disabled"}>${ic("heart")}Accept suggestion</button>`
-      : reply ? `<button class="ap-button primary orange" data-do="${x.id}:reply" data-send="${x.id}" ${empty ? "disabled" : ""}>${ic("send")}Accept suggestion</button>`
-      : `<button class="ap-button primary orange" data-do="${x.id}:${th.act}">${ic(ACT[th.act].ic)}Accept suggestion</button>`;
+    const prim = like ? `<button class="ap-button primary orange" data-likerep="${x.id}" data-send="${x.id}" ${String(draft).trim() ? "" : "disabled"}>${ic("check")}Accept suggestion</button>`
+      : reply ? `<button class="ap-button primary orange" data-do="${x.id}:reply" data-send="${x.id}" ${empty ? "disabled" : ""}>${ic("check")}Accept suggestion</button>`
+      : `<button class="ap-button primary orange" data-do="${x.id}:${th.act}">${ic("check")}Accept suggestion</button>`;
     const alt = o.alt ? th.bulk.find((q) => q.a !== th.act && q.a !== "reply" && q.a !== "like") : null;
     const refusing = S.refusing === x.id;
     const chk = o.sel ? `<label class="ap-checkbox-container sc9-chk" title="Select"><input type="checkbox" data-sel="${x.id}" ${S.sel.has(x.id) ? "checked" : ""} aria-label="Select ${esc(x.author)}"><i></i><span></span></label>` : "";
     return `<article class="fc3c ${o.sel && S.sel.has(x.id) ? "sel" : ""} ${x.fresh && o.sel ? "fresh" : ""}" id="it-${x.id}">
-      <div class="fh3c">${chk}<span class="sc9-av sm">${initials(x.author)}<span class="net ${x.net}">${x.net}</span></span><div><b>${esc(x.author)}</b><span>${kf(x.followers || 0)} followers · ${rel(x.at)}</span></div><span class="sp"></span>${o.theme ? `<span class="ap-status grey no-dot">${th.label}</span>` : ""}${x.fresh && o.sel ? '<span class="ap-status blue">New</span>' : ""}${o.total ? `<span class="n3c">1 of ${o.total}</span>` : ""}</div>
+      <div class="fh3c">${chk}${avatar(x.author, x.net, 32)}<div><b>${esc(x.author)}</b><span>${kf(x.followers || 0)} followers · ${rel(x.at)}</span></div><span class="sp"></span>${o.theme ? `<span class="ap-status grey no-dot">${th.label}</span>` : ""}${x.fresh && o.sel ? '<span class="ap-status blue">New</span>' : ""}${o.total ? `<span class="n3c">1 of ${o.total}</span>` : ""}</div>
       <p class="q3c">“${esc(x.text)}”</p>
       <div class="sl3c"><span style="color:${a.dot}">${ic("spark")}</span><b style="color:${a.dot}">${what}</b><span>· ${esc(why)}</span></div>
       ${reply || like ? `<div class="ap-textarea-field autoresize"><textarea class="draft92" rows="1" data-draft="${x.id}" aria-label="Reply to ${esc(x.author)}" placeholder="${like ? "Write a comment…" : empty ? "The agent didn't draft a reply. Write yours…" : ""}">${esc(draft)}</textarea></div>` : ""}
       ${x.dm ? `<div class="i9-dm">${ic("send")}Then sends a DM with <b>${esc(x.dm)}</b></div>` : ""}
       ${refusing ? `<div class="rf11"><label class="rf11-l" for="rf-${x.id}">Why is this not right?</label><div class="ap-textarea-field"><textarea id="rf-${x.id}" rows="2" data-rwhy="${x.id}" placeholder="Ex: we never offer discounts, the tone is too formal">${esc(S.rwhy)}</textarea></div><div class="rf11-f"><span class="cap11">${a.short} learns from it.</span><span class="sp"></span><button class="ap-button ghost grey" data-rcancel="1">Cancel</button><button class="ap-button secondary orange" data-rsend="${x.id}" ${S.rwhy.trim() ? "" : "disabled"}>Send feedback</button></div></div>`
-        : `<div class="ac3c"><button class="ap-button stroked grey" data-dismiss="${x.id}">${ic("x")}Refuse suggestion</button>${alt ? `<button class="ap-button ghost grey" data-do="${x.id}:${alt.a}">${ic(ACT[alt.a].ic)}${ACT[alt.a].w} instead</button>` : ""}<span class="sp"></span>${prim}</div>`}
+        : `<div class="ac3c">${alt ? `<button class="ap-button ghost grey" data-do="${x.id}:${alt.a}">${ic(ACT[alt.a].ic)}${ACT[alt.a].w} instead</button>` : ""}${like ? `<button class="ap-button ghost grey" data-do="${x.id}:like">${ic("heart")}Like only</button>` : ""}<span class="sp"></span><div class="pa12"><button class="ap-button stroked grey" data-dismiss="${x.id}">${ic("x")}Refuse suggestion</button>${prim}</div></div>`}
     </article>`;
   }
   const deck3c = (x, total) => card3c(x, { total });
