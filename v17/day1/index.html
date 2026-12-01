@@ -1045,6 +1045,16 @@ body.d1mode .hero6 .ring, body.d1mode .hero6 [data-preview] { display:none; }
 .as17-st span { display:inline-flex; align-items:center; gap:4px; }
 .as17-st b { color:var(--ref-color-grey-100); }
 @media (max-width:1100px) { .ex17 { grid-template-columns:1fr; } .as17-img { max-height:220px; aspect-ratio:16/9; } }
+
+/* V17 ?post=small: lighter post panel (a quarter, thumbnail next to the caption) */
+body.ps17 .ex17 { grid-template-columns:minmax(0,3fr) minmax(240px,1fr); }
+body.ps17 .as17-body { display:flex; gap:var(--ref-spacing-xs); align-items:flex-start; }
+body.ps17 .as17-img { width:72px; height:90px; aspect-ratio:auto; flex:none; border-radius:var(--sys-border-radius-md); }
+body.ps17 .as17-vid { left:4px; top:4px; font-size:10px; padding:1px 4px; }
+body.ps17 .as17-cap { font-size:var(--sys-text-style-caption-size); -webkit-line-clamp:5; }
+body.ps17 .as17-av { width:32px; height:32px; }
+body.ps17 .as17-hd b { font-size:var(--sys-text-style-caption-size); }
+body:not(.ps17) .as17-body { display:flex; flex-direction:column; gap:var(--ref-spacing-xs); }
 </style>
 </head>
 <body>
@@ -1742,8 +1752,8 @@ body.d1mode .hero6 .ring, body.d1mode .hero6 [data-preview] { display:none; }
     const c = ctxOf(x);
     if (c.kind === "comment") { const p = POST[c.post], k = items.filter((i) => ctxOf(i).post === p.id).length;
       return `<aside class="as17"><div class="as17-hd"><span class="as17-av">H<span class="net ${p.net}">${p.net}</span></span><div><b>Halden &amp; Co</b><span>@halden.co · ${NETL[p.net] || p.net} · ${rel(NOW - p.ago * MIN)} ago</span></div></div>
-        <div class="as17-img">${postArt(p)}${p.video ? '<span class="as17-vid">Video</span>' : ""}</div>
-        <p class="as17-cap">${esc(p.cap)}</p>
+        <div class="as17-body"><div class="as17-img">${postArt(p)}${p.video ? '<span class="as17-vid">Video</span>' : ""}</div>
+        <p class="as17-cap">${esc(p.cap)}</p></div>
         <div class="as17-st"><span>${ic("heart")}<b>${p.likes.toLocaleString("en")}</b> likes</span><span><i class="ap-icon-single-chat-bubble"></i><b>${p.com}</b> comments</span></div>
         <a href="#" class="ap-link standalone small" data-go="post:${p.id}">${k} to handle on this post<i class="ap-icon-arrow-right"></i></a></aside>`; }
     if (c.kind === "dm") return `<aside class="as17"><div class="as17-hd">${avatar(x.author, x.net, 40)}<div><b>${esc(x.author)}</b><span>${kf(x.followers || 0)} followers · DM on ${NETL[x.net] || "Instagram"}</span></div></div><p class="as17-cap">${esc(HIST[x.author] || "First message from them")}</p><div class="as17-st"><span><b>${c.thread.length + 1}</b> messages in this conversation</span></div><a href="#" class="ap-link standalone small" data-ctx="${x.id}">Open conversation<i class="ap-icon-arrow-right"></i></a></aside>`;
@@ -2161,6 +2171,7 @@ body.d1mode .hero6 .ring, body.d1mode .hero6 [data-preview] { display:none; }
   }, true);
   addEventListener("resize", drawTour);
 
+  if (QP.get("post") === "small") document.body.classList.add("ps17");
   // ?states=1: preset to show every row state at once (ready for Auto, Auto with Needs you, Auto clear, Off)
   if (QP.get("states") === "1") {
     S.rev.support = 12; S.ok.support = 11;
