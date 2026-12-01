@@ -1026,6 +1026,25 @@ body.d1mode .hero6 .ring, body.d1mode .hero6 [data-preview] { display:none; }
 .as17-m { font-size:11px; color:var(--ref-color-grey-80); }
 .rd17 { display:flex; align-items:center; gap:var(--ref-spacing-xs); padding:var(--ref-spacing-xs) var(--ref-spacing-sm); background:var(--ref-color-green-05, #eefaf2); border-radius:var(--sys-border-radius-lg); font-size:var(--sys-text-style-body-size); }
 @media (max-width:1180px) { .cx17 { display:none; } .ex17 { grid-template-columns:1fr; } .as17 { position:static; } }
+
+/* V17.1: centered max width, bigger post reminder (1/3) */
+.ov6 { max-width:1240px; width:100%; margin:0 auto; box-sizing:border-box; }
+.ex17 { grid-template-columns:minmax(0,2fr) minmax(280px,1fr); gap:var(--ref-spacing-md); }
+.as17 { gap:var(--ref-spacing-xs); padding:var(--ref-spacing-sm); background:var(--ref-color-white); }
+.as17-hd { display:flex; align-items:center; gap:var(--ref-spacing-xs); min-width:0; }
+.as17-hd > div { display:flex; flex-direction:column; min-width:0; }
+.as17-hd b { color:var(--ref-color-grey-100); font-size:var(--sys-text-style-body-size); }
+.as17-hd span { font-size:var(--sys-text-style-caption-size); color:var(--ref-color-grey-80); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.as17-av { position:relative; width:40px; height:40px; border-radius:50%; background:var(--ref-color-grey-150); color:var(--ref-color-white); display:grid; place-items:center; font-weight:700; flex:none; }
+.as17-av .net { position:absolute; right:-3px; bottom:-3px; }
+.as17-img { position:relative; aspect-ratio:4/5; max-height:320px; border-radius:var(--sys-border-radius-lg); overflow:hidden; }
+.as17-img svg { width:100%; height:100%; display:block; }
+.as17-vid { position:absolute; left:8px; top:8px; background:rgba(0,0,0,.55); color:#fff; font-size:11px; padding:2px 6px; border-radius:var(--sys-border-radius-md); }
+.as17-cap { margin:0; font-size:var(--sys-text-style-body-size); color:var(--ref-color-grey-100); display:-webkit-box; -webkit-line-clamp:4; -webkit-box-orient:vertical; overflow:hidden; }
+.as17-st { display:flex; gap:var(--ref-spacing-sm); font-size:var(--sys-text-style-caption-size); color:var(--ref-color-grey-80); }
+.as17-st span { display:inline-flex; align-items:center; gap:4px; }
+.as17-st b { color:var(--ref-color-grey-100); }
+@media (max-width:1100px) { .ex17 { grid-template-columns:1fr; } .as17-img { max-height:220px; aspect-ratio:16/9; } }
 </style>
 </head>
 <body>
@@ -1665,7 +1684,7 @@ body.d1mode .hero6 .ring, body.d1mode .hero6 [data-preview] { display:none; }
   }
   const deck3c = (x, total) => card3c(x, { total });
   function day1Train() {
-    if (COMPACT && (S.open11 === undefined || (S.open11 && S.mode[S.open11] === "suggest" && !pend((x) => agentOf(x) === S.open11).length && rateOf(S.open11) < RATE))) S.open11 = nextOpen();
+    if (COMPACT && !S.opn) S.opn = new Set([nextOpen()].filter(Boolean));
     const html = `<div class="tr11 ${COMPACT ? "cmp" : ""} ${GRID ? "grd" : ""}">${ORDER11.map(trainSec).join("")}</div>`; S.anim = null; return html;
   }
   function trainSec(id) {
@@ -1722,13 +1741,17 @@ body.d1mode .hero6 .ring, body.d1mode .hero6 [data-preview] { display:none; }
   function ctxAside(x) {
     const c = ctxOf(x);
     if (c.kind === "comment") { const p = POST[c.post], k = items.filter((i) => ctxOf(i).post === p.id).length;
-      return `<aside class="as17"><span class="as17-l">On your ${p.video ? "video" : "post"} · ${NETL[p.net] || p.net}</span><div class="as17-p"><span class="th17 lg">${postArt(p)}</span><p>${esc(p.cap)}</p></div><span class="as17-m">${rel(NOW - p.ago * MIN)} ago · ${p.likes.toLocaleString("en")} likes · ${p.com} comments</span><a href="#" class="ap-link standalone small" data-go="post:${p.id}">${k} on this post<i class="ap-icon-arrow-right"></i></a></aside>`; }
-    if (c.kind === "dm") return `<aside class="as17"><span class="as17-l">DM on ${NETL[x.net] || "Instagram"}</span><p class="as17-h">${esc(HIST[x.author] || "First message from them")}</p><span class="as17-m">${kf(x.followers || 0)} followers · ${c.thread.length + 1} messages</span><a href="#" class="ap-link standalone small" data-ctx="${x.id}">Open conversation<i class="ap-icon-arrow-right"></i></a></aside>`;
+      return `<aside class="as17"><div class="as17-hd"><span class="as17-av">H<span class="net ${p.net}">${p.net}</span></span><div><b>Halden &amp; Co</b><span>@halden.co · ${NETL[p.net] || p.net} · ${rel(NOW - p.ago * MIN)} ago</span></div></div>
+        <div class="as17-img">${postArt(p)}${p.video ? '<span class="as17-vid">Video</span>' : ""}</div>
+        <p class="as17-cap">${esc(p.cap)}</p>
+        <div class="as17-st"><span>${ic("heart")}<b>${p.likes.toLocaleString("en")}</b> likes</span><span><i class="ap-icon-single-chat-bubble"></i><b>${p.com}</b> comments</span></div>
+        <a href="#" class="ap-link standalone small" data-go="post:${p.id}">${k} to handle on this post<i class="ap-icon-arrow-right"></i></a></aside>`; }
+    if (c.kind === "dm") return `<aside class="as17"><div class="as17-hd">${avatar(x.author, x.net, 40)}<div><b>${esc(x.author)}</b><span>${kf(x.followers || 0)} followers · DM on ${NETL[x.net] || "Instagram"}</span></div></div><p class="as17-cap">${esc(HIST[x.author] || "First message from them")}</p><div class="as17-st"><span><b>${c.thread.length + 1}</b> messages in this conversation</span></div><a href="#" class="ap-link standalone small" data-ctx="${x.id}">Open conversation<i class="ap-icon-arrow-right"></i></a></aside>`;
     const key = c.kind === "mention" ? "mentions" : "reviews";
-    return `<aside class="as17"><span class="as17-l">${c.kind === "review" ? "Review on Facebook" : c.where === "story" ? "Story mention" : "Mention"}</span>${c.kind === "review" ? `<p class="as17-h"><span class="st15">${"★".repeat(c.stars)}<span>${"★".repeat(5 - c.stars)}</span></span></p>` : c.cap ? `<p class="as17-h">“${esc(c.cap)}”</p>` : ""}<a href="#" class="ap-link standalone small" data-go="post:${key}">${srcItems(key).length} ${key}<i class="ap-icon-arrow-right"></i></a></aside>`;
+    return `<aside class="as17"><div class="as17-hd">${avatar(x.author, x.net, 40)}<div><b>${esc(x.author)}</b><span>${kf(x.followers || 0)} followers · ${c.kind === "review" ? "Review on Facebook" : c.where === "story" ? "Story mention" : "Mention"}</span></div></div>${c.kind === "review" ? `<p class="as17-cap"><span class="st15">${"★".repeat(c.stars)}<span>${"★".repeat(5 - c.stars)}</span></span></p>` : c.cap ? `<p class="as17-cap">“${esc(c.cap)}”</p>` : ""}<a href="#" class="ap-link standalone small" data-go="post:${key}">${srcItems(key).length} ${key}<i class="ap-icon-arrow-right"></i></a></aside>`;
   }
   function rowV17(id, { a, m, n, xs, done }) {
-    const open = S.open11 === id, pct = rateOf(id), ready = m === "suggest" && n >= GOAL && pct >= RATE;
+    const open = S.opn.has(id), pct = rateOf(id), ready = m === "suggest" && n >= GOAL && pct >= RATE;
     const sorted = m === "off" ? items.filter((x) => x.status === "pending" && agentOf(x) === id).sort((p, q) => q.at - p.at) : xs;
     const first = sorted[0];
     // state column: what the user needs to know at a glance
@@ -2074,7 +2097,7 @@ body.d1mode .hero6 .ring, body.d1mode .hero6 [data-preview] { display:none; }
     if ((el = g("rcancel"))) { S.refusing = null; S.rwhy = ""; render(); return; }
     if ((el = g("rsend"))) { if (el.disabled) return; dismiss(el.dataset.rsend, S.rwhy.trim()); return; }
     if ((el = g("keep"))) { S.keep[el.dataset.keep] = true; render(); return; }
-    if ((el = g("open11"))) { const id = el.dataset.open11; S.open11 = S.open11 === id ? null : id; render(); return; }
+    if ((el = g("open11"))) { const id = el.dataset.open11; S.opn = S.opn || new Set(); S.opn.has(id) ? S.opn.delete(id) : S.opn.add(id); render(); return; }
     if ((el = g("undo"))) { undo(+el.dataset.undo); return; }
     if ((el = g("more"))) { const t = el.dataset.more; S.open[t] = !S.open[t]; render(); return; }
     if ((el = g("auto"))) { const [t, v] = el.dataset.auto.split(":"); if (S.auto[t] !== (v === "on")) setAuto(t, v === "on"); return; }
@@ -2143,7 +2166,7 @@ body.d1mode .hero6 .ring, body.d1mode .hero6 [data-preview] { display:none; }
     S.rev.support = 12; S.ok.support = 11;
     setMode("moderation", "auto"); setMode("engagement", "auto");
     items.filter((x) => agentOf(x) === "moderation" && x.status === "done" && x.theme === "insult").slice(0, 2).forEach((x) => { x.status = "pending"; x.doneAct = null; });
-    S.mode.partnerships = "off"; S.anim = null; S.open11 = "support";
+    S.mode.partnerships = "off"; S.anim = null; S.opn = new Set(["support", "moderation"]);
   }
   render();
   drawChecklist();
