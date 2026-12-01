@@ -1,0 +1,729 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agentic Inbox · V18 stack</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- mode: html-prototype · DS: @agorapulse/ui-theme (npm @latest via jsDelivr) · light -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@agorapulse/ui-theme@latest/assets/desktop_variables.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@agorapulse/ui-theme@latest/assets/style/css-ui/font-face.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@agorapulse/ui-theme@latest/assets/style/css-ui/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@agorapulse/ui-symbol@latest/icons/ap-icons.css">
+<style>
+:root {
+  --bg:var(--ref-color-grey-bg, #f6f7f9); --fg:var(--ref-color-grey-100); --muted:var(--ref-color-grey-80); --line:var(--ref-color-grey-20); --soft:var(--ref-color-grey-05);
+  --white:var(--ref-color-white); --card-sh:0 4px 16px rgba(52,69,99,.08);
+  --sans:var(--ref-font-family), system-ui, sans-serif;
+  --fbar-h:64px;
+}
+* { box-sizing:border-box; }
+[hidden] { display:none !important; }
+html, body { margin:0; height:100%; }
+body { background:var(--bg); color:var(--fg); font:var(--sys-text-style-body-size, 14px)/1.45 var(--sans); -webkit-font-smoothing:antialiased; }
+button { font:inherit; color:inherit; cursor:pointer; border:0; background:none; padding:0; }
+textarea, select { font:inherit; }
+h1, h2, h3, p { margin:0; }
+.sp { flex:1; }
+.muted { color:var(--muted); }
+
+/* prototype bar */
+.protobar { height:36px; display:flex; align-items:center; gap:14px; padding:0 14px; background:var(--ref-color-grey-150, #1c2533); color:var(--ref-color-grey-40); font-size:var(--sys-text-style-caption-size); }
+.protobar b { color:var(--white); font-weight:700; }
+.protobar a, .protobar button { color:var(--ref-color-grey-40); text-decoration:none; }
+.protobar a:hover, .protobar button:hover { color:var(--white); }
+.protobar .on { color:var(--white); text-decoration:underline; }
+
+/* shell */
+.shell { display:grid; grid-template-columns:240px minmax(0,1fr); height:calc(100vh - 36px); }
+.nav { background:var(--white); border-right:1px solid var(--line); display:flex; flex-direction:column; min-height:0; }
+.nav .brand { padding:20px 18px 14px; }
+.nav .brand img { display:block; }
+.nav .org { display:flex; align-items:center; gap:8px; margin:0 12px 12px; padding:7px 10px; border-radius:var(--sys-border-radius-lg); box-shadow:inset 0 0 0 1px var(--line); }
+.nav .org b { width:22px; height:22px; border-radius:var(--sys-border-radius-md); background:var(--ref-color-grey-10); display:grid; place-items:center; font-size:var(--sys-text-style-caption-size); }
+.nav .org i { margin-left:auto; color:var(--muted); font-size:14px; }
+.nav .nb { flex:1; overflow:auto; padding:0 10px; display:flex; flex-direction:column; gap:2px; }
+.nav .nf { padding:12px 10px; border-top:1px solid var(--line); display:flex; flex-direction:column; gap:2px; }
+.ni { display:flex; align-items:center; gap:10px; width:100%; text-align:left; padding:8px 10px; border-radius:var(--sys-border-radius-lg); color:var(--fg); }
+.ni > i { color:var(--muted); font-size:16px; }
+.ni:hover { background:var(--ref-color-grey-10); }
+.ni.on { background:var(--ref-color-electric-blue-05); color:var(--ref-color-electric-blue-100); font-weight:700; }
+.ni.on > i { color:var(--ref-color-electric-blue-100); }
+.ni .n { margin-left:auto; min-width:20px; text-align:center; font-size:var(--sys-text-style-caption-size); font-weight:700; color:var(--white); background:var(--ref-color-orange-100); border-radius:999px; padding:0 6px; }
+.ni .av { width:22px; height:22px; border-radius:50%; background:var(--ref-color-grey-10); display:grid; place-items:center; font-size:10px; font-weight:700; }
+
+/* main */
+.main { overflow:auto; min-height:0; }
+.wrap { max-width:1120px; margin:0 auto; padding:0 var(--ref-spacing-lg, 32px) 80px; }
+.hd { display:flex; align-items:flex-end; gap:var(--ref-spacing-md); padding:28px 0 16px; }
+.hd h1 { font-size:var(--sys-text-style-h1-size, 24px); line-height:1.2; letter-spacing:-.01em; }
+.hd p { color:var(--muted); margin-top:4px; }
+/* DS segmented control (libs/ui-components/segmented-control, not in CSS-UI yet) */
+.ap-segmented-control { display:inline-flex; align-items:center; }
+.ap-segmented-control__segment { display:inline-flex; align-items:center; justify-content:center; gap:var(--ref-spacing-xxs); box-sizing:border-box; min-height:36px; margin:0; padding:var(--ref-spacing-xxs) var(--ref-spacing-sm); border:1px solid var(--ref-color-grey-20); background-color:var(--ref-color-white); color:var(--ref-color-grey-100); font-family:var(--ref-font-family); font-size:var(--ref-font-size-sm); font-weight:var(--ref-font-weight-bold); line-height:var(--ref-font-line-height-md); white-space:nowrap; cursor:pointer; transition:color .15s ease, border-color .15s ease, background-color .15s ease; position:relative; }
+.ap-segmented-control__segment:not(:first-child) { margin-left:-1px; }
+.ap-segmented-control__segment:first-child { border-top-left-radius:var(--ref-border-radius-sm); border-bottom-left-radius:var(--ref-border-radius-sm); }
+.ap-segmented-control__segment:last-child { border-top-right-radius:var(--ref-border-radius-sm); border-bottom-right-radius:var(--ref-border-radius-sm); }
+.ap-segmented-control__segment:hover:not(:disabled) { z-index:1; border-color:var(--ref-color-electric-blue-100); }
+.ap-segmented-control__segment:focus-visible { z-index:2; outline:none; border-color:var(--ref-color-electric-blue-100); box-shadow:0 0 0 1px var(--ref-color-white), 0 0 0 3px var(--ref-color-electric-blue-100); }
+.ap-segmented-control__segment--selected { z-index:1; border-color:var(--ref-color-electric-blue-100); color:var(--ref-color-electric-blue-100); }
+.ap-segmented-control__icon { font-size:16px; color:var(--ref-color-grey-80); }
+.ap-segmented-control__segment--selected .ap-segmented-control__icon { color:var(--ref-color-electric-blue-100); }
+
+/* sticky filters */
+.fbar { position:sticky; top:0; z-index:20; display:flex; align-items:center; gap:8px; flex-wrap:wrap; min-height:var(--fbar-h); padding:12px 0; background:var(--bg); }
+.fbar.stuck { box-shadow:0 1px 0 var(--line); }
+.fbar::before { content:""; position:absolute; inset:0 -9999px; background:var(--bg); z-index:-1; }
+.fbar.stuck::before { box-shadow:0 1px 0 var(--line); }
+.ov { display:inline-flex; align-items:center; gap:6px; height:36px; padding:0 14px; border-radius:999px; border:1px solid var(--line); background:var(--white); font-weight:600; color:var(--muted); }
+.ov.on { background:var(--fg); border-color:var(--fg); color:var(--white); }
+.ov b { font-weight:700; }
+.fsel { position:relative; }
+.fsel select.ap-native-select { height:36px; min-width:150px; padding-right:32px; border-radius:999px; }
+.fsel.set select.ap-native-select { border-color:var(--ref-color-electric-blue-100); color:var(--ref-color-electric-blue-100); background-color:var(--ref-color-electric-blue-05); font-weight:600; }
+.fdiv { width:1px; height:24px; background:var(--line); margin:0 4px; }
+.fcount { color:var(--muted); font-size:var(--sys-text-style-caption-size); }
+
+.msel { width:auto; }
+.msel .ap-select-trigger { min-width:200px; max-width:280px; height:36px; background:var(--white); cursor:pointer; }
+.msel.set .ap-select-trigger { border-color:var(--ref-color-electric-blue-100); }
+.msel .ap-select-dropdown { min-width:280px; right:auto; }
+.msel .ap-select-option { cursor:pointer; }
+.msel .ap-select-option .ap-checkbox-container { flex:none; }
+.msel .ap-select-option-badge { margin-left:auto; }
+.msel .ap-select-option.two-lines { align-items:center; }
+.msel-dot { width:10px; height:10px; border-radius:50%; flex:none; margin:0 3px; }
+.msel .ap-select-labels .ap-label { max-width:150px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+/* section titles */
+.sec { margin-top:16px; }
+.sech { display:flex; align-items:baseline; gap:10px; margin:8px 0 12px; }
+.sech h2 { font-size:var(--sys-text-style-h3-size, 16px); }
+.sech span { color:var(--muted); font-size:var(--sys-text-style-caption-size); }
+
+/* agent badge */
+.agb { display:inline-flex; align-items:center; gap:6px; height:22px; padding:0 8px; border-radius:999px; font-size:var(--sys-text-style-caption-size); font-weight:700; white-space:nowrap; color:var(--fg); background:color-mix(in srgb, var(--c) 14%, white); }
+.agb .d { width:8px; height:8px; border-radius:50%; background:var(--c); }
+.agb.auto::after { content:"Auto"; margin-left:2px; padding:0 5px; border-radius:999px; background:var(--white); color:var(--muted); font-weight:600; font-size:10px; line-height:16px; }
+
+/* item card (based on the V16 conversation card) */
+.it { position:relative; display:flex; flex-direction:column; gap:var(--ref-spacing-xs, 12px); padding:var(--ref-spacing-sm, 16px); background:var(--white); border:1px solid var(--line); border-radius:12px; box-shadow:var(--card-sh); transition:transform .32s cubic-bezier(.2,.8,.2,1), opacity .32s; }
+.ith { display:flex; align-items:center; gap:10px; }
+.ith .who { display:flex; flex-direction:column; line-height:1.25; min-width:0; }
+.ith .who b { color:var(--fg); }
+.ith .who span { font-size:var(--sys-text-style-caption-size); color:var(--muted); }
+.ith .ap-avatar { flex:none; }
+.ith .tag { font-size:var(--sys-text-style-caption-size); }
+.ctx { display:flex; align-items:center; gap:10px; padding-left:42px; min-width:0; font-size:var(--sys-text-style-caption-size); color:var(--muted); }
+.ctx .th { width:32px; height:40px; flex:none; border-radius:6px; overflow:hidden; }
+.ctx .th svg { width:100%; height:100%; display:block; }
+.ctx .tx { min-width:0; display:flex; flex-direction:column; }
+.ctx .tx b { font-weight:400; color:var(--muted); }
+.ctx .tx span { color:var(--fg); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.ctx > i { font-size:16px; }
+.stars { color:var(--ref-color-yellow-150, #c98a00); letter-spacing:1px; } .stars span { color:var(--line); }
+.par { margin-left:42px; display:flex; gap:6px; padding-left:10px; border-left:2px solid var(--line); font-size:var(--sys-text-style-caption-size); color:var(--muted); }
+.par b { color:var(--fg); }
+.thr { display:flex; flex-direction:column; gap:4px; margin-left:42px; }
+.bb { max-width:80%; padding:6px 10px; border-radius:12px; background:var(--ref-color-grey-10); align-self:flex-start; }
+.bb.us { align-self:flex-end; background:var(--ref-color-electric-blue-05); }
+.bb small { display:block; font-size:var(--sys-text-style-caption-size); color:var(--muted); }
+.bb.ph { display:flex; gap:6px; align-items:center; color:var(--muted); }
+.msg { align-self:flex-start; max-width:88%; margin-left:42px; padding:10px 12px; background:var(--soft); border-radius:12px 12px 12px 4px; font-size:16px; line-height:24px; }
+.sug { align-self:flex-end; width:84%; display:flex; flex-direction:column; gap:6px; }
+.sug .ap-textarea-field { width:100%; align-items:stretch; }
+.sug .ap-textarea-field > label { display:flex; flex-direction:row; align-items:center; justify-content:flex-start; gap:6px; text-align:left; }
+.sug .ap-textarea-field > label .d { width:8px; height:8px; border-radius:50%; }
+.sug textarea { width:100%; resize:none; overflow:hidden; min-height:0; }
+.sug.sys { width:auto; }
+.sysb { display:flex; align-items:center; gap:6px; padding:6px 10px; border:1px solid var(--line); border-radius:12px 12px 4px 12px; font-size:var(--sys-text-style-caption-size); color:var(--muted); }
+.sysb b { color:var(--fg); }
+.sysb .d { width:8px; height:8px; border-radius:50%; }
+.dmc { align-self:flex-end; display:inline-flex; align-items:center; gap:6px; padding:4px 10px; border:1px solid var(--line); border-radius:12px 12px 4px 12px; font-size:var(--sys-text-style-caption-size); color:var(--muted); }
+.dmc b { color:var(--fg); font-weight:400; }
+.why { align-self:flex-end; display:flex; gap:6px; align-items:center; font-size:var(--sys-text-style-caption-size); color:var(--muted); }
+.why.warn { color:var(--ref-color-yellow-150, #9a6a00); }
+.acts { display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding-top:4px; }
+.acts .ap-button { white-space:nowrap; }
+
+/* stack view */
+.stk { display:grid; grid-template-columns:minmax(0,1fr); gap:12px; }
+.stk-bar { display:flex; align-items:center; gap:8px; color:var(--muted); font-size:var(--sys-text-style-caption-size); }
+.stk-bar b { color:var(--fg); }
+.rb { width:32px; height:32px; border-radius:50%; display:grid; place-items:center; border:1px solid var(--line); background:var(--white); }
+.rb:disabled { opacity:.4; cursor:default; }
+.rb i { font-size:16px; }
+.stk-top { position:relative; isolation:isolate; margin-bottom:36px; }
+.stk-top > .it { z-index:3; }
+.layer { position:absolute; top:0; bottom:0; left:0; right:0; border:1px solid var(--line); border-radius:12px; background:var(--white); box-shadow:0 4px 12px rgba(52,69,99,.08); transition:transform .28s cubic-bezier(.2,.8,.2,1), opacity .28s; }
+.layer.l1 { z-index:2; transform:translateY(14px) scaleX(.95); transform-origin:50% 100%; }
+.layer.l2 { z-index:1; transform:translateY(28px) scaleX(.9); transform-origin:50% 100%; background:var(--ref-color-grey-05); }
+/* handled: the top card leaves, the stack moves up one step */
+.it.leave { transform:translateY(-12px); opacity:0; transition:transform .22s ease-in, opacity .22s ease-in; pointer-events:none; }
+.it.leave.l { transform:translateX(-24px); }
+.it.leave.r { transform:translateX(24px); }
+.stk-top.shift .layer.l1 { transform:translateY(0) scaleX(1); }
+.stk-top.shift .layer.l2 { transform:translateY(14px) scaleX(.95); background:var(--white); }
+.it.enter { animation:enter .26s cubic-bezier(.2,.8,.2,1); }
+@keyframes enter { from { transform:translateY(6px); opacity:.4; } to { transform:none; opacity:1; } }
+/* list: handled card folds away */
+.it.fold { overflow:hidden; opacity:0; transition:height .24s ease, opacity .18s ease, padding .24s ease, margin .24s ease, border-width .24s ease; }
+
+/* refusal reason */
+.rf { display:flex; flex-direction:column; gap:10px; padding:12px; border:1px solid var(--line); border-radius:12px; background:var(--soft); animation:dd .16s ease-out; }
+.rf-h { display:flex; align-items:center; gap:8px; font-weight:700; }
+.rf-h span { font-weight:400; color:var(--muted); font-size:var(--sys-text-style-caption-size); }
+.rf-c { display:flex; flex-wrap:wrap; gap:6px; }
+.rf-c button { height:32px; padding:0 12px; border-radius:999px; border:1px solid var(--line); background:var(--white); color:var(--fg); font-size:var(--sys-text-style-caption-size); font-weight:600; }
+.rf-c button:hover { border-color:var(--ref-color-electric-blue-100); }
+.rf-c button[aria-pressed="true"] { border-color:var(--ref-color-electric-blue-100); background:var(--ref-color-electric-blue-05); color:var(--ref-color-electric-blue-100); }
+.rf .ap-textarea-field, .rf textarea { width:100%; }
+.rf textarea { resize:none; }
+.rf-f { display:flex; align-items:center; gap:8px; }
+.rf-f small { color:var(--muted); font-size:var(--sys-text-style-caption-size); }
+.logt .rsn { display:block; margin-top:4px; max-width:200px; font-size:var(--sys-text-style-caption-size); color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+/* overflow menu (DS action dropdown) */
+.ovf { position:relative; }
+.ovf > .ap-button { width:32px; min-width:32px; height:32px; padding:0; justify-content:center; }
+.ovf .ap-action-dropdown { position:absolute; right:0; top:calc(100% + 4px); z-index:30; min-width:220px; padding:var(--ref-spacing-xxs) 0; animation:dd .14s ease-out; }
+.ovf .ap-action-dropdown-item { gap:var(--ref-spacing-xs); white-space:nowrap; }
+@keyframes dd { from { opacity:0; transform:translateY(-4px); } to { opacity:1; transform:none; } }
+.ag.hl { animation:hl 1.6s ease-out; }
+@keyframes hl { 0%, 40% { background:var(--ref-color-electric-blue-05); } 100% { background:transparent; } }
+
+/* list view */
+.lst { display:flex; flex-direction:column; gap:12px; }
+
+/* empty */
+.empty { display:flex; flex-direction:column; align-items:center; gap:8px; padding:40px 20px; text-align:center; background:var(--white); border:1px dashed var(--line); border-radius:12px; color:var(--muted); }
+.empty i { font-size:28px; color:var(--ref-color-green-150, #1d8a52); }
+.empty b { color:var(--fg); font-size:16px; }
+
+/* log */
+.logw { background:var(--white); border:1px solid var(--line); border-radius:12px; }
+.logt { width:100%; border-collapse:separate; border-spacing:0; }
+.logt th { position:sticky; top:var(--fbar-h); z-index:10; background:var(--ref-color-grey-05); text-align:left; font-size:var(--sys-text-style-caption-size); font-weight:700; color:var(--muted); padding:8px 12px; border-bottom:1px solid var(--line); white-space:nowrap; }
+.logt th:first-child { border-top-left-radius:12px; } .logt th:last-child { border-top-right-radius:12px; }
+.logt td:last-child { width:64px; white-space:nowrap; }
+.logt td { padding:10px 12px; border-bottom:1px solid var(--line); vertical-align:middle; }
+.logt tr:last-child td { border-bottom:0; }
+.logt .tm { color:var(--muted); white-space:nowrap; font-size:var(--sys-text-style-caption-size); width:72px; }
+.logt .itc { display:flex; align-items:center; gap:10px; min-width:0; }
+.logt .itc div { display:flex; flex-direction:column; min-width:0; line-height:1.3; }
+.logt .itc span { color:var(--muted); font-size:var(--sys-text-style-caption-size); max-width:300px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.logt .pf { display:flex; align-items:center; gap:6px; white-space:nowrap; color:var(--muted); font-size:var(--sys-text-style-caption-size); }
+.logt .pf i { font-size:14px; }
+.logt .by { white-space:nowrap; font-size:var(--sys-text-style-caption-size); color:var(--muted); display:flex; align-items:center; gap:6px; }
+.logt .by .av { width:20px; height:20px; border-radius:50%; background:var(--ref-color-grey-10); display:grid; place-items:center; font-size:9px; font-weight:700; color:var(--fg); }
+.logt tr.new td { animation:flash 1.8s ease-out; }
+@keyframes flash { 0% { background:var(--ref-color-electric-blue-05); } 100% { background:transparent; } }
+.logf { display:flex; justify-content:center; padding:10px; border-top:1px solid var(--line); }
+
+/* agents hub */
+.crumb { display:flex; align-items:center; gap:6px; font-size:var(--sys-text-style-caption-size); color:var(--muted); margin-bottom:6px; }
+.crumb button { color:var(--ref-color-electric-blue-100); font-weight:600; }
+.hub { display:grid; grid-template-columns:280px minmax(0,1fr); gap:24px; align-items:start; padding-bottom:40px; }
+.hub-l { position:sticky; top:16px; display:flex; flex-direction:column; gap:4px; padding:8px; background:var(--white); border:1px solid var(--line); border-radius:12px; }
+.hub-a { display:flex; align-items:center; gap:10px; width:100%; padding:10px; border-radius:var(--sys-border-radius-lg); text-align:left; }
+.hub-a:hover { background:var(--soft); }
+.hub-a.on { background:var(--ref-color-electric-blue-05); }
+.hub-a .d { width:10px; height:10px; border-radius:50%; flex:none; }
+.hub-a .nm { flex:1; min-width:0; display:flex; flex-direction:column; line-height:1.3; }
+.hub-a .nm b { font-weight:700; }
+.hub-a .nm span { font-size:var(--sys-text-style-caption-size); color:var(--muted); }
+.hub-a.off .nm, .hub-a.off .d { opacity:.5; }
+.hub-sum { margin-top:4px; padding:10px 10px 4px; border-top:1px solid var(--line); font-size:var(--sys-text-style-caption-size); color:var(--muted); }
+.hub-r { display:flex; flex-direction:column; gap:16px; min-width:0; }
+.pnl { background:var(--white); border:1px solid var(--line); border-radius:12px; padding:20px 24px; display:flex; flex-direction:column; gap:12px; }
+.pnl h3 { font-size:16px; display:flex; align-items:center; gap:8px; }
+.pnl h3 small { font-weight:400; font-size:var(--sys-text-style-caption-size); color:var(--muted); }
+.pnl .hint { font-size:var(--sys-text-style-caption-size); color:var(--muted); }
+.ah { display:flex; align-items:center; gap:14px; }
+.ah .big { width:44px; height:44px; border-radius:12px; display:grid; place-items:center; background:color-mix(in srgb, var(--c) 16%, white); flex:none; }
+.ah .big span { width:14px; height:14px; border-radius:50%; background:var(--c); }
+.ah h2 { font-size:20px; line-height:1.2; }
+.ah p { color:var(--muted); }
+.kpis { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:12px; }
+.kpi { padding:12px 14px; border-radius:var(--sys-border-radius-lg); background:var(--soft); }
+.kpi b { display:block; font-size:20px; line-height:1.2; }
+.kpi span { font-size:var(--sys-text-style-caption-size); color:var(--muted); }
+.ap-segmented-control.full { display:flex; width:100%; }
+.ap-segmented-control.full .ap-segmented-control__segment { flex:1 1 0; }
+.mdesc { display:flex; gap:10px; align-items:flex-start; padding:12px 14px; border-radius:var(--sys-border-radius-lg); background:var(--soft); }
+.mdesc i { font-size:16px; margin-top:2px; color:var(--muted); }
+.mdesc b { display:block; }
+.mdesc span { color:var(--muted); font-size:var(--sys-text-style-caption-size); }
+.ready { display:flex; align-items:center; gap:10px; padding:10px 14px; border-radius:var(--sys-border-radius-lg); background:var(--ref-color-green-10, #e8f6ee); font-size:var(--sys-text-style-caption-size); }
+.ready b { color:var(--ref-color-green-150, #1d8a52); }
+.gl textarea { width:100%; resize:vertical; min-height:110px; line-height:1.5; }
+.gl .ap-textarea-field { width:100%; align-items:stretch; }
+.gl-f { display:flex; align-items:center; gap:8px; }
+.lrn { display:flex; flex-direction:column; }
+.lrn-r { display:flex; align-items:center; gap:12px; padding:10px 0; border-top:1px solid var(--line); }
+.lrn-r:first-child { border-top:0; }
+.lrn-r div { flex:1; min-width:0; display:flex; flex-direction:column; line-height:1.35; }
+.lrn-r div span { font-size:var(--sys-text-style-caption-size); color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.lrn-r .ap-link { white-space:nowrap; }
+.srcs { display:flex; flex-wrap:wrap; gap:8px; }
+.src { display:inline-flex; align-items:center; gap:6px; height:32px; padding:0 12px; border:1px solid var(--line); border-radius:999px; font-size:var(--sys-text-style-caption-size); }
+.src i { font-size:14px; color:var(--muted); }
+.pnl.dim > :not(h3):not(.hint) { opacity:.55; }
+.mpill { font-size:var(--sys-text-style-caption-size); }
+
+/* settings drawer */
+.scrim { position:fixed; inset:0; background:rgba(24,24,27,.24); z-index:60; opacity:0; pointer-events:none; transition:opacity .2s; }
+.scrim.on { opacity:1; pointer-events:auto; }
+.drw { position:fixed; top:0; right:0; bottom:0; width:440px; max-width:100%; background:var(--white); z-index:61; transform:translateX(100%); transition:transform .28s cubic-bezier(.2,.8,.2,1); display:flex; flex-direction:column; box-shadow:-24px 0 60px -20px rgba(24,24,27,.28); }
+.drw.on { transform:none; }
+.drw-h { display:flex; align-items:center; gap:8px; padding:20px 24px; border-bottom:1px solid var(--line); }
+.drw-h h2 { font-size:18px; }
+.drw-b { flex:1; overflow:auto; padding:8px 24px 24px; }
+.ag { display:grid; grid-template-columns:minmax(0,1fr) auto auto; align-items:center; gap:12px; padding:14px 0; border-bottom:1px solid var(--line); }
+.ag .nm { display:flex; flex-direction:column; gap:4px; min-width:0; }
+.ag .nm p { color:var(--muted); font-size:var(--sys-text-style-caption-size); }
+.ag select.ap-native-select { height:32px; min-width:110px; }
+.ag.off .nm { opacity:.5; }
+
+/* toast */
+.toast { position:fixed; left:50%; bottom:24px; transform:translate(-50%, 20px); opacity:0; background:var(--ref-color-grey-100); color:var(--white); padding:10px 16px; border-radius:var(--sys-border-radius-lg); z-index:90; transition:all .25s; display:flex; gap:14px; align-items:center; pointer-events:none; }
+.toast.on { transform:translate(-50%, 0); opacity:1; pointer-events:auto; }
+.toast button { color:var(--white); text-decoration:underline; font-weight:600; }
+
+@media (max-width:1100px) { .shell { grid-template-columns:72px minmax(0,1fr); } .nav .brand, .nav .org, .ni span.l, .ni .n { display:none; } .logt .hide-s { display:none; } }
+</style>
+</head>
+<body>
+<div class="protobar"><a href="../">← All versions</a><b>Agentic Inbox (V18 · stack + log)</b><span>One inbox for all agents · sticky filters drive the queue and the log · fake data</span><span class="sp"></span><button onclick="location.reload()">Reset</button></div>
+<div class="shell">
+  <nav class="nav" id="nav"></nav>
+  <main class="main" id="main"><div class="wrap" id="wrap"></div></main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+(function () {
+  const $ = (s, r = document) => r.querySelector(s);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const QP = new URLSearchParams(location.search);
+  const NOW = Date.now(), MIN = 60000;
+
+  // ---------- agents, profiles, item types
+  const AG = {
+    lead: { name: "Lead-gen", c: "var(--ref-color-data-tangerine-100)", role: "Spots people ready to buy and answers with the right product.", sources: ["Product catalog · halden.co/shop", "Black Friday offer"], guide: "Answer buying questions in one or two short lines. Send the product link by DM, never in public. Mention the Black Friday code only for Discovery sets." },
+    support: { name: "Support", c: "var(--ref-color-data-sky-100)", role: "Answers customer questions from your website.", sources: ["halden.co/faq", "halden.co/shipping", "halden.co/returns"], guide: "Answer from the FAQ, shipping and returns pages only. Never hide criticism of the product, answer it. Health, safety and refund questions always come to you." },
+    partnerships: { name: "Partnerships", c: "var(--ref-color-data-cyan-100)", role: "Handles wholesale, creator and business requests.", sources: ["Wholesale sheet", "Creator program rules"], guide: "Thank them, qualify the request in one question and move to email or DM. Never share prices in public." },
+    engagement: { name: "Engagement", c: "var(--ref-color-data-emerald-100)", role: "Likes and thanks happy customers.", sources: ["Brand voice from your Playbook"], guide: "Like every positive comment. Suggest a reply only when someone tells a story or tags a friend. One emoji max." },
+    moderation: { name: "Moderation", c: "var(--ref-color-data-iris-100)", role: "Hides spam, scams and abusive comments.", sources: ["Moderation rules"], guide: "Hide spam and insults, delete scams with links. Never hide a real complaint about the product: leave it to Support." }
+  };
+  const NETI = { IG: "instagram-official", FB: "facebook-official", TT: "tiktok-official", LI: "linkedin-official" };
+  const PROF = {
+    ig: { net: "IG", label: "Instagram · @halden.co" },
+    fb: { net: "FB", label: "Facebook · Halden & Co" },
+    tt: { net: "TT", label: "TikTok · @halden.co" },
+    li: { net: "LI", label: "LinkedIn · Halden & Co" }
+  };
+  const NETP = { IG: "ig", FB: "fb", TT: "tt", LI: "li" };
+  const KIND = { comment: "Comment", reply: "Reply", dm: "Direct message", mention: "Mention", review: "Review" };
+  const TH = {
+    buy: { ag: "lead", act: "reply" }, b2b: { ag: "partnerships", act: "reply" }, question: { ag: "support", act: "reply" },
+    positive: { ag: "engagement", act: "like" },
+    spam: { ag: "moderation", act: "hide", tag: "Spam" }, scam: { ag: "moderation", act: "delete", tag: "Scam" }, insult: { ag: "moderation", act: "hide", tag: "Insult" }
+  };
+  const DONE = { reply: "Replied", like: "Liked", likerep: "Liked and replied", hide: "Hidden", delete: "Deleted", keep: "Kept visible", refuse: "Suggestion refused", dm: "Replied by DM" };
+  const DONEC = { reply: "green", like: "green", likerep: "green", dm: "green", hide: "grey", delete: "red", keep: "blue", refuse: "grey" };
+
+  const REASONS = {
+    reply: ["Wrong information", "Wrong tone", "Too long", "Shouldn't answer this one", "I'll answer myself"],
+    like: ["Not a positive comment", "Wrong tone", "Shouldn't answer this one", "I'll answer myself"],
+    mod: ["Not spam", "Real complaint, Support should answer", "Known customer or partner", "Too strict"]
+  };
+  const PIC = (name) => { let h = 0; for (const c of String(name)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return `https://randomuser.me/api/portraits/${h % 2 ? "women" : "men"}/${h % 90}.jpg`; };
+  const avatar = (name, net, size = 32) => `<span class="ap-avatar size-${size}"><img src="${PIC(name)}" alt="" loading="lazy"><span class="ap-avatar-network"><i class="ap-icon-${NETI[net] || "instagram-official"}"></i></span></span>`;
+  const rel = (t) => { const m = Math.round((Date.now() - t) / MIN); return m < 1 ? "now" : m < 60 ? m + " min" : m < 1440 ? Math.round(m / 60) + " h" : Math.round(m / 1440) + " d"; };
+  const kf = (v) => (v >= 1000 ? (v / 1000).toFixed(1).replace(".0", "") + "K" : v);
+  const on = (k) => S.mode[k] !== "off";
+  const agb = (aid) => `<span class="agb ${S.mode[aid] === "auto" ? "auto" : ""}" style="--c:${AG[aid].c}"><span class="d"></span>${AG[aid].name}</span>`;
+
+  // ---------- posts
+  const POSTS = {
+    p1: { net: "IG", c1: "#7a3e12", c2: "#d98b3a", jar: "#f3e6d3", cap: "Amber Night is back 🕯️ Smoky amber, vanilla and a touch of cedar." },
+    p2: { net: "FB", c1: "#0a1b33", c2: "#34507a", jar: "#f7ffc5", cap: "Black Friday starts now. 20% off every Discovery set until Monday." },
+    p3: { net: "FB", c1: "#3c4a24", c2: "#7d8f4e", jar: "#efe9dc", cap: "Cedar & Fig, our woodiest scent, is back in stock." },
+    p4: { net: "TT", c1: "#5f7f99", c2: "#b9cfe0", jar: "#ffffff", cap: "How we make the Linen Mist 🌿 Water based, three ingredients." },
+    p5: { net: "FB", c1: "#8a2a3c", c2: "#d4687a", jar: "#fbeff1", cap: "Our gift guide is live 🎁 Every order can be gift wrapped." },
+    p6: { net: "TT", c1: "#9a5b1e", c2: "#e8b26a", jar: "#fff4e2", cap: "POV: lighting the first candle of the season 🍂" },
+    p8: { net: "LI", c1: "#2b3a4a", c2: "#7f93a8", jar: "#eef2f6", cap: "Halden & Co is now stocked in 40 concept stores across Europe." }
+  };
+  const art = (pid) => { const p = POSTS[pid]; return `<svg viewBox="0 0 80 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="g${pid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${p.c1}"/><stop offset="1" stop-color="${p.c2}"/></linearGradient></defs><rect width="80" height="100" fill="url(#g${pid})"/><rect x="26" y="38" width="28" height="38" rx="5" fill="${p.jar}" opacity=".92"/><rect x="29" y="32" width="22" height="7" rx="2" fill="${p.jar}" opacity=".7"/></svg>`; };
+
+  // ---------- items to review
+  const items = []; let N = 0;
+  const I = (o) => { o.id = "i" + (++N); o.status = "pending"; o.at = NOW - o.ago * MIN; o.prof = NETP[o.net]; o.f = o.f || 120 + (N * 337) % 3000; items.push(o); };
+  I({ th: "buy", a: "Maya Lin", net: "IG", k: "comment", post: "p1", ago: 12, t: "where can I buy the amber one?? 😍", d: "It's on our site! I just sent you the link in DM 🕯️", dm: "Amber Night candle · $38", why: "Asks where to buy a product shown in the post." });
+  I({ th: "question", a: "Olivia Grant", net: "FB", k: "comment", post: "p5", ago: 25, t: "how long does shipping take to the UK?", d: "UK orders arrive in 3 to 5 working days. Tracking is sent by email.", why: "Answer found on your shipping page." });
+  I({ th: "spam", a: "promo_boost_12", net: "IG", k: "comment", post: "p1", ago: 31, t: "DM us to grow your followers fast 🚀🚀", why: "Not sure: this account also left a real comment last week." });
+  I({ th: "b2b", a: "Maison Lior Hotel", net: "IG", k: "dm", ago: 44, f: 8200, thread: [], t: "Hi! We'd love your Amber Night candles in our 24 rooms. Do you offer hotel pricing?", d: "Hello! We'd love that. We have a hospitality offer from 20 candles. What's the best email to send it to?", why: "Hotel asking for volume pricing." });
+  I({ th: "positive", a: "Chloé", net: "IG", k: "comment", post: "p1", ago: 58, t: "obsessed 😍 tagging @juliette so she gets me the big one", d: "Thank you Chloé! Juliette, you know what to do 🕯️", why: "Happy customer tagging a friend. Worth a reply." });
+  I({ th: "question", a: "Claire Dumas", net: "IG", k: "dm", ago: 70, thread: [{ w: "them", t: "Hi, I bought the Linen Mist for my daughter's room last week." }, { w: "them", photo: "Photo of a child's arm with red patches" }], t: "My daughter got a rash after using the Linen Mist. What is in it??", d: "", why: "Health issue involving a child. Never answered without you.", warn: true });
+  I({ th: "buy", a: "Hugo Martin", net: "IG", k: "reply", post: "p1", par: { a: "Sofia Reyes", t: "got 2 for my flat, best smell ever" }, ago: 95, t: "how much for 2 candles? want one for my sister too", d: "They're $38 each, and shipping is free from 2 candles. Sent you the link 💛", dm: "Amber Night candle · $38", why: "Price question with intent to buy 2." });
+  I({ th: "scam", a: "crypto.jenna_40", net: "IG", k: "comment", post: "p1", ago: 110, t: "I made $4,800 this week with BTC, check my bio", why: "Scam with a link. Deleting removes it for everyone." });
+  I({ th: "question", a: "Alex Moreau", net: "FB", k: "review", stars: 2, ago: 140, t: "Smell faded after a week, a bit disappointed", d: "Sorry to hear that Alex! Trimming the wick to 5 mm helps a lot. DM us if it's still weak, we'll sort it out.", why: "Negative review. Answer found in your FAQ." });
+  I({ th: "b2b", a: "Camille Roux", net: "IG", k: "mention", where: "story", ago: 180, f: 12400, t: "my December gift guide is coming 👀 @halden.co would you be in?", d: "We'd love to! Sending you a DM with the next steps 💛", why: "Creator collab request, audience matches home decor." });
+  I({ th: "positive", a: "Marcus", net: "TT", k: "comment", post: "p6", ago: 210, t: "best candle I've ever owned, my mum stole it", d: "Haha, tell her she has great taste! 🍂", why: "Positive comment with a story." });
+  I({ th: "question", a: "jules", net: "TT", k: "comment", post: "p4", ago: 260, t: "is the linen mist safe around cats?", d: "It's water based, but keep pets out of the room while you spray and until it's dry.", why: "Partial answer. Your FAQ doesn't say if it's safe for pets.", warn: true });
+  I({ th: "insult", a: "tr0ll_master_8", net: "FB", k: "comment", post: "p2", ago: 300, t: "overpriced garbage lol", why: "Insult with no question or feedback to answer." });
+  I({ th: "buy", a: "Tom Becker", net: "FB", k: "comment", post: "p2", ago: 380, t: "does the discovery set ship to Canada?", d: "Yes, we ship to Canada in 5 to 7 days. Link to the set is in your DMs.", dm: "Discovery set · $45", why: "Shipping question on a product ad." });
+  I({ th: "b2b", a: "Atelier Nord", net: "LI", k: "comment", post: "p8", ago: 460, f: 2600, t: "Do you work with concept stores in Belgium? We'd like to stock the Linen Mist.", d: "Yes, we do! I sent you our wholesale sheet by message, with the minimum order and delivery to Belgium.", why: "Retailer asking to stock a product." });
+  I({ th: "question", a: "Ben Carter", net: "IG", k: "comment", post: "p1", ago: 520, t: "is the wax vegan?", d: "Yes, it's 100% plant wax, vegan and cruelty free.", why: "Answer found on your website." });
+  I({ th: "positive", a: "Lucas", net: "FB", k: "review", stars: 5, ago: 600, t: "Gift for my sister, she loved it. Fast delivery too.", d: "Thank you Lucas! So happy your sister loved it 💛", why: "5-star review." });
+  I({ th: "spam", a: "views4u_31", net: "TT", k: "comment", post: "p6", ago: 680, t: "Want more views? Link in bio", why: "Unrelated offer with a link in bio." });
+  I({ th: "buy", a: "Lena Park", net: "IG", k: "dm", ago: 760, thread: [{ w: "them", t: "hiii quick question" }], t: "need this for my mom's birthday on Friday, still in stock?", d: "In stock! Here's the link, it ships in 24 h so it arrives on time 💛", dm: "Cedar & Fig candle · $38", why: "Gift intent with a deadline." });
+  I({ th: "question", a: "Mark Ellison", net: "FB", k: "dm", ago: 840, thread: [{ w: "them", t: "Hi, I was charged twice for order #4810 (2 × $76). Can you check?" }, { w: "us", by: "Sarah · your team", t: "Hi Mark, sorry about that! I'm checking with our payment provider and will email you today." }], t: "Still nothing on my side, it's been 2 days. Calling my bank.", d: "I'm really sorry Mark. I'm fixing the double charge today and will confirm by email before 5 pm.", why: "Refund risk: a person should check this one.", warn: true });
+  I({ th: "positive", a: "Priya", net: "IG", k: "mention", where: "post", ago: 900, t: "my whole flat smells amazing ✨ thanks @halden.co", d: "This makes our day Priya, thank you! ✨", why: "Positive mention in a post." });
+  I({ th: "question", a: "Ivy Chen", net: "TT", k: "comment", post: "p4", ago: 1100, t: "are the wicks lead free?", d: "Yes, all our wicks are cotton and lead free.", why: "Answer found on your website." });
+  I({ th: "scam", a: "meta.help.desk_44", net: "FB", k: "dm", thread: [], ago: 1300, t: "Your page will be suspended, verify here: meta-support-check.co", why: "Phishing link pretending to be Meta." });
+  I({ th: "b2b", a: "Studio Wed & Co", net: "IG", k: "dm", ago: 1500, f: 4100, thread: [{ w: "them", t: "Hello! Quick question about your minis 🙂" }], t: "wedding planner here, we need 60 minis as guest gifts for June. possible with custom labels?", d: "Congrats to the couple! 60 minis works. Custom labels are possible from 50 units. Can we continue by email?", why: "Event order of 60 units with customisation." });
+  I({ th: "question", a: "Clara V.", net: "FB", k: "comment", post: "p3", ago: 1800, t: "do you ship to Switzerland?", d: "We do, in 5 to 8 working days. Duties are included.", why: "Answer found on your shipping page." });
+  I({ th: "positive", a: "Hannah", net: "IG", k: "reply", post: "p1", par: { a: "Maya Lin", t: "where can I buy the amber one?? 😍" }, ago: 2100, t: "trust me get it, I'm on my 4th one", d: "4th one! You're the best Hannah 🕯️", why: "Happy customer helping another one." });
+  I({ th: "spam", a: "f4f.club_77", net: "IG", k: "comment", post: "p1", ago: 2600, t: "💯💯💯 follow back", why: "Follow-for-follow spam." });
+  I({ th: "buy", a: "Emma Rossi", net: "TT", k: "comment", post: "p6", ago: 3200, t: "do you have a gift box option?", d: "We do! Every order can be gift wrapped at checkout. Link in your DMs 🎁", dm: "Gift box · $8", why: "Gift intent, gift box found on your website." });
+
+  // ---------- activity log history (agents in Auto + you)
+  const S = {
+    view: QP.get("view") === "list" ? "list" : "stack",
+    f: { ag: new Set(), prof: new Set(), kind: new Set() }, openSel: null,
+    cur: null, ed: {}, logN: 12, menu: null, enter: null, refusing: null, rr: { chip: null, text: "" }, flash: null, drawer: false,
+    mode: { lead: "suggest", support: "suggest", partnerships: "suggest", engagement: "auto", moderation: "auto" },
+    page: QP.get("page") === "agents" ? "agents" : "inbox", agSel: "lead", gEdit: {},
+    log: []
+  };
+  let LID = 0;
+  const HIST = [
+    ["engagement", "IG", "comment", "Zoe", "cozy season = this candle", "like", "auto", 6],
+    ["moderation", "IG", "comment", "nice_pics_14", "nice pic 🔥 check my page", "hide", "auto", 9],
+    ["engagement", "TT", "comment", "Noah", "bought 3 already lol", "like", "auto", 15],
+    ["moderation", "FB", "comment", "win.iphone_41", "Congrats! You've been selected for a free iPhone", "delete", "auto", 22],
+    ["support", "IG", "comment", "Daniel K.", "how long does one candle burn?", "reply", "you", 35],
+    ["lead", "IG", "dm", "Sofia Reyes", "is the Amber Night refill available yet?", "reply", "you", 48],
+    ["engagement", "IG", "mention", "Amara", "the packaging is so pretty", "like", "auto", 62],
+    ["moderation", "TT", "comment", "growth.hub_16", "Promote this on our page, 2M followers! DM now", "hide", "auto", 75],
+    ["support", "FB", "comment", "Grace Liu", "can I return an opened candle?", "reply", "you", 90],
+    ["engagement", "FB", "review", "Julia", "Amber Night is a 10/10", "likerep", "auto", 130],
+    ["partnerships", "IG", "dm", "Petal & Co Shop", "do you do wholesale for small shops? we have 3 stores", "reply", "you", 160],
+    ["moderation", "IG", "comment", "fx.signals_43", "Forex signals with 98% win rate, DM 'START'", "delete", "auto", 190],
+    ["lead", "TT", "comment", "Nina K.", "which one smells the most like wood?", "refuse", "you", 240, "Wrong information · Cedar & Fig is the woodiest, not Amber Night"],
+    ["engagement", "IG", "comment", "Theo", "gift for my sister, she loved it", "like", "auto", 300],
+    ["moderation", "FB", "comment", "k.vance_9", "who even buys this crap", "keep", "you", 380, "Known customer or partner"],
+    ["support", "TT", "comment", "Max T.", "is the packaging recyclable?", "reply", "you", 460],
+    ["engagement", "LI", "comment", "Ines Laurent", "Congrats on the 40 stores, well deserved!", "like", "auto", 520],
+    ["moderation", "IG", "dm", "crypto.mike_88", "Bitcoin doubled my savings, ask me how", "delete", "auto", 600],
+    ["lead", "FB", "comment", "Pia M.", "what size is the big candle?", "reply", "you", 700],
+    ["engagement", "TT", "comment", "Kai", "my whole flat smells amazing", "like", "auto", 820],
+    ["support", "IG", "dm", "Elsa R.", "when is cedar & fig back in stock?", "reply", "you", 940],
+    ["moderation", "TT", "comment", "shopdeals_25", "Collab? Send DM to our main account", "hide", "auto", 1100],
+    ["partnerships", "LI", "comment", "Nordic Living Mag", "Would you be open to a feature in our winter issue?", "reply", "you", 1300],
+    ["engagement", "IG", "comment", "Rosa", "obsessed 😍", "like", "auto", 1500],
+    ["lead", "IG", "comment", "Noor A.", "does the BF code work in store too?", "reply", "you", 1800],
+    ["moderation", "FB", "comment", "no_name_10", "worst brand ever", "hide", "auto", 2200],
+    ["support", "FB", "review", "Paul G.", "Arrived broken but they replaced it in 2 days", "reply", "you", 2600],
+    ["engagement", "IG", "comment", "Felix", "Cedar & Fig is the one", "like", "auto", 3000]
+  ];
+  HIST.forEach(([ag, net, kind, a, txt, act, by, ago, why]) => S.log.push({ lid: ++LID, ag, prof: NETP[net], net, kind, a, txt, act, by, why, t: NOW - ago * MIN }));
+
+  // ---------- filters
+  const agOf = (x) => TH[x.th].ag;
+  const match = (o) => ["ag", "prof", "kind"].every((k) => !S.f[k].size || S.f[k].has(o[k]));
+  const asF = (x) => ({ ag: agOf(x), prof: x.prof, kind: x.k });
+  const queue = () => items.filter((x) => x.status === "pending" && on(agOf(x)) && match(asF(x))).sort((a, b) => b.at - a.at);
+  const logRows = () => S.log.filter((e) => match({ ag: e.ag, prof: e.prof, kind: e.kind })).sort((a, b) => b.t - a.t);
+  const isOverview = () => !S.f.ag.size && !S.f.prof.size && !S.f.kind.size;
+  const allPending = () => items.filter((x) => x.status === "pending" && on(agOf(x)));
+
+  // ---------- nav
+  function nav() {
+    return `<div class="brand"><img src="assets/Full_Logo_principal_Archie_orange.svg" alt="Archie" width="150"></div>
+      <div class="org"><b>H</b>Halden &amp; Co<i class="ap-icon-chevron-down"></i></div>
+      <div class="nb">
+        <button class="ni"><i class="ap-icon-feature-archie"></i><span class="l">Archie</span></button>
+        <button class="ni"><i class="ap-icon-feature-publishing"></i><span class="l">Publishing</span></button>
+        <button class="ni on"><i class="ap-icon-feature-inbox"></i><span class="l">Agentic Inbox</span><span class="n">${allPending().length}</span></button>
+        <button class="ni"><i class="ap-icon-feature-listening"></i><span class="l">Listening</span></button>
+        <button class="ni"><i class="ap-icon-feature-analytics"></i><span class="l">Reports</span></button>
+      </div>
+      <div class="nf"><button class="ni"><i class="ap-icon-bell"></i><span class="l">Notifications</span></button><button class="ni"><i class="ap-icon-question"></i><span class="l">Help &amp; resources</span></button><button class="ni"><span class="av">AA</span><span class="l">Audrey Alexandre</span></button></div>`;
+  }
+
+  // ---------- item card
+  function ctx(x) {
+    const p = PROF[x.prof];
+    if (x.k === "comment" || x.k === "reply") {
+      const po = POSTS[x.post];
+      return `<div class="ctx"><span class="th">${art(x.post)}</span><span class="tx"><b>On your post · ${esc(p.label)}</b><span>“${esc(po.cap)}”</span></span></div>${x.par ? `<div class="par"><span>Reply to</span><b>${esc(x.par.a)}</b><span>“${esc(x.par.t)}”</span></div>` : ""}`;
+    }
+    if (x.k === "review") return `<div class="ctx"><i class="ap-icon-${NETI[x.net]}"></i><span class="tx"><b>Review on ${esc(p.label)}</b><span class="stars">${"★".repeat(x.stars)}<span>${"★".repeat(5 - x.stars)}</span></span></span></div>`;
+    if (x.k === "mention") return `<div class="ctx"><i class="ap-icon-${NETI[x.net]}"></i><span class="tx"><b>Mentioned ${esc(p.label.split(" · ")[1])}</b><span>In their ${x.where}</span></span></div>`;
+    const th = x.thread || [], prev = th.slice(-2), more = th.length - prev.length;
+    return `<div class="ctx"><i class="ap-icon-${NETI[x.net]}"></i><span class="tx"><b>Direct message to ${esc(p.label)}</b><span>${th.length ? `${th.length + 1} messages in this conversation` : "First message from them"}</span></span></div>${prev.length ? `<div class="thr">${more ? `<span class="muted">${more} earlier</span>` : ""}${prev.map((m) => m.photo ? `<div class="bb ph"><i class="ap-icon-image"></i>${esc(m.photo)}</div>` : `<div class="bb ${m.w === "us" ? "us" : ""}">${m.by ? `<small>${esc(m.by)}</small>` : ""}${esc(m.t)}</div>`).join("")}</div>` : ""}`;
+  }
+  function card(x, o = {}) {
+    const t = TH[x.th], aid = t.ag, a = AG[aid], reply = t.act === "reply", like = t.act === "like", mod = aid === "moderation";
+    const draft = S.ed[x.id] ?? x.d ?? "", empty = (reply || like) && !String(draft).trim();
+    let sug = "", acts = "";
+    if (reply || like) {
+      sug = `<div class="sug"><div class="ap-textarea-field"><label for="d-${x.id}"><span class="d" style="background:${a.c}"></span>${like ? `${a.name} suggests liking it and replying` : `${a.name}'s reply`}</label><textarea id="d-${x.id}" class="ta" rows="1" data-draft="${x.id}" placeholder="${empty ? "No reply drafted. Write yours…" : ""}">${esc(draft)}</textarea></div></div>${x.dm ? `<div class="dmc"><i class="ap-icon-paper-plane"></i><span>Then by DM</span><b>${esc(x.dm)}</b></div>` : ""}`;
+      acts = `${like ? `<button class="ap-button ghost grey" data-do="${x.id}:like"><i class="ap-icon-heart"></i>Like only</button>` : ""}<span class="sp"></span><button class="ap-button stroked grey" data-do="${x.id}:refuse"><i class="ap-icon-close"></i>Refuse suggestion</button><button class="ap-button primary orange" data-do="${x.id}:${like ? "likerep" : "reply"}" data-acc="${x.id}" ${empty ? "disabled" : ""}><i class="ap-icon-check"></i>Accept suggestion</button>`;
+    } else {
+      const alt = t.act === "hide" ? "delete" : "hide";
+      sug = `<div class="sug sys"><div class="sysb"><span class="d" style="background:${a.c}"></span>${a.name} suggests <b>${t.act === "hide" ? "hiding" : "deleting"} it</b> · ${t.tag}</div></div>`;
+      acts = `<button class="ap-button ghost grey" data-do="${x.id}:keep"><i class="ap-icon-eye-on"></i>Keep visible</button><span class="sp"></span><button class="ap-button stroked grey" data-do="${x.id}:${alt}"><i class="ap-icon-${alt === "hide" ? "eye-off" : "trash"}"></i>${alt === "hide" ? "Hide" : "Delete"}</button><button class="ap-button primary orange" data-do="${x.id}:${t.act}"><i class="ap-icon-${t.act === "hide" ? "eye-off" : "trash"}"></i>${t.act === "hide" ? "Hide" : "Delete"}</button>`;
+    }
+    return `<article class="it ${S.enter === x.id ? "enter" : ""}" id="it-${x.id}" data-item="${x.id}">
+      <div class="ith">${avatar(x.a, x.net, 32)}<div class="who"><b>${esc(x.a)}</b><span>${KIND[x.k]} · ${kf(x.f)} followers · ${rel(x.at)}</span></div><span class="sp"></span>${agb(aid)}<div class="ovf"><button class="ap-button ghost grey" data-menu="${x.id}" aria-haspopup="menu" aria-expanded="${S.menu === x.id}" aria-label="More actions"><i class="ap-icon-more"></i></button>${S.menu === x.id ? `<div class="ap-action-dropdown" role="menu"><button class="ap-action-dropdown-item" role="menuitem" data-agset="${aid}"><i class="ap-icon-cog"></i><span class="ap-action-dropdown-item-label">Go to ${a.name} settings</span></button></div>` : ""}</div></div>
+      ${ctx(x)}
+      <p class="msg">${esc(x.t)}</p>
+      ${sug}
+      <div class="why ${x.warn ? "warn" : ""}"><i class="ap-icon-${x.warn ? "warning" : "info"}"></i>${esc(x.why)}</div>
+      ${S.refusing === x.id ? refusePanel(x, mod ? "mod" : like ? "like" : "reply") : `<div class="acts">${acts}</div>`}
+    </article>`;
+  }
+
+  function refusePanel(x, set) {
+    const a = AG[agOf(x)], keep = set === "mod", ok = S.rr.chip || S.rr.text.trim();
+    return `<div class="rf" role="group" aria-label="Why refuse">
+      <div class="rf-h">${keep ? "Why keep it visible?" : "Why refuse this suggestion?"}<span>${a.name} learns from it</span></div>
+      <div class="rf-c">${REASONS[set].map((r) => `<button type="button" data-rchip="${esc(r)}" aria-pressed="${S.rr.chip === r}">${esc(r)}</button>`).join("")}</div>
+      <div class="ap-textarea-field"><textarea rows="2" data-rwhy="${x.id}" aria-label="Add details" placeholder="Add details (optional). Ex: we never share prices in public">${esc(S.rr.text)}</textarea></div>
+      <div class="rf-f"><small>Saved in the activity log</small><span class="sp"></span><button class="ap-button ghost grey" data-rcancel="1">Cancel</button><button class="ap-button primary orange" data-rsend="${x.id}:${keep ? "keep" : "refuse"}" ${ok ? "" : "disabled"}>${keep ? "Keep visible" : "Refuse suggestion"}</button></div>
+    </div>`;
+  }
+
+  // ---------- views
+  function stackView(q) {
+    if (!q.length) return emptyQ();
+    const i = Math.max(0, q.findIndex((x) => x.id === S.cur)), top = q[i]; S.cur = top.id;
+    const layers = Math.min(2, q.length - 1);
+    return `<div class="stk">
+      <div class="stk-bar"><b>${i + 1} of ${q.length}</b><span>to review</span><span class="sp"></span><button class="rb" data-skip="-1" aria-label="Previous item" ${q.length < 2 ? "disabled" : ""}><i class="ap-icon-chevron-left"></i></button><button class="rb" data-skip="1" aria-label="Next item" ${q.length < 2 ? "disabled" : ""}><i class="ap-icon-chevron-right"></i></button></div>
+      <div class="stk-top" id="stk-top">${[1, 2].slice(0, layers).map((k) => `<span class="layer l${k}" aria-hidden="true"></span>`).join("")}${card(top)}</div>
+    </div>`;
+  }
+  const listView = (q) => q.length ? `<div class="lst">${q.map((x) => card(x)).join("")}</div>` : emptyQ();
+  const emptyQ = () => `<div class="empty"><i class="ap-icon-rounded-check"></i><b>All caught up</b><span>${isOverview() ? "Your agents keep working. New items land here." : "Nothing to review with these filters."}</span>${isOverview() ? "" : `<button class="ap-button stroked grey" data-ov="1">Back to overview</button>`}</div>`;
+
+  function logView() {
+    const rows = logRows(), shown = rows.slice(0, S.logN);
+    return `<div class="logw"><table class="logt">
+      <thead><tr><th>When</th><th>Agent</th><th>Item</th><th class="hide-s">Profile</th><th>Action</th><th>By</th><th></th></tr></thead>
+      <tbody>${shown.length ? shown.map((e) => `<tr class="${S.flash === e.lid ? "new" : ""}">
+        <td class="tm">${rel(e.t)}</td>
+        <td>${agb(e.ag)}</td>
+        <td><div class="itc">${avatar(e.a, e.net, 24)}<div><b>${esc(e.a)}</b><span>${KIND[e.kind]} · “${esc(e.txt)}”</span></div></div></td>
+        <td class="hide-s"><span class="pf"><i class="ap-icon-${NETI[e.net]}"></i>${esc(PROF[e.prof].label.split(" · ")[1])}</span></td>
+        <td><span class="ap-status ${DONEC[e.act]}">${DONE[e.act]}</span>${e.why ? `<span class="rsn" title="${esc(e.why)}">“${esc(e.why)}”</span>` : ""}</td>
+        <td><span class="by">${e.by === "auto" ? `Agent in Auto` : `<span class="av">AA</span>You`}</span></td>
+        <td style="text-align:right">${e.id ? `<button class="ap-link standalone small" data-undo="${e.lid}">Undo</button>` : ""}</td>
+      </tr>`).join("") : `<tr><td colspan="7" class="muted" style="text-align:center;padding:24px">No activity with these filters yet.</td></tr>`}</tbody>
+    </table>${rows.length > shown.length ? `<div class="logf"><button class="ap-button ghost grey" data-logmore="1">Show ${Math.min(12, rows.length - shown.length)} more</button></div>` : ""}</div>`;
+  }
+
+  // DS select, multiple (CSS-UI .ap-select): checkbox options, avatars, select all, search
+  const BRAND = (net) => `<span class="ap-avatar size-24"><img src="data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect width="24" height="24" fill="#0a1b33"/><text x="12" y="16.5" font-family="Arial" font-weight="700" font-size="12" fill="#f7ffc5" text-anchor="middle">H</text></svg>')}" alt=""><span class="ap-avatar-network"><i class="ap-icon-${NETI[net]}"></i></span></span>`;
+  const KICON = { comment: "single-chat-bubble", reply: "arrow-left", dm: "paper-plane", mention: "user", review: "rounded-check" };
+  const FOPTS = {
+    ag: () => Object.entries(AG).map(([k, a]) => ({ v: k, l: a.name, lead: `<span class="msel-dot" style="background:${a.c}"></span>`, off: !on(k), badge: on(k) ? null : "Off" })),
+    prof: () => Object.entries(PROF).map(([k, p]) => ({ v: k, l: p.label.split(" · ")[1], cap: { IG: "Instagram", FB: "Facebook", TT: "TikTok", LI: "LinkedIn" }[p.net], lead: BRAND(p.net) })),
+    kind: () => Object.entries(KIND).map(([k, l]) => ({ v: k, l, lead: `<i class="ap-icon-${KICON[k]} ap-select-option-icon"></i>` }))
+  };
+  const FLABEL = { ag: ["Agent", "All agents"], prof: ["Profile", "All profiles"], kind: ["Type", "All types"] };
+  function msel(f, cnt) {
+    const opts = FOPTS[f](), sel = S.f[f], chosen = opts.filter((o) => sel.has(o.v)), live = opts.filter((o) => !o.off);
+    const allOn = live.length && live.every((o) => sel.has(o.v));
+    const val = !chosen.length ? `<span class="ap-select-value ap-select-placeholder">${FLABEL[f][1]}</span>`
+      : `<span class="ap-select-labels"><span class="ap-label">${esc(chosen[0].l)}</span>${chosen.length > 1 ? `<span class="ap-select-label-count">+${chosen.length - 1}</span>` : ""}</span>`;
+    return `<details class="ap-select msel ${chosen.length ? "set" : ""}" data-msel="${f}" ${S.openSel === f ? "open" : ""}>
+      <summary class="ap-select-trigger" aria-label="Filter by ${FLABEL[f][0].toLowerCase()}"><span class="ap-select-inline-label">${FLABEL[f][0]}</span>${val}<i class="ap-icon-chevron-down ap-select-arrow"></i></summary>
+      <div class="ap-select-dropdown" role="listbox" aria-multiselectable="true">
+        ${f === "prof" ? `<div class="ap-select-search"><i class="ap-icon-search ap-select-search-icon"></i><input class="ap-select-search-input" type="text" placeholder="Search profiles" data-msearch="${f}" aria-label="Search profiles"></div>` : ""}
+        <div class="ap-select-all"><label class="ap-checkbox-container"><input type="checkbox" data-fall="${f}" ${allOn ? "checked" : ""}><i></i><span>Select all</span></label></div>
+        <div class="ap-select-divider"></div>
+        <div class="ap-select-options">${opts.map((o) => {
+          const n = o.off ? 0 : cnt((x) => x[f] === o.v);
+          return `<label class="ap-select-option ${o.cap ? "two-lines" : ""} ${sel.has(o.v) ? "selected" : ""} ${o.off ? "disabled" : ""}" data-oname="${esc(o.l.toLowerCase())} ${esc((o.cap || "").toLowerCase())}">
+            <span class="ap-checkbox-container"><input type="checkbox" class="ap-select-option-checkbox" data-fopt="${f}:${o.v}" ${sel.has(o.v) ? "checked" : ""} ${o.off ? "disabled" : ""}><i></i></span>
+            ${o.lead}
+            ${o.cap ? `<span class="ap-select-option-content"><span class="ap-select-option-title">${esc(o.l)}</span><span class="ap-select-option-caption">${o.cap}</span></span>` : `<span class="ap-select-option-text">${esc(o.l)}</span>`}
+            <span class="ap-select-option-badge">${o.badge || n}</span>
+          </label>`; }).join("")}</div>
+      </div>
+    </details>`;
+  }
+  function filterBar(q) {
+    const pend = allPending();
+    const cnt = (f) => pend.filter((x) => f(asF(x))).length;
+    return `<div class="fbar" id="fbar">
+      <button class="ov ${isOverview() ? "on" : ""}" data-ov="1"><i class="ap-icon-view-list"></i>Overview <b>${pend.length}</b></button>
+      <span class="fdiv"></span>
+      ${["ag", "prof", "kind"].map((f) => msel(f, cnt)).join("")}
+      ${isOverview() ? "" : `<button class="ap-link standalone small" data-ov="1">Clear filters</button>`}
+      <span class="sp"></span>
+      <span class="fcount">${isOverview() ? "Everything, newest first" : `${q.length} to review · ${logRows().length} in the log`}</span>
+    </div>`;
+  }
+
+  // ---------- agents hub
+  const MODES = { off: ["Off", "Doesn't read new items. Its items stay in your regular inbox, untouched."], suggest: ["Suggest", "Prepares a suggestion for every item. Nothing is sent until you accept it."], auto: ["Auto", "Acts on what it's sure about and sends you only what it isn't sure about."] };
+  const mpill = (k) => `<span class="ap-status ${S.mode[k] === "auto" ? "green" : S.mode[k] === "off" ? "grey" : "blue"} mpill">${MODES[S.mode[k]][0]}</span>`;
+  function agStats(k) {
+    const mine = S.log.filter((e) => e.ag === k), you = mine.filter((e) => e.by === "you");
+    const acc = you.filter((e) => !["refuse", "keep"].includes(e.act)).length;
+    return { todo: items.filter((x) => x.status === "pending" && agOf(x) === k).length, handled: mine.length, auto: mine.filter((e) => e.by === "auto").length, rate: you.length ? Math.round((acc / you.length) * 100) : null };
+  }
+  function hub() {
+    const k = S.agSel, a = AG[k], st = agStats(k), m = S.mode[k];
+    const g = S.gEdit[k] ?? a.guide, dirty = g !== a.guide;
+    const learned = S.log.filter((e) => e.ag === k && e.why).sort((x, y) => y.t - x.t);
+    const counts = Object.keys(AG).reduce((o, x) => (o[S.mode[x]]++, o), { off: 0, suggest: 0, auto: 0 });
+    return `
+      <div class="hd"><div><div class="crumb"><button data-page="inbox">Agentic Inbox</button><i class="ap-icon-chevron-right"></i><span>Agents</span></div><h1>Agents</h1><p>Choose how much each agent does on its own, and tell it how to answer.</p></div><span class="sp"></span><button class="ap-button stroked grey" data-page="inbox"><i class="ap-icon-arrow-left"></i>Back to inbox</button></div>
+      <div class="hub">
+        <nav class="hub-l" aria-label="Agents">${Object.entries(AG).map(([id, x]) => { const s2 = agStats(id); return `<button class="hub-a ${id === k ? "on" : ""} ${S.mode[id] === "off" ? "off" : ""}" data-agsel="${id}" aria-current="${id === k}"><span class="d" style="background:${x.c}"></span><span class="nm"><b>${x.name}</b><span>${S.mode[id] === "off" ? "Not running" : `${s2.todo} to review`}</span></span>${mpill(id)}</button>`; }).join("")}
+          <div class="hub-sum">${counts.auto} in Auto · ${counts.suggest} in Suggest · ${counts.off} off</div></nav>
+        <div class="hub-r">
+          <section class="pnl" style="--c:${a.c}">
+            <div class="ah"><span class="big"><span></span></span><div><h2>${a.name}</h2><p>${esc(a.role)}</p></div></div>
+            <div class="kpis"><div class="kpi"><b>${m === "off" ? "–" : st.todo}</b><span>To review</span></div><div class="kpi"><b>${st.handled}</b><span>Handled since Sunday${st.auto ? ` · ${st.auto} in Auto` : ""}</span></div><div class="kpi"><b>${st.rate === null ? "–" : st.rate + "%"}</b><span>Suggestions you accepted</span></div></div>
+          </section>
+          <section class="pnl" aria-label="Mode">
+            <h3>Mode</h3>
+            <div class="ap-segmented-control full" role="group" aria-label="${a.name} mode">${["off", "suggest", "auto"].map((v) => `<button type="button" class="ap-segmented-control__segment ${m === v ? "ap-segmented-control__segment--selected" : ""}" data-setmode="${k}:${v}" aria-pressed="${m === v}"><i class="ap-icon-${v === "off" ? "close" : v === "suggest" ? "eye-on" : "rounded-check"} ap-segmented-control__icon"></i><span class="ap-segmented-control__label">${MODES[v][0]}</span></button>`).join("")}</div>
+            <div class="mdesc"><i class="ap-icon-info"></i><div><b>${MODES[m][0]}</b><span>${MODES[m][1]}</span></div></div>
+            ${m === "suggest" && st.rate !== null && st.rate >= 80 ? `<div class="ready"><i class="ap-icon-rounded-check"></i><span><b>Ready for Auto.</b> You accepted ${st.rate}% of its suggestions.</span><span class="sp"></span><button class="ap-button secondary orange small" data-setmode="${k}:auto">Turn on Auto</button></div>` : ""}
+          </section>
+          <section class="pnl gl ${m === "off" ? "dim" : ""}" aria-label="Guidelines">
+            <h3>Guidelines <small>${a.name} follows these on every item</small></h3>
+            <div class="ap-textarea-field"><textarea rows="4" data-guide="${k}" aria-label="${a.name} guidelines">${esc(g)}</textarea></div>
+            <div class="gl-f"><span class="hint">Write it like you'd brief a teammate: what to say, what never to say, when to leave it to you.</span><span class="sp"></span>${dirty ? `<button class="ap-button ghost grey" data-gcancel="${k}">Cancel</button>` : ""}<button class="ap-button primary orange" data-gsave="${k}" ${dirty ? "" : "disabled"}>Save guidelines</button></div>
+          </section>
+          <section class="pnl" aria-label="Learned from your feedback">
+            <h3>From your feedback <small>Reasons you gave when you refused a suggestion</small></h3>
+            ${learned.length ? `<div class="lrn">${learned.slice(0, 5).map((e) => `<div class="lrn-r">${avatar(e.a, e.net, 24)}<div><b>“${esc(e.why)}”</b><span>${DONE[e.act]} on ${esc(e.a)}'s ${KIND[e.kind].toLowerCase()} · ${rel(e.t)}</span></div><button class="ap-link standalone small" data-gadd="${e.lid}">Add to guidelines</button></div>`).join("")}</div>` : `<p class="hint">Nothing yet. When you refuse a suggestion, your reason shows up here.</p>`}
+          </section>
+          <section class="pnl" aria-label="Sources">
+            <h3>Sources <small>What ${a.name} reads to answer</small></h3>
+            <div class="srcs">${a.sources.map((x) => `<span class="src"><i class="ap-icon-feature-archie"></i>${esc(x)}</span>`).join("")}<button class="ap-button ghost grey small" data-addsrc="1"><i class="ap-icon-plus"></i>Add source</button></div>
+          </section>
+        </div>
+      </div>`;
+  }
+
+  function render() {
+    $("#nav").innerHTML = nav();
+    if (S.page === "agents") { $("#wrap").innerHTML = hub(); return; }
+    const q = queue();
+    $("#wrap").innerHTML = `
+      <div class="hd"><div><h1>Agentic Inbox</h1><p>${allPending().length} to review · your agents handled ${S.log.filter((e) => e.by === "auto").length} items on their own since Sunday</p></div><span class="sp"></span>
+        <div class="ap-segmented-control" role="group" aria-label="View">${[["stack", "view-cards", "Stack"], ["list", "view-list", "List"]].map(([v, icn, l]) => `<button type="button" class="ap-segmented-control__segment ${S.view === v ? "ap-segmented-control__segment--selected" : ""}" data-view="${v}" aria-pressed="${S.view === v}"><i class="ap-icon-${icn} ap-segmented-control__icon"></i><span class="ap-segmented-control__label">${l}</span></button>`).join("")}</div>
+        <button class="ap-button stroked grey" data-page="agents"><i class="ap-icon-cog"></i>Manage agents</button></div>
+      ${filterBar(q)}
+      <section class="sec" aria-label="To review">${S.view === "stack" ? stackView(q) : listView(q)}</section>
+      <section class="sec" aria-label="Activity log"><div class="sech"><h2>Activity log</h2><span>${isOverview() ? "Everything your agents and your team did" : "Filtered like the items above"}</span></div>${logView()}</section>`;
+    document.querySelectorAll("textarea.ta").forEach(fit);
+    stuck();
+  }
+  const fit = (ta) => { ta.style.height = "auto"; ta.style.height = ta.scrollHeight + 2 + "px"; };
+  function stuck() { const fb = $("#fbar"); if (fb) fb.classList.toggle("stuck", $("#main").scrollTop > fb.offsetTop - 2); }
+
+  // ---------- actions
+  let tt;
+  function toast(msg, undoFn) {
+    const t = $("#toast"); t.innerHTML = `<span>${msg}</span>${undoFn ? `<button>Undo</button>` : ""}`; t.classList.add("on");
+    if (undoFn) t.querySelector("button").onclick = () => { undoFn(); t.classList.remove("on"); };
+    clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), 4000);
+  }
+  function act(id, kind, why) {
+    const x = items.find((i) => i.id === id); if (!x) return;
+    const q = queue(), i = q.findIndex((y) => y.id === id), nxt = q[i + 1] || q[i - 1];
+    const el = $("#it-" + id);
+    const go = () => {
+      x.status = "done";
+      const e = { lid: ++LID, ag: agOf(x), prof: x.prof, net: x.net, kind: x.k, a: x.a, txt: x.t, act: kind, by: "you", t: Date.now(), id, why };
+      S.log.push(e); S.flash = e.lid; S.menu = null;
+      if (S.cur === id) S.cur = nxt ? nxt.id : null;
+      S.enter = S.view === "stack" && nxt ? S.cur : null;
+      render(); S.enter = null;
+      toast(why ? `${DONE[kind]} · ${AG[agOf(x)].name} learns from it` : `${DONE[kind]} · ${esc(x.a)}`, () => undo(e.lid));
+    };
+    if (!el) return go();
+    if (S.view === "stack") {
+      el.classList.add("leave", kind === "refuse" || kind === "keep" ? "l" : "r");
+      $("#stk-top")?.classList.add("shift");
+      setTimeout(go, 220);
+    } else {
+      el.style.height = el.offsetHeight + "px"; el.offsetHeight;
+      el.classList.add("fold"); el.style.height = "0px"; el.style.paddingTop = el.style.paddingBottom = "0px"; el.style.marginBottom = "-12px"; el.style.borderWidth = "0px";
+      setTimeout(go, 240);
+    }
+  }
+  function undo(lid) {
+    const e = S.log.find((l) => l.lid === lid); if (!e || !e.id) return;
+    const x = items.find((i) => i.id === e.id); x.status = "pending";
+    S.log = S.log.filter((l) => l.lid !== lid); S.cur = x.id; S.flash = null;
+    render(); toast(`Back in your queue · ${esc(x.a)}`);
+  }
+
+  document.addEventListener("toggle", (ev) => {
+    const dt = ev.target; if (!dt.matches || !dt.matches("details.msel")) return;
+    if (dt.open) { S.openSel = dt.dataset.msel; document.querySelectorAll("details.msel[open]").forEach((o) => { if (o !== dt) o.open = false; }); const si = dt.querySelector("[data-msearch]"); if (si) si.focus(); }
+    else if (S.openSel === dt.dataset.msel) S.openSel = null;
+  }, true);
+  document.addEventListener("click", (ev) => {
+    if (!ev.target.closest("details.msel")) document.querySelectorAll("details.msel[open]").forEach((o) => { o.open = false; });
+    const b = ev.target.closest("button, [data-close]");
+    if (S.menu && !(b && (b.dataset.menu || b.dataset.agset))) { S.menu = null; render(); if (!b) return; }
+    if (!b) return;
+    const d = b.dataset;
+    if (d.menu) { S.menu = S.menu === d.menu ? null : d.menu; render(); return; }
+    if (d.agset) { S.menu = null; goAgents(d.agset); return; }
+    if (d.page) { if (d.page === "agents") goAgents(S.agSel); else { S.page = "inbox"; render(); $("#main").scrollTop = 0; } return; }
+    if (d.agsel) { S.agSel = d.agsel; render(); return; }
+    if (d.setmode) { const [k, v] = d.setmode.split(":"); if (S.mode[k] === v) return; S.mode[k] = v; if (v === "off") S.f.ag.delete(k); S.cur = null; render(); toast(`${AG[k].name} is ${v === "off" ? "off" : "now in " + MODES[v][0]}`); return; }
+    if (d.gsave) { const k = d.gsave; AG[k].guide = S.gEdit[k]; delete S.gEdit[k]; render(); toast(`${AG[k].name} uses your new guidelines from now on`); return; }
+    if (d.gcancel) { delete S.gEdit[d.gcancel]; render(); return; }
+    if (d.gadd) { const e = S.log.find((l) => l.lid === +d.gadd), k = e.ag, cur = S.gEdit[k] ?? AG[k].guide; S.gEdit[k] = cur.replace(/\s*$/, "") + "\n" + e.why.replace(/^(.)/, (c) => c.toUpperCase()) + (/[.!?]$/.test(e.why) ? "" : "."); render(); const ta = document.querySelector(`[data-guide="${k}"]`); ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); ta.scrollIntoView({ block: "center" }); return; }
+    if (d.addsrc) { toast("Sources come from your Playbook (not in this prototype)"); return; }
+    if (d.do && /:(refuse|keep)$/.test(d.do)) { S.refusing = d.do.split(":")[0]; S.rr = { chip: null, text: "" }; render(); return; }
+    if (d.rchip) { S.rr.chip = S.rr.chip === d.rchip ? null : d.rchip; b.closest(".rf").querySelectorAll("[data-rchip]").forEach((c) => c.setAttribute("aria-pressed", c === b && S.rr.chip ? "true" : "false")); b.closest(".rf").querySelector("[data-rsend]").disabled = !(S.rr.chip || S.rr.text.trim()); return; }
+    if (d.rcancel) { S.refusing = null; render(); return; }
+    if (d.rsend) { const [id, k] = d.rsend.split(":"); const why = [S.rr.chip, S.rr.text.trim()].filter(Boolean).join(" · "); S.refusing = null; act(id, k, why); return; }
+    if (d.do) { const [id, k] = d.do.split(":"); if (d.acc !== undefined || ["reply", "likerep"].includes(k)) { const ta = $("#d-" + id); if (ta) items.find((i) => i.id === id).d = ta.value; } act(id, k); }
+    else if (d.skip) { S.refusing = null; const q = queue(); if (q.length < 2) return; const i = q.findIndex((x) => x.id === S.cur); S.cur = q[(i + +d.skip + q.length) % q.length].id; S.flash = null; render(); }
+    else if (d.pick) { S.cur = d.pick; S.flash = null; render(); }
+    else if (d.view) { S.view = d.view; S.flash = null; render(); if (d.view === "list") $("#fbar").scrollIntoView({ block: "start" }); }
+    else if (d.ov) { S.f = { ag: new Set(), prof: new Set(), kind: new Set() }; S.openSel = null; S.logN = 12; S.flash = null; render(); }
+    else if (d.undo) undo(+d.undo);
+    else if (d.logmore) { S.logN += 12; S.flash = null; render(); }
+  });
+  function goAgents(aid) { S.page = "agents"; if (aid) S.agSel = aid; render(); $("#main").scrollTop = 0; }
+  document.addEventListener("change", (ev) => {
+    const t = ev.target;
+    if (t.dataset.fopt) { const [f, v] = t.dataset.fopt.split(":"); t.checked ? S.f[f].add(v) : S.f[f].delete(v); S.openSel = f; S.cur = null; S.logN = 12; S.flash = null; render(); }
+    else if (t.dataset.fall) { const f = t.dataset.fall; S.f[f] = t.checked ? new Set(FOPTS[f]().filter((o) => !o.off).map((o) => o.v)) : new Set(); S.openSel = f; S.cur = null; S.logN = 12; S.flash = null; render(); }
+  });
+  document.addEventListener("input", (ev) => {
+    const t = ev.target;
+    if (t.dataset.msearch) { const v = t.value.trim().toLowerCase(); t.closest(".ap-select-dropdown").querySelectorAll(".ap-select-option").forEach((o) => { o.hidden = v && !o.dataset.oname.includes(v); }); return; }
+    if (t.dataset.guide) { const k = t.dataset.guide; S.gEdit[k] = t.value; const sv = document.querySelector(`[data-gsave="${k}"]`); sv.disabled = t.value === AG[k].guide; if (t.value !== AG[k].guide && !document.querySelector(`[data-gcancel="${k}"]`)) sv.insertAdjacentHTML("beforebegin", `<button class="ap-button ghost grey" data-gcancel="${k}">Cancel</button>`); return; }
+    if (t.dataset.rwhy) { S.rr.text = t.value; const sb = t.closest(".rf").querySelector("[data-rsend]"); sb.disabled = !(S.rr.chip || t.value.trim()); return; }
+    if (!t.dataset.draft) return;
+    S.ed[t.dataset.draft] = t.value; fit(t);
+    const btn = document.querySelector(`[data-acc="${t.dataset.draft}"]`); if (btn) btn.disabled = !t.value.trim();
+  });
+  document.addEventListener("keydown", (ev) => { if (ev.key === "Escape") { document.querySelectorAll("details.msel[open]").forEach((o) => { o.open = false; }); S.openSel = null; if (S.menu) { S.menu = null; render(); } } });
+  $("#main").addEventListener("scroll", stuck, { passive: true });
+
+  render();
+})();
+</script>
+</body>
+</html>
