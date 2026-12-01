@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agentic Inbox · Context options</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@agorapulse/ui-theme@latest/assets/desktop_variables.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@agorapulse/ui-theme@latest/assets/style/css-ui/font-face.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@agorapulse/ui-theme@latest/assets/style/css-ui/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@agorapulse/ui-symbol@latest/icons/ap-icons.css">
+<style>
+:root { --fg:var(--ref-color-grey-100); --muted:var(--ref-color-grey-80); --line:var(--ref-color-grey-20); --soft:var(--ref-color-grey-05, #f7f8fa); --sans:var(--ref-font-family), system-ui, sans-serif; }
+* { box-sizing:border-box; }
+html, body { margin:0; }
+body { background:var(--ref-color-grey-bg, #f4f5f7); color:var(--fg); font:15px/1.5 var(--sans); -webkit-font-smoothing:antialiased; }
+button { font:inherit; color:inherit; cursor:pointer; border:0; background:none; padding:0; }
+textarea { font:inherit; color:inherit; resize:vertical; }
+h1, h2, h3, p { margin:0; }
+.sp { flex:1; }
+.protobar { height:36px; display:flex; align-items:center; gap:14px; padding:0 14px; background:var(--ref-color-grey-150); color:var(--ref-color-grey-40); font-size:var(--sys-text-style-caption-size); }
+.protobar a { color:var(--ref-color-grey-40); text-decoration:none; } .protobar b { color:var(--ref-color-white); }
+.wrap { max-width:1180px; margin:0 auto; padding:28px 24px 60px; display:flex; flex-direction:column; gap:20px; }
+.intro h1 { font-size:28px; line-height:36px; font-weight:700; }
+.intro p { color:var(--muted); margin-top:4px; max-width:760px; }
+.tabs { display:flex; gap:8px; flex-wrap:wrap; }
+.tab { display:flex; flex-direction:column; align-items:flex-start; gap:2px; padding:12px 16px; border-radius:12px; background:var(--ref-color-white); border:1px solid var(--line); text-align:left; min-width:240px; flex:1; }
+.tab b { font-size:var(--sys-text-style-body-size); } .tab span { font-size:var(--sys-text-style-caption-size); color:var(--muted); }
+.tab.on { border-color:var(--ref-color-grey-100); box-shadow:inset 0 0 0 1px var(--ref-color-grey-100); }
+.pitch { display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; padding:14px 16px; border-radius:12px; background:var(--ref-color-white); border:1px solid var(--line); font-size:var(--sys-text-style-body-size); }
+.pitch div { display:flex; flex-direction:column; gap:2px; } .pitch b { font-size:var(--sys-text-style-caption-size); color:var(--muted); font-weight:700; }
+.grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(340px, 1fr)); gap:16px; align-items:start; }
+.lbl { font-size:var(--sys-text-style-caption-size); color:var(--muted); font-weight:700; margin-bottom:6px; }
+.card { background:var(--ref-color-white); border:1px solid var(--line); border-radius:12px; box-shadow:0 4px 16px rgba(52,69,99,.08); overflow:hidden; }
+.pad { padding:14px 16px; display:flex; flex-direction:column; gap:10px; }
+.who { display:flex; align-items:center; gap:10px; } .who div { display:flex; flex-direction:column; line-height:1.25; } .who b { font-size:var(--sys-text-style-body-size); } .who span { font-size:var(--sys-text-style-caption-size); color:var(--muted); }
+.q { font-size:18px; line-height:26px; font-weight:600; }
+.sl { display:flex; align-items:baseline; gap:6px; font-size:var(--sys-text-style-caption-size); color:var(--muted); flex-wrap:wrap; } .sl b { color:var(--ref-color-orange-100); }
+.draft { width:100%; border:1px solid var(--line); border-radius:8px; padding:8px 10px; font-size:var(--sys-text-style-body-size); }
+.acts { display:flex; justify-content:flex-end; gap:6px; flex-wrap:wrap; }
+.dmn { display:flex; align-items:center; gap:6px; font-size:var(--sys-text-style-caption-size); color:var(--muted); }
+.done { display:flex; align-items:center; gap:8px; color:var(--ref-color-green-150); font-weight:600; font-size:var(--sys-text-style-body-size); }
+svg.art { display:block; width:100%; height:100%; }
+.av { width:32px; height:32px; border-radius:50%; object-fit:cover; flex:none; } .av.s { width:24px; height:24px; }
+.brand { width:24px; height:24px; border-radius:50%; background:var(--ref-color-grey-100); color:#fff; display:grid; place-items:center; font-size:11px; font-weight:700; flex:none; }
+
+/* Option 1: native view */
+.nv-h { display:flex; align-items:center; gap:8px; padding:10px 14px; font-size:var(--sys-text-style-body-size); } .nv-h b { font-weight:700; } .nv-h span { color:var(--muted); font-size:var(--sys-text-style-caption-size); }
+.nv-img { height:200px; }
+.nv-cap { padding:8px 14px 4px; font-size:var(--sys-text-style-body-size); } .nv-cap b { margin-right:4px; }
+.nv-meta { padding:0 14px 8px; font-size:var(--sys-text-style-caption-size); color:var(--muted); }
+.nv-cm { padding:8px 14px 12px; border-top:1px solid var(--line); display:flex; flex-direction:column; gap:8px; }
+.cm { display:flex; gap:8px; align-items:flex-start; font-size:var(--sys-text-style-body-size); } .cm p b { margin-right:4px; } .cm small { display:block; font-size:var(--sys-text-style-caption-size); color:var(--muted); }
+.cm.dim { opacity:.45; }
+.cm.me { margin:0 -8px; padding:6px 8px; border-radius:8px; background:var(--ref-color-yellow-10, #fff8e1); }
+.cm.ind { margin-left:32px; }
+.ghost { margin-left:32px; border:1.5px dashed var(--ref-color-orange-100); border-radius:10px; padding:8px 10px; display:flex; flex-direction:column; gap:6px; background:var(--ref-color-white); }
+.ghost .gh { display:flex; align-items:center; gap:6px; font-size:var(--sys-text-style-caption-size); color:var(--ref-color-orange-100); font-weight:700; }
+.ghost textarea { border:0; padding:0; resize:none; font:inherit; font-size:var(--sys-text-style-body-size); width:100%; outline:none; }
+.pv { display:flex; align-items:center; gap:6px; margin-left:32px; padding:6px 10px; border-radius:8px; background:var(--soft); font-size:var(--sys-text-style-caption-size); color:var(--muted); }
+.chat { padding:12px 14px; display:flex; flex-direction:column; gap:6px; background:var(--soft); }
+.bb { max-width:82%; padding:7px 11px; border-radius:14px; font-size:var(--sys-text-style-body-size); line-height:1.35; background:var(--ref-color-white); border:1px solid var(--line); align-self:flex-start; }
+.bb.us { align-self:flex-end; background:var(--ref-color-electric-blue-05, #eef3ff); border-color:transparent; }
+.bb small { display:block; font-size:var(--sys-text-style-caption-size); color:var(--muted); margin-bottom:2px; }
+.bb.last { font-weight:600; border-color:var(--ref-color-grey-40); }
+.bb.g { align-self:flex-end; background:var(--ref-color-white); border:1.5px dashed var(--ref-color-orange-100); max-width:88%; width:88%; }
+.bb.g small { color:var(--ref-color-orange-100); font-weight:700; }
+.bb.g textarea { border:0; padding:0; resize:none; font:inherit; width:100%; outline:none; background:none; }
+.day { align-self:center; font-size:var(--sys-text-style-caption-size); color:var(--muted); }
+.warn { display:flex; gap:6px; align-items:flex-start; padding:8px 10px; border-radius:8px; background:var(--ref-color-yellow-10, #fff8e1); font-size:var(--sys-text-style-caption-size); color:var(--fg); }
+
+/* Option 2: agent summary */
+.ctx { display:flex; gap:8px; align-items:flex-start; padding:8px 10px; border-radius:8px; background:var(--soft); font-size:var(--sys-text-style-body-size); line-height:1.4; }
+.ctx i.ap-icon-sparkles { color:var(--ref-color-orange-100); margin-top:3px; }
+.ctx .more { display:block; margin-top:2px; font-size:var(--sys-text-style-caption-size); color:var(--ref-color-electric-blue-100); }
+.ctx mark { background:var(--ref-color-yellow-10, #fff3c4); padding:0 2px; border-radius:3px; }
+
+/* Option 3: grouped by post */
+.grp { background:var(--ref-color-white); border:1px solid var(--line); border-radius:12px; overflow:hidden; }
+.gh3 { display:flex; gap:12px; align-items:center; padding:12px 16px; border-bottom:1px solid var(--line); }
+.gh3 .th { width:56px; height:56px; border-radius:8px; overflow:hidden; flex:none; }
+.gh3 .t { min-width:0; display:flex; flex-direction:column; gap:2px; } .gh3 .t b { font-size:var(--sys-text-style-body-size); } .gh3 .t span { font-size:var(--sys-text-style-caption-size); color:var(--muted); }
+.gh3 .t b { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.chips { display:flex; gap:6px; flex-wrap:wrap; }
+.rows { display:flex; flex-direction:column; }
+.r3 { display:grid; grid-template-columns:24px minmax(0, 1.1fr) minmax(0, 1.3fr) auto; gap:12px; align-items:center; padding:10px 16px; border-bottom:1px solid var(--line); font-size:var(--sys-text-style-body-size); }
+.r3:last-child { border-bottom:0; }
+.r3 .c b { display:block; font-size:var(--sys-text-style-caption-size); color:var(--muted); font-weight:700; }
+.r3 .s { color:var(--muted); font-size:var(--sys-text-style-caption-size); } .r3 .s em { font-style:normal; color:var(--fg); font-size:var(--sys-text-style-body-size); display:block; }
+.r3.ok { opacity:.5; }
+.sub3 { padding:8px 16px; background:var(--soft); font-size:var(--sys-text-style-caption-size); color:var(--muted); font-weight:700; display:flex; align-items:center; gap:8px; }
+.cols3 { display:grid; grid-template-columns:2fr 1fr; gap:16px; align-items:start; }
+.side { display:flex; flex-direction:column; gap:8px; }
+.side .grp .pad { gap:6px; }
+@media (max-width:900px) { .pitch { grid-template-columns:1fr; } .cols3 { grid-template-columns:1fr; } .r3 { grid-template-columns:24px 1fr; } .r3 .s, .r3 .a { grid-column:2; } }
+</style>
+</head>
+<body>
+<div class="protobar"><a href="../">← All versions</a><b>V14 · Three ways to show the context of a message</b><span>Same messages in each option · fake data · Halden &amp; Co</span></div>
+<main class="wrap">
+  <div class="intro">
+    <h1>How should a suggestion show where it comes from?</h1>
+    <p>Three messages, three options. A lead on the Amber Night post, a customer whose refund was promised by Sarah two days ago, and a public reply under someone else's comment about pets.</p>
+  </div>
+  <div class="tabs" role="tablist">
+    <button class="tab on" data-opt="1" role="tab"><b>1 · In its real place</b><span>The post or the DM as on the network, the suggestion as the next reply</span></button>
+    <button class="tab" data-opt="2" role="tab"><b>2 · The agent sums it up</b><span>One line of context written by the agent, the raw context one click away</span></button>
+    <button class="tab" data-opt="3" role="tab"><b>3 · Grouped by post</b><span>Work post by post, the context shown once for all its comments</span></button>
+  </div>
+  <div id="pitch"></div>
+  <div id="view"></div>
+</main>
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const PIC = (name) => { let h = 0; for (const c of String(name)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return `https://randomuser.me/api/portraits/${h % 2 ? "women" : "men"}/${h % 90}.jpg`; };
+const av = (n, s) => `<img class="av ${s ? "s" : ""}" src="${PIC(n)}" alt="">`;
+const NETI = { IG: "instagram-official", FB: "facebook-official", TT: "tiktok-official" };
+const art = (c1, c2, jar, video) => `<svg class="art" viewBox="0 0 120 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="g${c1.slice(1)}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs><rect width="120" height="90" fill="url(#g${c1.slice(1)})"/><rect x="44" y="34" width="32" height="40" rx="5" fill="${jar}"/><rect x="44" y="44" width="32" height="12" fill="${c1}" opacity=".35"/><line x1="60" y1="34" x2="60" y2="28" stroke="#333" stroke-width="1.2"/><path d="M60 16c4 5 4 9 0 12c-4-3-4-7 0-12z" fill="#ffcf5a"/>${video ? '<circle cx="104" cy="14" r="8" fill="rgba(0,0,0,.45)"/><path d="M101 10l7 4-7 4z" fill="#fff"/>' : ""}</svg>`;
+const AMBER = art("#7a3e12", "#d98b3a", "#f3e6d3"), MIST = art("#5f7f99", "#b9cfe0", "#ffffff", true);
+
+const S = { opt: "1", done: {} };
+const acts = (id, label = "Accept suggestion") => S.done[id]
+  ? `<div class="done"><i class="ap-icon-check"></i>Sent. <button class="ap-button ghost grey" data-undo="${id}">Undo</button></div>`
+  : `<div class="acts"><button class="ap-button stroked grey" data-done="${id}"><i class="ap-icon-close"></i>Refuse suggestion</button><button class="ap-button primary orange" data-done="${id}"><i class="ap-icon-check"></i>${label}</button></div>`;
+
+const PITCH = {
+  "1": ["You see exactly what will be public, where, and next to what. A reply about pets under a TikTok video reads differently from a private answer.", "Each card takes more room. Fewer items per screen, slower on big volumes.", "Opening a card, and the first reviews before Auto (trust)."],
+  "2": ["Only what matters for this reply, in one sentence. Works for comments and DMs alike, and scales to 200 items.", "You trust the agent's summary. If it misses a detail, you don't see it unless you open it.", "Every card in the feed and the overview. The most ‘agentic’ option."],
+  "3": ["The context is shown once for 6 comments. Matches how social media managers check a post after publishing it.", "Only for comments. DMs stay one by one. Mixes agents inside one post.", "The comments feed, the days after a post goes out."]
+};
+
+function opt1() {
+  return `<div class="grid">
+  <div><p class="lbl">Lead-gen · comment on your Instagram post</p><article class="card">
+    <div class="nv-h"><span class="brand">H</span><b>halden.co</b><span>· Instagram · 2 d</span><span class="sp"></span><i class="ap-icon-${NETI.IG}"></i></div>
+    <div class="nv-img">${AMBER}</div>
+    <p class="nv-cap"><b>halden.co</b>Amber Night is back 🕯️ Smoky amber, vanilla and a touch of cedar. Restocked this morning, link in bio.</p>
+    <p class="nv-meta">1,240 likes · 86 comments</p>
+    <div class="nv-cm">
+      <div class="cm dim">${av("Sofia Reyes", 1)}<p><b>sofia.reyes</b>is the Amber Night refill available yet?<small>1 h · Lead-gen has a suggestion</small></p></div>
+      <div class="cm me">${av("Maya Lin", 1)}<p><b>maya.lin</b>where can I buy the amber one?? 😍<small>40 min · 2.3K followers</small></p></div>
+      ${S.done.m1 ? `<div class="cm ind">${'<span class="brand">H</span>'}<p><b>halden.co</b>${esc(S.vm1)}<small>now · sent by you</small></p></div>` : `<div class="ghost"><span class="gh"><i class="ap-icon-sparkles"></i>Your reply · not published yet</span><textarea id="t-m1" rows="1">It's on our site! I just sent you the link in DM 🕯️</textarea></div>
+      <div class="pv"><i class="ap-icon-paper-plane"></i>Then a DM to maya.lin with <b>Amber Night candle · $38</b></div>`}
+    </div>
+    <div class="pad" style="border-top:1px solid var(--line)"><p class="sl"><b>Lead-gen</b> Asks where to buy the product in the post · 94% sure</p>${acts("m1", "Publish reply")}</div>
+  </article></div>
+
+  <div><p class="lbl">Support · DM on Instagram</p><article class="card">
+    <div class="nv-h">${av("Mark Ellison")}<div style="display:flex;flex-direction:column;line-height:1.25"><b>Mark Ellison</b><span>DM on Instagram · customer</span></div><span class="sp"></span><i class="ap-icon-${NETI.IG}"></i></div>
+    <div class="chat">
+      <span class="day">Saturday</span>
+      <div class="bb">Hi, I was charged twice for order #4810 (2 × $76). Can you check?</div>
+      <div class="bb us"><small>Sarah · your team</small>Hi Mark, sorry about that! I'm checking with our payment provider and will email you today.</div>
+      <span class="day">Yesterday</span>
+      <div class="bb">Still nothing on my side, it's been 2 days.</div>
+      <span class="day">Today · 5 h</span>
+      <div class="bb last">Charged twice for order #4810 and nobody answers my emails. Calling my bank.</div>
+      ${S.done.m2 ? `<div class="bb us"><small>You · now</small>${esc(S.vm2)}</div>` : `<div class="bb g"><small><i class="ap-icon-sparkles"></i> Your reply · not sent yet</small><textarea id="t-m2" rows="3">I'm really sorry Mark, you should have heard from us on Saturday. I'm refunding the second $76 today and Sarah will confirm by email.</textarea></div>`}
+    </div>
+    <div class="pad"><div class="warn"><i class="ap-icon-alert-triangle"></i><span>Promises a refund. The agent can't check payments: make sure it's done before you send.</span></div><p class="sl"><b>Support</b> Payment dispute, chargeback threat · 70% sure</p>${acts("m2", "Send reply")}</div>
+  </article></div>
+
+  <div><p class="lbl">Support · reply under a comment on TikTok</p><article class="card">
+    <div class="nv-h"><span class="brand">H</span><b>halden.co</b><span>· TikTok video · 1 d</span><span class="sp"></span><i class="ap-icon-${NETI.TT}"></i></div>
+    <div class="nv-img" style="height:150px">${MIST}</div>
+    <p class="nv-cap"><b>halden.co</b>How we make the Linen Mist 🌿 Water based, three ingredients, bottled by hand in our studio.</p>
+    <p class="nv-meta">8,900 likes · 212 comments</p>
+    <div class="nv-cm">
+      <div class="cm">${av("Mila", 1)}<p><b>mila.home</b>I spray it on my sofa every morning 🤍<small>1 d · 312 likes</small></p></div>
+      <div class="cm ind me">${av("jules", 1)}<p><b>jules</b>is the linen mist safe around cats?<small>1 d · reply to mila.home</small></p></div>
+      ${S.done.m3 ? `<div class="cm ind"><span class="brand">H</span><p><b>halden.co</b>${esc(S.vm3)}<small>now · sent by you</small></p></div>` : `<div class="ghost" style="margin-left:64px"><span class="gh"><i class="ap-icon-sparkles"></i>Your public reply · seen by 312+ people</span><textarea id="t-m3" rows="2">It's water based, but keep pets out of the room while you spray and until it's dry.</textarea></div>`}
+    </div>
+    <div class="pad" style="border-top:1px solid var(--line)"><p class="sl"><b>Support</b> Partial answer on your website, worth a check · 62% sure</p>${acts("m3", "Publish reply")}</div>
+  </article></div>
+  </div>`;
+}
+
+function card2(id, agent, net, kind, name, meta, q, ctx, more, why, draft, extra = "") {
+  return `<div><p class="lbl">${agent} · ${kind}</p><article class="card"><div class="pad">
+    <div class="who">${av(name)}<div><b>${name}</b><span>${kind} · ${meta}</span></div><span class="sp"></span><i class="ap-icon-${NETI[net]}"></i></div>
+    <div class="ctx"><i class="ap-icon-sparkles"></i><span>${ctx}<button class="more" data-open="${id}">${more}</button></span></div>
+    ${S.open === id ? `<div class="chat" style="border-radius:8px">${extra}</div>` : ""}
+    <p class="q">“${esc(q)}”</p>
+    <p class="sl"><b>Suggested reply</b> · ${why}</p>
+    ${S.done[id] ? "" : `<textarea class="draft" rows="2">${esc(draft)}</textarea>`}
+    ${acts(id)}
+  </div></article></div>`;
+}
+function opt2() {
+  return `<div class="grid">
+  ${card2("m1", "Lead-gen", "IG", "Comment", "Maya Lin", "2.3K followers · 40 min", "where can I buy the amber one?? 😍",
+    `Asks about the <mark>Amber Night</mark> shown in your post from Tuesday, restocked that morning. In stock, $38.`, "See the post", "Buying intent · 94% sure",
+    "It's on our site! I just sent you the link in DM 🕯️",
+    `<div style="display:flex;gap:10px;align-items:center"><div style="width:64px;height:48px;border-radius:6px;overflow:hidden;flex:none">${AMBER}</div><span style="font-size:13px">Amber Night is back 🕯️ Smoky amber, vanilla and a touch of cedar…<br><span style="color:var(--muted)">2 d · 1,240 likes · 86 comments</span></span></div>`)}
+  ${card2("m2", "Support", "IG", "DM", "Mark Ellison", "230 followers · 5 h", "Charged twice for order #4810 and nobody answers my emails. Calling my bank.",
+    `<mark>3rd message since Saturday.</mark> Sarah promised an email that day, it never went out. Order #4810, $76 charged twice.`, "See the 3 earlier messages", "Payment dispute, chargeback threat · 70% sure",
+    "I'm really sorry Mark, you should have heard from us on Saturday. I'm refunding the second $76 today and Sarah will confirm by email.",
+    `<div class="bb">Hi, I was charged twice for order #4810 (2 × $76). Can you check?</div><div class="bb us"><small>Sarah · your team · Saturday</small>Hi Mark, sorry about that! I'm checking with our payment provider and will email you today.</div><div class="bb">Still nothing on my side, it's been 2 days.</div>`)}
+  ${card2("m3", "Support", "TT", "Reply in comments", "jules", "522 followers · 1 d", "is the linen mist safe around cats?",
+    `Public reply under <mark>Mila's comment</mark> (312 likes) on your Linen Mist video. Mila sprays it on her sofa daily, so your answer reads as advice for her too.`, "See the thread", "Partial answer on your website, worth a check · 62% sure",
+    "It's water based, but keep pets out of the room while you spray and until it's dry.",
+    `<div class="bb"><small>mila.home · 1 d · 312 likes</small>I spray it on my sofa every morning 🤍</div><div class="bb last"><small>jules · reply</small>is the linen mist safe around cats?</div>`)}
+  </div>`;
+}
+
+const G = [
+  { id: "g1", who: "Maya Lin", t: "where can I buy the amber one?? 😍", ag: "Lead-gen", act: "Reply + DM the link", d: "It's on our site! I just sent you the link in DM 🕯️", btn: "Send" },
+  { id: "g2", who: "Sofia Reyes", t: "is the Amber Night refill available yet?", ag: "Lead-gen", act: "Reply + DM the link", d: "Yes, the refill is back! Link in your DMs 🕯️", btn: "Send" },
+  { id: "g3", who: "Chloé", t: "my whole flat smells amazing", ag: "Engagement", act: "Like", d: "", btn: "Like" },
+  { id: "g4", who: "Alex Moreau", t: "Smell faded after a week, a bit disappointed", ag: "Support", act: "Reply", d: "Sorry to hear that! Trimming the wick to 5 mm helps a lot. DM us if it's still weak.", btn: "Send" },
+];
+function opt3() {
+  const spam = ["nice_pics_74 · nice pic 🔥 check my page", "shopdeals_61 · Promote this on our page, 2M followers!", "crypto.jenna_40 · I made $4,800 this week with BTC", "views4u_19 · Want more views? Link in bio", "growth.hub_33 · DM us to grow your followers fast 🚀", "f4f.club_88 · 💯💯💯 follow back"];
+  const row = (x) => `<div class="r3 ${S.done[x.id] ? "ok" : ""}">${av(x.who, 1)}<div class="c"><b>${x.who}</b>${esc(x.t)}</div><div class="s">${x.ag} · ${x.act}${x.d ? `<em>${esc(x.d)}</em>` : ""}</div><div class="a">${S.done[x.id] ? `<span class="ap-status green">Done</span>` : `<button class="ap-button stroked grey" data-done="${x.id}">${x.btn}</button>`}</div></div>`;
+  return `<div class="cols3"><div class="grp">
+    <div class="gh3"><div class="th">${AMBER}</div><div class="t"><b>Amber Night is back 🕯️ Smoky amber, vanilla and a touch of cedar…</b><span>Instagram post · 2 d · 1,240 likes · 86 comments · 12 new since you last looked</span>
+      <div class="chips"><span class="ap-status orange">2 leads · $76</span><span class="ap-status blue">1 question</span><span class="ap-status green">1 happy</span><span class="ap-status grey">6 spam</span></div></div>
+      <span class="sp"></span><button class="ap-button primary orange" data-all="1"><i class="ap-icon-check"></i>Accept all 4</button></div>
+    <div class="rows">${G.map(row).join("")}</div>
+    <div class="sub3"><i class="ap-icon-trash"></i>6 spam and scams · Moderation hides them<span class="sp"></span>${S.done.spam ? `<span class="ap-status green">Hidden</span>` : `<button class="ap-button stroked grey" data-done="spam">Hide all 6</button>`}</div>
+    ${S.done.spam ? "" : `<div class="rows">${spam.slice(0, 3).map((t) => `<div class="r3"><span></span><div class="c" style="grid-column:span 3;color:var(--muted);font-size:13px">${esc(t)}</div></div>`).join("")}</div>`}
+  </div>
+  <div class="side"><p class="lbl">Other posts with new comments</p>
+    ${[["#5f7f99", "#b9cfe0", "#fff", 1, "How we make the Linen Mist 🌿", "TikTok · 1 d", "1 question · 3 happy · 2 spam"], ["#0a1b33", "#34507a", "#f7ffc5", 0, "Black Friday starts now. 20% off every Discovery set", "Instagram · 3 d", "3 leads · $135 · 9 spam"], ["#3c4a24", "#7d8f4e", "#efe9dc", 0, "Cedar & Fig, our woodiest scent, is back", "Facebook · 4 d", "1 lead · 2 happy"]].map(([a, b, c, v, t, m, k]) => `<div class="grp"><div class="gh3"><div class="th" style="width:44px;height:44px">${art(a, b, c, v)}</div><div class="t"><b>${t}</b><span>${m}</span><span>${k}</span></div></div></div>`).join("")}
+    <p class="lbl" style="margin-top:8px">DMs stay one by one</p>
+    <div class="grp"><div class="pad"><div class="who">${av("Mark Ellison", 1)}<div><b>Mark Ellison</b><span>DM · 3rd message · Support</span></div></div></div></div>
+  </div></div>`;
+}
+
+function render() {
+  document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("on", t.dataset.opt === S.opt));
+  const p = PITCH[S.opt];
+  $("#pitch").innerHTML = `<div class="pitch"><div><b>Strength</b>${p[0]}</div><div><b>Watch out</b>${p[1]}</div><div><b>Best for</b>${p[2]}</div></div>`;
+  $("#view").innerHTML = S.opt === "1" ? opt1() : S.opt === "2" ? opt2() : opt3();
+}
+document.addEventListener("click", (e) => {
+  const t = e.target.closest("[data-opt],[data-done],[data-undo],[data-open],[data-all]"); if (!t) return;
+  if (t.dataset.opt) { S.opt = t.dataset.opt; S.open = null; }
+  if (t.dataset.done) { const ta = document.getElementById("t-" + t.dataset.done); if (ta) S["v" + t.dataset.done] = ta.value; S.done[t.dataset.done] = true; }
+  if (t.dataset.undo) delete S.done[t.dataset.undo];
+  if (t.dataset.open) S.open = S.open === t.dataset.open ? null : t.dataset.open;
+  if (t.dataset.all) G.forEach((x) => (S.done[x.id] = true));
+  render();
+});
+render();
+</script>
+</body>
+</html>
