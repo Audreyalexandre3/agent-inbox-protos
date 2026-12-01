@@ -1055,6 +1055,33 @@ body.ps17 .as17-cap { font-size:var(--sys-text-style-caption-size); -webkit-line
 body.ps17 .as17-av { width:32px; height:32px; }
 body.ps17 .as17-hd b { font-size:var(--sys-text-style-caption-size); }
 body:not(.ps17) .as17-body { display:flex; flex-direction:column; gap:var(--ref-spacing-xs); }
+
+/* V17 ?post=peek: the post is tucked under the card, only its right edge shows with a round chevron (like the Agorapulse left nav toggle); click to slide it out, chevron to tuck it back */
+body.pe17 .ex17 { grid-template-columns:minmax(0,1fr) auto; gap:0; }
+body.pe17 .ex17-c { position:relative; z-index:2; }
+body.pe17 .ex17-c > .fc3c { background:var(--ref-color-white); }
+.pk17 { position:relative; z-index:1; align-self:stretch; width:48px; margin-left:-24px; display:flex; justify-content:flex-end; cursor:pointer; transition:width .35s cubic-bezier(.2,.8,.2,1), margin .35s cubic-bezier(.2,.8,.2,1); }
+.pk17.on { width:300px; margin-left:var(--ref-spacing-sm); cursor:default; }
+.pk17-in { width:300px; flex:none; overflow:hidden; border-radius:var(--sys-border-radius-lg); }
+.pk17:not(.on) .pk17-in { position:absolute; right:0; top:10px; bottom:10px; border:1px solid var(--ref-color-grey-20); background:var(--ref-color-grey-05); }
+.ex17.hs .pk17:not(.on) .pk17-in { bottom:50px; }
+.pk17:not(.on):hover .pk17-in { background:var(--ref-color-grey-10); }
+.pk17 .as17 { position:static; transition:opacity .2s; }
+.pk17:not(.on) .as17 { opacity:0; border:0; }
+.pk17.on .as17 { transition:opacity .25s .15s; }
+.pk17-tab { position:absolute; z-index:3; top:calc(50% - 12px); right:-12px; width:24px; height:24px; border-radius:50%; padding:0; display:grid; place-items:center; cursor:pointer; background:var(--ref-color-white); border:1px solid var(--ref-color-grey-20); box-shadow:var(--sys-elevation-floating, 0 2px 6px rgba(10,27,51,.15)); color:var(--ref-color-grey-100); transition:right .35s cubic-bezier(.2,.8,.2,1), left .35s; }
+.pk17-tab i { font-size:14px; }
+.pk17-tab:hover { background:var(--ref-color-grey-05); }
+.pk17.on .pk17-tab { right:auto; left:-12px; }
+
+/* collapsed: wider strip showing the post's avatar and half its media */
+.pk17 { width:112px; }
+.pk17-mini { position:absolute; right:1px; top:11px; width:86px; display:flex; flex-direction:column; align-items:flex-start; gap:8px; padding:10px 0 0 10px; box-sizing:border-box; pointer-events:none; transition:opacity .2s; }
+.pk17-mini .as17-av { width:32px; height:32px; font-size:13px; }
+.pk17-med { width:64px; height:80px; overflow:hidden; border-radius:var(--sys-border-radius-md); }
+.pk17-med svg { width:100%; height:100%; display:block; }
+.pk17.on .pk17-mini { opacity:0; }
+.pk17:not(.on) .pk17-in { background:var(--ref-color-white); }
 </style>
 </head>
 <body>
@@ -1645,6 +1672,7 @@ body:not(.ps17) .as17-body { display:flex; flex-direction:column; gap:var(--ref-
   const GOAL = 10, RATE = 85, rateOf = (id) => S.rev[id] ? Math.round(100 * (S.ok[id] || 0) / S.rev[id]) : 0;
   const ORDER11 = ["lead", "support", "partnerships", "moderation", "engagement"];
   const AUTO_DO = { lead: "Answers buying questions with the right product link", support: "Answers questions it finds on your website", partnerships: "Replies to business requests and asks for an email", moderation: "Hides spam and abusive comments, deletes scams", engagement: "Likes and thanks happy customers" };
+  const PEEK = QP.get("post") === "peek";
   const LAYOUT = QP.get("layout") || "compact", COMPACT = LAYOUT === "compact", GRID = LAYOUT === "grid";
   const nextOpen = () => ORDER11.find((id) => S.mode[id] === "suggest" && pend((x) => agentOf(x) === id).length) || null;
   function itemMini(x) {
@@ -1760,6 +1788,12 @@ body:not(.ps17) .as17-body { display:flex; flex-direction:column; gap:var(--ref-
     const key = c.kind === "mention" ? "mentions" : "reviews";
     return `<aside class="as17"><div class="as17-hd">${avatar(x.author, x.net, 40)}<div><b>${esc(x.author)}</b><span>${kf(x.followers || 0)} followers · ${c.kind === "review" ? "Review on Facebook" : c.where === "story" ? "Story mention" : "Mention"}</span></div></div>${c.kind === "review" ? `<p class="as17-cap"><span class="st15">${"★".repeat(c.stars)}<span>${"★".repeat(5 - c.stars)}</span></span></p>` : c.cap ? `<p class="as17-cap">“${esc(c.cap)}”</p>` : ""}<a href="#" class="ap-link standalone small" data-go="post:${key}">${srcItems(key).length} ${key}<i class="ap-icon-arrow-right"></i></a></aside>`;
   }
+  // collapsed tucked post: avatar + half of the media, in the strip that shows
+  function peekMini(x) {
+    const c = ctxOf(x);
+    if (c.kind === "comment") { const p = POST[c.post]; return `<div class="pk17-mini" aria-hidden="true"><span class="as17-av">H<span class="net ${p.net}">${p.net}</span></span><span class="pk17-med">${postArt(p)}</span></div>`; }
+    return `<div class="pk17-mini" aria-hidden="true">${avatar(x.author, x.net, 32)}</div>`;
+  }
   function rowV17(id, { a, m, n, xs, done }) {
     const open = S.opn.has(id), pct = rateOf(id), ready = m === "suggest" && n >= GOAL && pct >= RATE;
     const sorted = m === "off" ? items.filter((x) => x.status === "pending" && agentOf(x) === id).sort((p, q) => q.at - p.at) : xs;
@@ -1789,7 +1823,7 @@ body:not(.ps17) .as17-body { display:flex; flex-direction:column; gap:var(--ref-
       else if (m === "off") body = `<div class="of12">${ic("pause")}<span><b>${a.short} is off but keeps sorting.</b> Turn it on to get suggestions again.</span></div>`;
       else if (ready && !S.keep[id]) body = `<div class="rd17">${ic("bolt")}<span>You approved <b>${pct}%</b> of ${a.short}'s suggestions as they were. On Auto, it ${AUTO_DO[id].charAt(0).toLowerCase() + AUTO_DO[id].slice(1)}.</span><span class="sp"></span><button class="ap-button ghost grey" data-keep="${id}">Keep reviewing</button></div>`;
       const x = first && !(m === "auto" && !xs.length) ? first : null;
-      if (x) body += `<div class="ex17 ${S.anim === id ? "in" : ""}"><div class="ex17-c">${card3c(x, { total: sorted.length, nostrip: true, off: m === "off" })}${sorted.length > 1 ? `<button class="ap-button ghost grey nx17" data-go="${id}"><span>See all ${sorted.length}</span><i class="ap-icon-arrow-right"></i></button>` : ""}</div>${ctxAside(x)}</div>`;
+      if (x) body += `<div class="ex17 ${S.anim === id ? "in" : ""} ${sorted.length > 1 ? "hs" : ""}"><div class="ex17-c">${card3c(x, { total: sorted.length, nostrip: true, off: m === "off" })}${sorted.length > 1 ? `<button class="ap-button ghost grey nx17" data-go="${id}"><span>See all ${sorted.length}</span><i class="ap-icon-arrow-right"></i></button>` : ""}</div>${PEEK ? `<div class="pk17 ${S.pk.has(x.id) ? "on" : ""}" data-peek="${x.id}"><button class="pk17-tab" data-peektab="${x.id}" aria-expanded="${S.pk.has(x.id)}" aria-label="${S.pk.has(x.id) ? "Tuck the post under the card" : "Show the post"}"><i class="ap-icon-chevron-${S.pk.has(x.id) ? "left" : "right"}"></i></button><div class="pk17-in">${ctxAside(x)}</div>${peekMini(x)}</div>` : ctxAside(x)}</div>`;
       else if (m === "suggest") body += `<p class="cap11 gm11">All caught up. New suggestions show up here.</p>`;
     }
     return `<section class="tr11s v17 ${m} ${open ? "open" : ""}" id="sec-${id === "lead" ? "leads" : id}">${row}${open ? `<div class="bd17">${body}</div>` : ""}</section>`;
@@ -2172,6 +2206,17 @@ body:not(.ps17) .as17-body { display:flex; flex-direction:column; gap:var(--ref-
   addEventListener("resize", drawTour);
 
   if (QP.get("post") === "small") document.body.classList.add("ps17");
+  S.pk = new Set(); if (PEEK) document.body.classList.add("pe17", "ps17");
+  // Wallet-style post: click the tucked post to slide it out, click the tab to tuck it back (class toggle, no re-render, so it animates)
+  document.addEventListener("click", (e) => {
+    if (!PEEK) return;
+    const tab = e.target.closest("[data-peektab]"), w = e.target.closest("[data-peek]");
+    if (!w || (!tab && w.classList.contains("on"))) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    const id = w.dataset.peek, on = !w.classList.contains("on");
+    w.classList.toggle("on", on); on ? S.pk.add(id) : S.pk.delete(id);
+    const b = w.querySelector(".pk17-tab"); b.setAttribute("aria-expanded", on); b.setAttribute("aria-label", on ? "Tuck the post under the card" : "Show the post"); b.querySelector("i").className = "ap-icon-chevron-" + (on ? "left" : "right");
+  }, true);
   // ?states=1: preset to show every row state at once (ready for Auto, Auto with Needs you, Auto clear, Off)
   if (QP.get("states") === "1") {
     S.rev.support = 12; S.ok.support = 11;
