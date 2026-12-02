@@ -727,7 +727,7 @@ h1, h2, h3, p { margin:0; }
 
   // ---------- agents hub
   const MODES = { off: ["Off", "Doesn't read new items. Its items stay in your regular inbox, untouched."], suggest: ["Suggest", "Prepares a suggestion for every item. Nothing is sent until you accept it."], auto: ["Auto", "Acts on what it's sure about and sends you only what it isn't sure about."] };
-  const mpill = (k) => S.mode[k] === "suggest" && agStats(k).ready ? `<span class="ap-status blue mpill">Ready for Auto</span>` : `<span class="ap-status ${S.mode[k] === "auto" ? "green" : S.mode[k] === "off" ? "grey" : "blue"} mpill">${MODES[S.mode[k]][0]}</span>`;
+  const mpill = (k) => S.mode[k] === "suggest" && agStats(k).ready ? `<span class="ap-status blue mpill">Ready for Auto</span>` : `<span class="ap-status ${S.mode[k] === "auto" ? "green" : "grey"} mpill">${MODES[S.mode[k]][0]}</span>`;
   // reviews done before this week's log (fake), so the Auto rule has a real base
   const PAST = { lead: [21, 20], support: [14, 11], partnerships: [10, 10], engagement: [30, 29], moderation: [40, 38] };
   const AUTO_MIN = 10, AUTO_RATE = 85; // rule: at least 10 reviews and 85% accepted
