@@ -296,6 +296,17 @@ h1, h2, h3, p { margin:0; }
 .pp-f .acts { margin:0; padding:0; justify-content:flex-end; }
 .pp-f .rf { margin:0; }
 
+.kbox { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); margin:4px 0 20px; background:var(--white); border:1px solid var(--line); border-radius:8px; }
+.kt { display:flex; flex-direction:column; gap:4px; padding:16px 20px; min-width:0; }
+.kt + .kt { border-left:1px solid var(--line); }
+.kl { color:var(--muted); }
+.kv { font-size:24px; line-height:32px; font-weight:700; color:var(--fg); }
+.ks { font-size:var(--sys-text-style-caption-size); color:var(--muted); }
+.ks .kr { color:var(--fg); }
+.ks-l { display:inline-flex; align-items:center; gap:4px; align-self:flex-start; }
+.ks-l i { font-size:14px; }
+@media (max-width:1100px) { .kbox { grid-template-columns:repeat(2, minmax(0,1fr)); } .kt:nth-child(3) { border-left:0; } .kt:nth-child(n+3) { border-top:1px solid var(--line); } }
+
 /* section titles */
 .sec { margin-top:16px; }
 .sech { display:flex; align-items:baseline; gap:10px; margin:8px 0 12px; }
@@ -1001,12 +1012,20 @@ h1, h2, h3, p { margin:0; }
     </div></div>`;
     const head = `<div class="agh"><div><button class="ap-link standalone back-l" data-nav="overview"><i class="ap-icon-arrow-left"></i>Overview</button>
         <div class="t"><span class="d" style="background:${a.c}"></span><h1>${a.name}</h1>${mpill(k)}</div><p>${esc(a.role)}</p></div>
-      <div class="kq"><div><b>${m === "off" ? "–" : st.todo}</b><span>${m === "auto" ? "Need you" : "To review"}</span></div><div><b>${st.handled}</b><span>Handled since Sunday</span></div><div><b>${st.rate}%</b><span>Accepted</span></div></div></div>`;
-    if (S.tab === "config") return head + tabs + `<div class="cfg">${agentConfig(k)}</div>`;
+    </div>`;
+    const mine = S.log.filter((e) => e.ag === k), you = mine.filter((e) => e.by === "you"), refused = you.filter((e) => ["refuse", "keep"].includes(e.act)).length;
+    const oldest = items.filter((i) => i.status === "pending" && agOf(i) === k).sort((a, b) => a.at - b.at)[0];
+    const kpis = `<section class="kbox" aria-label="${a.name} stats">
+      <div class="kt"><span class="kl">${m === "auto" ? "Need you" : "To review"}</span><b class="kv">${m === "off" ? "–" : st.todo}</b><span class="ks">${m === "off" ? "Agent is off" : oldest ? `Oldest ${rel(oldest.at)}` : "All caught up"}</span></div>
+      <div class="kt"><span class="kl">Handled since Sunday</span><b class="kv">${st.handled}</b><span class="ks">${st.auto} on its own · ${you.length} with you</span></div>
+      <div class="kt"><span class="kl">Suggestions accepted</span><b class="kv">${st.rate}%</b><span class="ks">${st.acc} of ${st.rev} as they were</span></div>
+      <div class="kt"><span class="kl">Refused by you</span><b class="kv">${refused}</b>${refused ? `<button class="ap-link standalone ks-l" data-tab="config">See your reasons<i class="ap-icon-arrow-right"></i></button>` : `<span class="ks">No feedback yet</span>`}</div>
+    </section>`;
+    if (S.tab === "config") return head + kpis + tabs + `<div class="cfg">${agentConfig(k)}</div>`;
     const ready = m === "suggest" && st.ready && !S.autoHide.has(k);
     const banner = ready ? `<div class="ap-infobox info has-title auto-bn"><i class="ap-icon-info"></i><div class="ap-infobox-content"><div class="ap-infobox-texts"><span class="ap-infobox-title">${a.name} could run on its own</span><span class="ap-infobox-message">You accepted ${st.acc} of its last ${st.rev} suggestions as they were (${st.rate}%). In Auto, it handles what it's sure about and only sends you the rest.</span><button class="ap-link standalone rdy-l" data-wa="${k}">See what it would have done<i class="ap-icon-arrow-right"></i></button></div><button class="ap-button stroked grey" data-setmode="${k}:auto">Turn on Auto</button></div><button class="ap-infobox-close" data-autohide="${k}" aria-label="Dismiss"><i class="ap-icon-close"></i></button></div>`
       : m === "auto" ? `<div class="ap-infobox success has-title auto-bn"><i class="ap-icon-rounded-check"></i><div class="ap-infobox-content"><div class="ap-infobox-texts"><span class="ap-infobox-title">Auto is on</span><span class="ap-infobox-message">${a.name} handled ${st.auto} items on its own since Sunday. Below is only what it wasn't sure about.</span></div><button class="ap-button stroked grey" data-setmode="${k}:suggest">Back to Suggest</button></div></div>` : "";
-    return head + tabs + banner + (m === "off" ? emptyQ() : `${filterBar(q)}${S.bulkRf ? bulkPanel() : ""}
+    return head + kpis + tabs + banner + (m === "off" ? emptyQ() : `${filterBar(q)}${S.bulkRf ? bulkPanel() : ""}
       <section class="sec" aria-label="To review">${postBanner()}${S.view === "stack" ? stackView(q) : listView(q)}</section>`)
       + `<section class="sec" aria-label="Activity log" id="logsec"><div class="sech"><h2>Activity log</h2><span>Everything ${a.name} did, on its own or with you</span></div>${logView()}</section>`;
   }
