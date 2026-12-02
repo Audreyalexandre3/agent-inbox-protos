@@ -271,7 +271,7 @@ h1, h2, h3, p { margin:0; }
 .pp-cm li:first-child { border-top:0; }
 .pp-cm li.cur { background:var(--ref-color-electric-blue-05); border-top-color:transparent; }
 .pp-cm li.cur + li { border-top-color:transparent; }
-.pp-cm li div { flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
+.pp-cm li > div { flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
 .pp-cm li p { margin:0; }
 .pp-cm .m, .src-rv .m { font-size:var(--sys-text-style-caption-size); color:var(--muted); }
 .pp-cm .ap-status { flex:none; }
@@ -279,6 +279,22 @@ h1, h2, h3, p { margin:0; }
 .pp-who div { display:flex; flex-direction:column; line-height:1.35; }
 .pp-who div span { font-size:var(--sys-text-style-caption-size); color:var(--muted); }
 .pp-th .bb { max-width:85%; font-size:var(--sys-text-style-body-size); }
+
+.pp-n { font-size:var(--sys-text-style-caption-size); color:var(--muted); white-space:nowrap; }
+.pp-sug { display:flex; flex-direction:column; gap:8px; padding:12px; border:1px solid var(--line); border-radius:8px; background:var(--white); }
+.pp-sug-h { display:flex; align-items:center; gap:8px; }
+.pp-sug-h span { font-size:var(--sys-text-style-caption-size); color:var(--muted); }
+.pp-sug .ap-textarea-field, .pp-sug textarea { width:100%; }
+.pp-sug textarea { resize:none; overflow:hidden; min-height:0; }
+.pp-sug .why, .pp-sug .rsn-l, .pp-sug .dmc { align-self:flex-start; margin:0; }
+.pp-sug .rsn { margin:0; }
+.pp-cm li.par-li { padding-bottom:4px; } .pp-cm li.par-li p { color:var(--muted); }
+.pp-cm li.par-li + li.cur { border-top:0; margin-left:34px; }
+.pp-cm li.sugli { display:block; padding:4px 0 10px 34px; border-top:0; background:none; }
+.pp-th + .pp-sug { margin-left:15%; }
+.pp-f { border-top:1px solid var(--line); padding:12px 24px; background:var(--white); }
+.pp-f .acts { margin:0; padding:0; justify-content:flex-end; }
+.pp-f .rf { margin:0; }
 
 /* section titles */
 .sec { margin-top:16px; }
@@ -604,7 +620,7 @@ h1, h2, h3, p { margin:0; }
   const S = {
     view: QP.get("view") === "stack" ? "stack" : "list",
     f: { ag: new Set(), prof: new Set(), kind: new Set() }, openSel: null,
-    cur: null, ed: {}, panel: null, logN: 12, menu: null, enter: null, refusing: null, rr: { chip: null, text: "" }, flash: null, drawer: false,
+    cur: null, ed: {}, panel: null, prsn: false, pmore: false, logN: 12, menu: null, enter: null, refusing: null, rr: { chip: null, text: "" }, flash: null, drawer: false,
     mode: { lead: "suggest", support: "suggest", partnerships: "suggest", engagement: "auto", moderation: "auto" },
     page: QP.get("page") === "agent" ? "agent" : "overview", agSel: AG[QP.get("ag")] ? QP.get("ag") : "lead", tab: QP.get("tab") === "config" ? "config" : "feed", gEdit: {},
     logAg: new Set(), sel: new Set(), bulkRf: null, autoHide: new Set(),
@@ -736,22 +752,27 @@ h1, h2, h3, p { margin:0; }
     let body = "";
     if (x.k === "comment" || x.k === "reply") {
       const po = POSTS[x.post];
-      const here = items.filter((i) => i.post === x.post && (i.k === "comment" || i.k === "reply")).sort((a, b) => a.at - b.at);
-      const past = S.log.filter((e) => e.post === x.post && !e.id).sort((a, b) => a.t - b.t);
+      const others = [
+        ...items.filter((i) => i.id !== x.id && i.post === x.post && (i.k === "comment" || i.k === "reply")).map((i) => ({ a: i.a, net: i.net, txt: i.t, t: i.at, ag: agOf(i), pill: st(i) })),
+        ...S.log.filter((e) => e.post === x.post && e.id !== x.id && !(e.id && items.find((i) => i.id === e.id && i.post === x.post))).map((e) => ({ a: e.a, net: e.net, txt: e.txt, t: e.t, ag: e.ag, pill: `<span class="ap-status ${DONEC[e.act]}">${DONE[e.act]}</span>` }))
+      ].sort((a, b) => b.t - a.t);
       body = `<section class="pp-post">
           <div class="src-h">${BRAND(x.net, 32)}<div><b>Halden & Co</b><span>${esc(handle)} · ${po.date || ""}</span></div></div>
           <p class="pp-cap">${esc(po.cap)}</p>
           <div class="pp-media">${art(x.post)}</div>
           <div class="src-st"><span><i class="ap-icon-heart"></i>${kf(po.likes || 0)}</span><span><i class="ap-icon-single-chat-bubble"></i>${po.comments || 0} comments</span></div>
         </section>
-        <section class="pp-sec"><h3>Comments handled in the inbox <span>${here.length + past.length}</span></h3>
-          <ul class="pp-cm">${past.map((e) => `<li>${avatar(e.a, e.net, 24)}<div><b>${esc(e.a)}</b><p>${esc(e.txt)}</p><span class="m">${rel(e.t)} · ${AG[e.ag].name}</span></div><span class="ap-status ${DONEC[e.act]}">${DONE[e.act]}</span></li>`).join("")}
-          ${here.map((i) => `<li class="${i.id === x.id ? "cur" : ""}">${avatar(i.a, i.net, 24)}<div><b>${esc(i.a)}</b>${i.par ? `<span class="m">Reply to ${esc(i.par.a)}</span>` : ""}<p>${esc(i.t)}</p><span class="m">${rel(i.at)}${i.id === x.id ? " · This item" : ""}</span></div>${st(i)}</li>`).join("")}</ul>
-        </section>`;
+        <section class="pp-sec"><h3>${x.k === "reply" ? "Reply to review" : "Comment to review"}</h3>
+          <ul class="pp-cm">${x.par ? `<li class="par-li">${avatar(x.par.a, x.net, 24)}<div><b>${esc(x.par.a)}</b><p>${esc(x.par.t)}</p></div></li>` : ""}<li class="cur">${avatar(x.a, x.net, 24)}<div><b>${esc(x.a)}</b><p>${esc(x.t)}</p><span class="m">${rel(x.at)} · ${kf(x.f)} followers</span></div>${st(x)}</li><li class="sugli"><!--SUG--></li></ul>
+        </section>
+        ${others.length ? `<section class="pp-sec"><h3>Other comments on this post <span>${others.length}</span></h3>
+          <ul class="pp-cm">${(S.pmore ? others : others.slice(0, 3)).map((o) => `<li>${avatar(o.a, o.net, 24)}<div><b>${esc(o.a)}</b><p>${esc(o.txt)}</p><span class="m">${rel(o.t)}${o.ag ? " · " + AG[o.ag].name : ""}</span></div>${o.pill}</li>`).join("")}</ul>
+          ${others.length > 3 ? `<button class="ap-link standalone rsn-l" data-pmore="1">${S.pmore ? "Show less" : `Show all ${others.length}`}<i class="ap-icon-chevron-${S.pmore ? "up" : "down"}"></i></button>` : ""}
+        </section>` : ""}`;
     } else if (x.k === "dm") {
       const th = x.thread || [];
       body = `<section class="pp-who">${avatar(x.a, x.net, 40)}<div><b>${esc(x.a)}</b><span>${kf(x.f)} followers · ${net}</span><span>${th.length ? `${th.length + 1} messages in this conversation` : "First message from them"}</span></div></section>
-        <section class="pp-sec"><h3>History</h3><div class="src-th pp-th">${th.length ? "" : `<span class="none">No earlier messages</span>`}${th.map((m) => m.photo ? `<div class="bb ph"><i class="ap-icon-image"></i>${esc(m.photo)}</div>` : `<div class="bb ${m.w === "us" ? "us" : ""}">${m.by ? `<small>${esc(m.by)}</small>` : ""}${esc(m.t)}</div>`).join("")}<div class="bb cur"><small>New · ${rel(x.at)} · This item</small>${esc(x.t)}</div></div></section>`;
+        <section class="pp-sec"><h3>History</h3><div class="src-th pp-th">${th.length ? "" : `<span class="none">No earlier messages</span>`}${th.map((m) => m.photo ? `<div class="bb ph"><i class="ap-icon-image"></i>${esc(m.photo)}</div>` : `<div class="bb ${m.w === "us" ? "us" : ""}">${m.by ? `<small>${esc(m.by)}</small>` : ""}${esc(m.t)}</div>`).join("")}<div class="bb cur"><small>New · ${rel(x.at)} · This item</small>${esc(x.t)}</div></div><!--SUG--></section>`;
     } else if (x.k === "review") {
       body = `<section class="pp-who">${avatar(x.a, x.net, 40)}<div><b>${esc(x.a)}</b><span>Review on ${esc(p.label)}</span></div></section>
         <section class="pp-sec"><div class="src-rv"><span class="stars">${"★".repeat(x.stars)}<span>${"★".repeat(5 - x.stars)}</span></span><span>${esc(x.t)}</span><span class="m">${rel(x.at)}</span></div></section>`;
@@ -759,15 +780,28 @@ h1, h2, h3, p { margin:0; }
       body = `<section class="pp-who">${avatar(x.a, x.net, 40)}<div><b>${esc(x.a)}</b><span>${kf(x.f)} followers · ${net}</span></div></section>
         <section class="pp-sec"><h3>Mentioned you in their ${x.where}</h3><div class="pp-media story">${x.where === "story" ? "Story · expires in 24 h" : "Post"}</div><p class="pp-cap">${esc(x.t)}</p></section>`;
     }
-    return `<div class="pp-h"><div><h2>${PTITLE[x.k]}</h2><span>${esc(p.label)}</span></div><span class="sp"></span><button class="ap-link standalone vw-l" data-srcopen="${net}">View on ${net}<i class="ap-icon-external-link"></i></button><button class="ap-button ghost grey pp-x" data-pclose="1" aria-label="Close"><i class="ap-icon-close"></i></button></div><div class="pp-b">${body}</div>`;
+    const q = queue(), qi = q.findIndex((i) => i.id === x.id), pend = x.status === "pending";
+    const nav = qi >= 0 && q.length > 1 ? `<span class="pp-n">${qi + 1} of ${q.length}</span><button class="rb" data-pnav="-1" aria-label="Previous item"><i class="ap-icon-chevron-left"></i></button><button class="rb" data-pnav="1" aria-label="Next item"><i class="ap-icon-chevron-right"></i></button>` : "";
+    const t = TH[x.th], aid = t.ag, a = AG[aid], mod = aid === "moderation", pt = parts(x);
+    const sugBlock = !pend ? "" : (pt.reply || pt.like)
+      ? `<div class="pp-sug"><div class="pp-sug-h">${BRAND(x.net, 24)}<b>Halden & Co</b><span>${a.name}'s suggested ${x.k === "dm" ? "message" : "reply"}${pt.like ? " · and a like" : ""}</span></div>
+          <div class="ap-textarea-field"><textarea id="pd-${x.id}" class="ta" rows="2" data-draft="${x.id}" aria-label="${a.name}'s suggested reply" placeholder="${pt.empty ? "No reply drafted. Write yours…" : ""}">${esc(pt.draft)}</textarea></div>
+          ${x.dm ? `<div class="dmc"><i class="ap-icon-paper-plane"></i><span>Then by DM</span><b>${esc(x.dm)}</b></div>` : ""}
+          ${x.warn ? `<div class="why warn"><i class="ap-icon-warning"></i>${esc(x.why)}</div>` : ""}
+          <button class="ap-link standalone rsn-l" data-prsn="1" aria-expanded="${S.prsn}">${S.prsn ? "Hide reasoning" : "Show reasoning"}<i class="ap-icon-chevron-${S.prsn ? "up" : "down"}"></i></button>${S.prsn ? reasonPanel(x, aid) : ""}</div>`
+      : `<div class="pp-sug"><div class="sysb"><span class="d" style="background:${a.c}"></span>${a.name} suggests <b>${t.act === "hide" ? "hiding" : "deleting"} it</b> · ${t.tag}</div><button class="ap-link standalone rsn-l" data-prsn="1" aria-expanded="${S.prsn}">${S.prsn ? "Hide reasoning" : "Show reasoning"}<i class="ap-icon-chevron-${S.prsn ? "up" : "down"}"></i></button>${S.prsn ? reasonPanel(x, aid) : ""}</div>`;
+    body = body.replace("<!--SUG-->", sugBlock);
+    if (!body.includes(sugBlock) && sugBlock) body += `<section class="pp-sec">${sugBlock}</section>`;
+    const foot = pend ? `<div class="pp-f">${S.refusing === x.id ? refusePanel(x, mod ? "mod" : pt.like ? "like" : "reply") : `<div class="acts">${pt.acts}</div>`}</div>` : `<div class="pp-f"><span class="muted">Already handled.</span></div>`;
+    return `<div class="pp-h"><div><h2>${PTITLE[x.k]}</h2><span>${esc(p.label)}</span></div><span class="sp"></span>${nav}<button class="ap-link standalone vw-l" data-srcopen="${net}">View on ${net}<i class="ap-icon-external-link"></i></button><button class="ap-button ghost grey pp-x" data-pclose="1" aria-label="Close"><i class="ap-icon-close"></i></button></div><div class="pp-b">${body}</div>${foot}`;
   }
   function drawPanel() {
     const x = S.panel && items.find((i) => i.id === S.panel);
     $("#pp").classList.toggle("on", !!x); $("#ppS").classList.toggle("on", !!x); $("#pp").setAttribute("aria-hidden", x ? "false" : "true");
-    if (x) $("#pp").innerHTML = panelHTML(x);
+    if (x) { $("#pp").innerHTML = panelHTML(x); $("#pp").querySelectorAll("textarea.ta").forEach(fit); }
   }
-  function card(x, o = {}) {
-    const t = TH[x.th], aid = t.ag, a = AG[aid], reply = t.act === "reply", like = t.act === "like", mod = aid === "moderation";
+  function parts(x) {
+    const t = TH[x.th], aid = t.ag, a = AG[aid], reply = t.act === "reply", like = t.act === "like";
     const draft = S.ed[x.id] ?? x.d ?? "", empty = (reply || like) && !String(draft).trim();
     let sug = "", acts = "";
     if (reply || like) {
@@ -778,6 +812,11 @@ h1, h2, h3, p { margin:0; }
       sug = `<div class="sug sys"><div class="sysb"><span class="d" style="background:${a.c}"></span>${a.name} suggests <b>${t.act === "hide" ? "hiding" : "deleting"} it</b> · ${t.tag}</div></div>`;
       acts = `<button class="ap-button ghost grey" data-do="${x.id}:keep"><i class="ap-icon-eye-on"></i>Keep visible</button><span class="sp"></span><button class="ap-button stroked grey" data-do="${x.id}:${alt}"><i class="ap-icon-${alt === "hide" ? "eye-off" : "trash"}"></i>${alt === "hide" ? "Hide" : "Delete"}</button><button class="ap-button primary orange" data-do="${x.id}:${t.act}"><i class="ap-icon-${t.act === "hide" ? "eye-off" : "trash"}"></i>${t.act === "hide" ? "Hide" : "Delete"}</button>`;
     }
+    return { sug, acts, draft, empty, reply, like };
+  }
+  function card(x, o = {}) {
+    const t = TH[x.th], aid = t.ag, a = AG[aid], reply = t.act === "reply", like = t.act === "like", mod = aid === "moderation";
+    const { sug, acts } = parts(x);
     const KL = { comment: "Comment", reply: "Reply in comments", dm: "Direct message", mention: "Mention", review: "Review" };
     return `<article class="it v2 ${S.enter === x.id ? "enter" : ""} ${S.sel.has(x.id) ? "sel" : ""}" id="it-${x.id}" data-item="${x.id}">
       <div class="it-m">
@@ -1015,6 +1054,7 @@ h1, h2, h3, p { margin:0; }
     $("#wrap").innerHTML = S.page === "agent" ? agentPage() : overview();
     document.querySelectorAll("textarea.ta").forEach(fit);
     stuck();
+    if (S.panel) drawPanel();
   }
   const fit = (ta) => { ta.style.height = "auto"; ta.style.height = ta.scrollHeight + 2 + "px"; };
   function stuck() { const fb = $("#fbar"); if (fb) fb.classList.toggle("stuck", $("#main").scrollTop > fb.offsetTop - 2); }
@@ -1035,6 +1075,7 @@ h1, h2, h3, p { margin:0; }
       const e = { lid: ++LID, ag: agOf(x), prof: x.prof, net: x.net, kind: x.k, a: x.a, txt: x.t, act: kind, by: "you", t: Date.now(), id, why, post: x.post || null };
       S.log.push(e); S.flash = e.lid; S.menu = null;
       if (S.cur === id) S.cur = nxt ? nxt.id : null;
+      if (S.panel === id) { S.panel = nxt ? nxt.id : null; S.prsn = false; if (!S.panel) drawPanel(); }
       S.enter = S.view === "stack" && nxt ? S.cur : null;
       render(); S.enter = null;
       toast(why ? `${DONE[kind]} · ${AG[agOf(x)].name} learns from it` : `${DONE[kind]} · ${esc(x.a)}`, () => undo(e.lid));
@@ -1079,8 +1120,11 @@ h1, h2, h3, p { margin:0; }
     if (d.bcancel) { S.bulkRf = null; render(); return; }
     if (d.wa) { S.wa = d.wa; S.f = { ag: new Set(), prof: new Set(), kind: new Set() }; S.post = null; S.page = "agent"; S.agSel = d.wa; S.tab = "feed"; S.logN = 12; S.cur = null; render(); $("#logsec").scrollIntoView({ block: "start" }); return; }
     if (d.waclear) { S.wa = null; render(); return; }
+    if (d.prsn) { S.prsn = !S.prsn; drawPanel(); return; }
+    if (d.pmore) { S.pmore = !S.pmore; drawPanel(); return; }
+    if (d.pnav) { const q = queue(), i = q.findIndex((y) => y.id === S.panel); if (q.length) { S.panel = q[(i + +d.pnav + q.length) % q.length].id; S.prsn = false; S.refusing = null; drawPanel(); } return; }
     if (d.rsn) { S.rsn.has(d.rsn) ? S.rsn.delete(d.rsn) : S.rsn.add(d.rsn); S.menu = null; render(); return; }
-    if (d.panel) { S.panel = d.panel; S.menu = null; drawPanel(); setTimeout(() => $("#pp .pp-x")?.focus(), 50); return; }
+    if (d.panel) { S.pmore = false; S.prsn = false; S.panel = d.panel; S.menu = null; drawPanel(); setTimeout(() => $("#pp .pp-x")?.focus(), 50); return; }
     if (d.pclose) { const back = S.panel; S.panel = null; drawPanel(); document.querySelector(`[data-panel="${back}"]`)?.focus(); return; }
     if (d.srcopen) { toast(`Opens ${d.srcopen} (not in this prototype)`); return; }
     if (d.pv) { S.pvOpen = !S.pvOpen; render(); if (S.pvOpen) document.querySelector("[data-pvq]").focus(); return; }
@@ -1099,7 +1143,7 @@ h1, h2, h3, p { margin:0; }
     if (d.rcancel) { S.refusing = null; render(); return; }
     if (d.rsend && d.rsend.startsWith("bulk:")) { const why = [S.rr.chip, S.rr.text.trim()].filter(Boolean).join(" · "); const k = d.rsend.split(":")[1]; S.bulkRf = null; bulkAct(k, why); return; }
     if (d.rsend) { const [id, k] = d.rsend.split(":"); const why = [S.rr.chip, S.rr.text.trim()].filter(Boolean).join(" · "); S.refusing = null; act(id, k, why); return; }
-    if (d.do) { const [id, k] = d.do.split(":"); if (d.acc !== undefined || ["reply", "likerep"].includes(k)) { const ta = $("#d-" + id); if (ta) items.find((i) => i.id === id).d = ta.value; } act(id, k); }
+    if (d.do) { const [id, k] = d.do.split(":"); if (d.acc !== undefined || ["reply", "likerep"].includes(k)) { if (S.ed[id] !== undefined) items.find((i) => i.id === id).d = S.ed[id]; } act(id, k); }
     else if (d.skip) { S.refusing = null; const q = queue(); if (q.length < 2) return; const i = q.findIndex((x) => x.id === S.cur); S.cur = q[(i + +d.skip + q.length) % q.length].id; S.flash = null; render(); }
     else if (d.pick) { S.cur = d.pick; S.flash = null; render(); }
     else if (d.view) { S.view = d.view; S.flash = null; render(); }
@@ -1141,7 +1185,8 @@ h1, h2, h3, p { margin:0; }
     if (t.dataset.rwhy) { S.rr.text = t.value; const sb = t.closest(".rf").querySelector("[data-rsend]"); sb.disabled = !(S.rr.chip || t.value.trim()); return; }
     if (!t.dataset.draft) return;
     S.ed[t.dataset.draft] = t.value; fit(t);
-    const btn = document.querySelector(`[data-acc="${t.dataset.draft}"]`); if (btn) btn.disabled = !t.value.trim();
+    document.querySelectorAll(`textarea[data-draft="${t.dataset.draft}"]`).forEach((o) => { if (o !== t) { o.value = t.value; fit(o); } });
+    document.querySelectorAll(`[data-acc="${t.dataset.draft}"]`).forEach((btn) => { btn.disabled = !t.value.trim(); });
   });
   document.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && S.panel) { S.panel = null; drawPanel(); return; } if ((ev.key === "Enter" || ev.key === " ") && ev.target.matches && ev.target.matches(".agc")) { ev.preventDefault(); go("agent", ev.target.dataset.nav.split(":")[1]); return; } if (ev.key === "Escape") { if (S.pvOpen) { S.pvOpen = false; render(); } document.querySelectorAll("details.msel[open]").forEach((o) => { o.open = false; }); S.openSel = null; if (S.menu) { S.menu = null; render(); } } });
   $("#main").addEventListener("scroll", stuck, { passive: true });
