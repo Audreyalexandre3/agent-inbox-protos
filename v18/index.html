@@ -190,7 +190,7 @@ h1, h2, h3, p { margin:0; }
 .why.warn { color:var(--ref-color-yellow-150, #9a6a00); }
 /* Show reasoning (pattern from Gorgias "Show reasoning" + "Sources used") */
 .rsn-l { align-self:flex-end; display:inline-flex; align-items:center; gap:4px; }
-.rsn-l i { font-size:14px; }
+.rsn-l i { font-size:16px; }
 .rsn { align-self:flex-end; width:84%; box-sizing:border-box; display:flex; flex-direction:column; gap:12px; padding:12px 14px; border:1px solid var(--line); border-radius:var(--ref-border-radius-md); background:var(--ref-color-grey-05); font-size:var(--sys-text-style-caption-size); color:var(--fg); }
 .rsn h4 { margin:0 0 6px; font-size:var(--sys-text-style-caption-size); font-weight:700; color:var(--muted); }
 .rsn p { margin:0; line-height:20px; }
@@ -285,8 +285,8 @@ h1, h2, h3, p { margin:0; }
 .logf { display:flex; justify-content:center; padding:10px; border-top:1px solid var(--line); }
 
 /* agents hub */
-.crumb { display:flex; align-items:center; gap:6px; font-size:var(--sys-text-style-caption-size); color:var(--muted); margin-bottom:6px; }
-.crumb button { color:var(--ref-color-electric-blue-100); font-weight:600; }
+.back-l { display:inline-flex; align-items:center; gap:4px; margin-bottom:8px; }
+.back-l i { font-size:16px; }
 .hub { display:grid; grid-template-columns:280px minmax(0,1fr); gap:24px; align-items:start; padding-bottom:40px; }
 .hub-l { position:sticky; top:16px; display:flex; flex-direction:column; gap:4px; padding:8px; background:var(--white); border:1px solid var(--line); border-radius:12px; }
 .hub-a { display:flex; align-items:center; gap:10px; width:100%; padding:10px; border-radius:var(--sys-border-radius-lg); text-align:left; }
@@ -573,8 +573,8 @@ h1, h2, h3, p { margin:0; }
     return `<div class="rsn" id="rsn-${x.id}">
       <div><h4>Reasoning</h4><p>${esc(x.why)}</p></div>
       <div><h4>Sources used</h4><ul class="rsrc">
-        <li><i class="ap-icon-bookmark"></i><span class="bd"><span class="k">Guideline followed</span><q>${esc(r.g)}</q></span><button class="ap-link standalone small" data-agset="${aid}">Edit</button></li>
-        ${r.pages.map((pg) => `<li title="${esc(pg.ex)}"><i class="ap-icon-${pg.i}"></i><span class="bd"><span>${esc(pg.t)} <span class="k">· ${esc(pg.u)}</span></span><span class="ex">${esc(pg.ex)}</span></span><button class="ap-link standalone small" data-srcopen="${esc(pg.u)}" aria-label="Open ${esc(pg.t)}"><i class="ap-icon-external-link"></i></button></li>`).join("")}
+        <li><i class="ap-icon-bookmark"></i><span class="bd"><span class="k">Guideline followed</span><q>${esc(r.g)}</q></span><button class="ap-link standalone" data-agset="${aid}">Edit</button></li>
+        ${r.pages.map((pg) => `<li title="${esc(pg.ex)}"><i class="ap-icon-${pg.i}"></i><span class="bd"><span>${esc(pg.t)} <span class="k">· ${esc(pg.u)}</span></span><span class="ex">${esc(pg.ex)}</span></span><button class="ap-link standalone" data-srcopen="${esc(pg.u)}" aria-label="Open ${esc(pg.t)}"><i class="ap-icon-external-link"></i></button></li>`).join("")}
         ${!r.pages.length ? `<li class="miss"><i class="ap-icon-web"></i><span class="bd"><span class="none">No page consulted</span></span></li>` : ""}
       </ul></div>
       ${r.miss ? `<p class="warnl"><i class="ap-icon-warning"></i><span>${esc(r.miss)}</span></p>` : ""}
@@ -598,7 +598,7 @@ h1, h2, h3, p { margin:0; }
       ${ctx(x)}
       <p class="msg">${esc(x.t)}</p>
       ${sug}
-      ${x.warn && !S.rsn.has(x.id) ? `<div class="why warn"><i class="ap-icon-warning"></i>${esc(x.why)}</div>` : ""}<button class="ap-link standalone small rsn-l" data-rsn="${x.id}" aria-expanded="${S.rsn.has(x.id)}" aria-controls="rsn-${x.id}">${S.rsn.has(x.id) ? "Hide reasoning" : "Show reasoning"}<i class="ap-icon-chevron-${S.rsn.has(x.id) ? "up" : "down"}"></i></button>
+      ${x.warn && !S.rsn.has(x.id) ? `<div class="why warn"><i class="ap-icon-warning"></i>${esc(x.why)}</div>` : ""}<button class="ap-link standalone rsn-l" data-rsn="${x.id}" aria-expanded="${S.rsn.has(x.id)}" aria-controls="rsn-${x.id}">${S.rsn.has(x.id) ? "Hide reasoning" : "Show reasoning"}<i class="ap-icon-chevron-${S.rsn.has(x.id) ? "up" : "down"}"></i></button>
       ${S.rsn.has(x.id) ? reasonPanel(x, aid) : ""}
       ${S.refusing === x.id ? refusePanel(x, mod ? "mod" : like ? "like" : "reply") : `<div class="acts">${acts}</div>`}
     </article>`;
@@ -639,7 +639,7 @@ h1, h2, h3, p { margin:0; }
         <td class="hide-s"><span class="pf"><i class="ap-icon-${NETI[e.net]}"></i>${esc(PROF[e.prof].label.split(" · ")[1])}</span></td>
         <td><span class="ap-status ${DONEC[e.act]}">${DONE[e.act]}</span>${e.why ? `<span class="rsn" title="${esc(e.why)}">“${esc(e.why)}”</span>` : ""}</td>
         <td><span class="by">${e.by === "auto" ? `Agent in Auto` : `<span class="av">AA</span>You`}</span></td>
-        <td style="text-align:right">${e.id ? `<button class="ap-link standalone small" data-undo="${e.lid}">Undo</button>` : ""}</td>
+        <td style="text-align:right">${e.id ? `<button class="ap-link standalone" data-undo="${e.lid}">Undo</button>` : ""}</td>
       </tr>`).join("") : `<tr><td colspan="7" class="muted" style="text-align:center;padding:24px">No activity with these filters yet.</td></tr>`}</tbody>
     </table>${rows.length > shown.length ? `<div class="logf"><button class="ap-button ghost grey" data-logmore="1">Show ${Math.min(12, rows.length - shown.length)} more</button></div>` : ""}</div>`;
   }
@@ -691,7 +691,7 @@ h1, h2, h3, p { margin:0; }
     const pend = allPending(), q = S.pvQ.trim().toLowerCase();
     const ids = Object.keys(POSTS).filter((pid) => (!q || POSTS[pid].cap.toLowerCase().includes(q)) && (!S.pvRev || pend.some((x) => x.post === pid)))
       .sort((a, b) => (a === S.post ? -1 : b === S.post ? 1 : 0));
-    const selH = `<div class="pv-selh"><h4>Selected post</h4><button class="ap-link standalone small" data-postclear="1">Clear selection</button></div>`;
+    const selH = `<div class="pv-selh"><h4>Selected post</h4><button class="ap-link standalone" data-postclear="1">Clear selection</button></div>`;
     const list = !ids.length ? `<li class="empty-st">No posts found</li>`
       : ids.map((pid) => `<li class="${S.post === pid && ids.length > 1 ? "sel" : ""}">${S.post === pid ? selH : ""}${postCard(pid)}</li>`).join("") + (S.post && ids.length === 1 ? `<li class="empty-st">No posts found</li>` : "");
     return `<div class="pv ${S.pvOpen ? "open" : ""}">
@@ -708,7 +708,7 @@ h1, h2, h3, p { margin:0; }
       </div>` : ""}
     </div>`;
   }
-  const postBanner = () => S.post ? `<div class="pv-ban"><span class="b"><span>Items from the post published:</span><b>${POSTS[S.post].date}</b></span><button class="ap-link standalone small" data-postclear="1">Clear</button></div>` : "";
+  const postBanner = () => S.post ? `<div class="pv-ban"><span class="b"><span>Items from the post published:</span><b>${POSTS[S.post].date}</b></span><button class="ap-link standalone" data-postclear="1">Clear</button></div>` : "";
 
   function filterBar(q) {
     const pend = allPending();
@@ -719,7 +719,7 @@ h1, h2, h3, p { margin:0; }
       ${["ag", "prof", "kind"].map((f) => msel(f, cnt)).join("")}
       ${postView()}
       ${S.wa ? `<span class="wa-chip">Accepted by you<button type="button" data-waclear="1" aria-label="Remove filter Accepted by you"><i class="ap-icon-close"></i></button></span>` : ""}
-      ${isOverview() ? "" : `<button class="ap-link standalone small" data-ov="1">Clear filters</button>`}
+      ${isOverview() ? "" : `<button class="ap-link standalone" data-ov="1">Clear filters</button>`}
       <span class="sp"></span>
       <span class="fcount">${isOverview() ? "Everything, newest first" : `${q.length} to review · ${logRows().length} in the log`}</span>
     </div>`;
@@ -743,7 +743,7 @@ h1, h2, h3, p { margin:0; }
     const learned = S.log.filter((e) => e.ag === k && e.why).sort((x, y) => y.t - x.t);
     const counts = Object.keys(AG).reduce((o, x) => (o[S.mode[x]]++, o), { off: 0, suggest: 0, auto: 0 });
     return `
-      <div class="hd"><div><div class="crumb"><button data-page="inbox">Agentic Inbox</button><i class="ap-icon-chevron-right"></i><span>Agents</span></div><h1>Agents</h1><p>Choose how much each agent does on its own, and tell it how to answer.</p></div><span class="sp"></span><button class="ap-button stroked grey" data-page="inbox"><i class="ap-icon-arrow-left"></i>Back to inbox</button></div>
+      <div class="hd"><div><button class="ap-link standalone back-l" data-page="inbox"><i class="ap-icon-arrow-left"></i>Back to inbox</button><h1>Agents configuration</h1><p>Choose how much each agent does on its own, and tell it how to answer.</p></div></div>
       <div class="hub">
         <nav class="hub-l" aria-label="Agents">${Object.entries(AG).map(([id, x]) => { const s2 = agStats(id); return `<button class="hub-a ${id === k ? "on" : ""} ${S.mode[id] === "off" ? "off" : ""}" data-agsel="${id}" aria-current="${id === k}"><span class="d" style="background:${x.c}"></span><span class="nm"><b>${x.name}</b><span>${S.mode[id] === "off" ? "Not running" : `${s2.todo} to review`}</span></span>${mpill(id)}</button>`; }).join("")}
           <div class="hub-sum">${counts.auto} in Auto · ${counts.suggest} in Suggest · ${counts.off} off</div></nav>
@@ -756,7 +756,7 @@ h1, h2, h3, p { margin:0; }
             <h3 class="mh">Mode${m === "suggest" && st.ready ? `<span class="ap-status blue">Ready for Auto</span>` : ""}</h3>
             <div class="ap-segmented-control full" role="group" aria-label="${a.name} mode">${["off", "suggest", "auto"].map((v) => `<button type="button" class="ap-segmented-control__segment ${m === v ? "ap-segmented-control__segment--selected" : ""}" data-setmode="${k}:${v}" aria-pressed="${m === v}"><i class="ap-icon-${v === "off" ? "close" : v === "suggest" ? "eye-on" : "rounded-check"} ap-segmented-control__icon"></i><span class="ap-segmented-control__label">${MODES[v][0]}</span></button>`).join("")}</div>
             ${m === "suggest" && st.ready
-              ? `<div class="ap-infobox info has-title"><i class="ap-icon-info"></i><div class="ap-infobox-content"><div class="ap-infobox-texts"><span class="ap-infobox-title">Suggest</span><span class="ap-infobox-message">${MODES.suggest[1]} You accepted ${st.acc} of its last ${st.rev} suggestions: it's ready for Auto. In Auto, it acts on what it's sure about and sends you the rest.</span><button class="ap-link standalone small rdy-l" data-wa="${k}">See what it would have done<i class="ap-icon-arrow-right"></i></button></div><button class="ap-button stroked grey" data-setmode="${k}:auto">Turn on Auto</button></div></div>`
+              ? `<div class="ap-infobox info has-title"><i class="ap-icon-info"></i><div class="ap-infobox-content"><div class="ap-infobox-texts"><span class="ap-infobox-title">Suggest</span><span class="ap-infobox-message">${MODES.suggest[1]} You accepted ${st.acc} of its last ${st.rev} suggestions: it's ready for Auto. In Auto, it acts on what it's sure about and sends you the rest.</span><button class="ap-link standalone rdy-l" data-wa="${k}">See what it would have done<i class="ap-icon-arrow-right"></i></button></div><button class="ap-button stroked grey" data-setmode="${k}:auto">Turn on Auto</button></div></div>`
               : `<div class="ap-infobox info has-title"><i class="ap-icon-info"></i><div class="ap-infobox-content"><div class="ap-infobox-texts"><span class="ap-infobox-title">${MODES[m][0]}</span><span class="ap-infobox-message">${MODES[m][1]}</span></div></div></div>`}
           </section>
           <section class="pnl gl ${m === "off" ? "dim" : ""}" aria-label="Guidelines">
@@ -766,7 +766,7 @@ h1, h2, h3, p { margin:0; }
           </section>
           <section class="pnl" aria-label="Learned from your feedback">
             <h3>From your feedback <small>Reasons you gave when you refused a suggestion</small></h3>
-            ${learned.length ? `<div class="lrn">${learned.slice(0, 5).map((e) => `<div class="lrn-r">${avatar(e.a, e.net, 24)}<div><b>“${esc(e.why)}”</b><span>${DONE[e.act]} on ${esc(e.a)}'s ${KIND[e.kind].toLowerCase()} · ${rel(e.t)}</span></div><button class="ap-link standalone small" data-gadd="${e.lid}">Add to guidelines</button></div>`).join("")}</div>` : `<p class="hint">Nothing yet. When you refuse a suggestion, your reason shows up here.</p>`}
+            ${learned.length ? `<div class="lrn">${learned.slice(0, 5).map((e) => `<div class="lrn-r">${avatar(e.a, e.net, 24)}<div><b>“${esc(e.why)}”</b><span>${DONE[e.act]} on ${esc(e.a)}'s ${KIND[e.kind].toLowerCase()} · ${rel(e.t)}</span></div><button class="ap-link standalone" data-gadd="${e.lid}">Add to guidelines</button></div>`).join("")}</div>` : `<p class="hint">Nothing yet. When you refuse a suggestion, your reason shows up here.</p>`}
           </section>
           <section class="pnl" aria-label="Sources">
             <h3>Sources <small>What ${a.name} reads to answer</small></h3>
