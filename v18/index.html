@@ -93,6 +93,50 @@ h1, h2, h3, p { margin:0; }
 .msel .ap-select-option .ap-checkbox-container { flex:none; }
 .msel .ap-select-option-badge { margin-left:auto; }
 .msel .ap-select-option.two-lines { align-items:center; }
+/* Post filter: port of inbox post-view (libs/conversation/inbox/ui post-view + post-view-card) */
+.pv { position:relative; }
+.pv > .ap-icon-button.set { border-color:var(--ref-color-electric-blue-100); color:var(--ref-color-electric-blue-100); background:var(--ref-color-white); }
+.pv-tip { position:absolute; top:calc(100% + 6px); left:50%; transform:translateX(-50%); padding:4px 8px; border-radius:var(--ref-border-radius-sm); background:var(--ref-color-grey-100); color:var(--ref-color-white); font-size:var(--sys-text-style-caption-size); white-space:nowrap; pointer-events:none; opacity:0; transition:opacity .15s; z-index:31; }
+.pv:hover .pv-tip { opacity:1; }
+.pv.open .pv-tip { display:none; }
+.pv-menu { position:absolute; top:calc(100% + 4px); right:0; max-width:calc(100vw - 32px); z-index:30; width:500px; display:flex; flex-direction:column; background:var(--ref-color-white); border-radius:var(--ref-border-radius-md); box-shadow:0 4px 25px -2px rgba(52,69,99,.15), 0 4px 6px -2px rgba(52,69,99,.15); overflow:hidden; }
+.pv-hd { display:flex; flex-direction:column; gap:var(--ref-spacing-xxs); padding:var(--ref-spacing-sm); border-bottom:1px solid var(--ref-color-grey-10); }
+.pv-hd h3 { margin:0; font-size:var(--sys-text-style-h3-size, 16px); font-weight:700; color:var(--ref-color-grey-100); }
+.pv-flt { display:flex; flex-direction:column; gap:var(--ref-spacing-xs); }
+.pv-search { display:flex; align-items:center; gap:8px; height:36px; padding:0 10px; border:1px solid var(--ref-color-grey-20); border-radius:var(--ref-border-radius-sm); background:var(--ref-color-white); }
+.pv-search:focus-within { border-color:var(--ref-color-electric-blue-100); }
+.pv-search i { font-size:16px; color:var(--ref-color-grey-60); }
+.pv-search input { flex:1; min-width:0; border:0; outline:0; font:inherit; color:var(--ref-color-grey-100); background:transparent; }
+.pv-search button { border:0; background:transparent; padding:0; cursor:pointer; color:var(--ref-color-grey-60); display:inline-flex; }
+.pv-rev { display:flex; align-items:center; gap:var(--ref-spacing-xxs); color:var(--ref-color-grey-100); cursor:pointer; }
+.pv-list { list-style:none; margin:0; padding:0 0 var(--ref-spacing-xxs); height:412px; overflow:auto; background:var(--ref-color-grey-bg, var(--ref-color-grey-05)); }
+.pv-list li { margin:var(--ref-spacing-xxs) var(--ref-spacing-sm); }
+.pv-list li.sel { border-bottom:1px solid var(--ref-color-grey-20); padding-bottom:var(--ref-spacing-xxs); }
+.pv-list li.empty-st { margin:0; padding:var(--ref-spacing-xs) var(--ref-spacing-sm); color:var(--ref-color-grey-100); font-style:italic; }
+.pv-selh { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:var(--ref-spacing-xxs); }
+.pv-selh h4 { margin:0; font-size:var(--sys-text-style-body-size, 14px); font-weight:700; }
+.pc { display:flex; flex-direction:column; gap:var(--ref-spacing-xs); width:100%; box-sizing:border-box; padding:var(--ref-spacing-xs); background:var(--ref-color-white); border:1px solid var(--ref-color-grey-10); border-radius:var(--ref-border-radius-md); color:var(--ref-color-grey-100); text-align:left; font:inherit; cursor:pointer; }
+.pc:hover:not(.active) { border-color:var(--ref-color-electric-blue-40); }
+.pc.active { border-color:var(--ref-color-electric-blue-100); }
+.pc-top { display:flex; flex-direction:column; gap:var(--ref-spacing-xxs); }
+.pc-prof { display:flex; align-items:center; gap:var(--ref-spacing-xxs); }
+.pc-prof .t { display:flex; flex-direction:column; gap:2px; }
+.pc-prof h3 { margin:0; display:flex; gap:var(--ref-spacing-xxs); font-size:var(--sys-text-style-body-size, 14px); font-weight:700; }
+.pc-prof h3 span { font-weight:400; color:var(--ref-color-grey-80); }
+.pc-prof .dt { color:var(--ref-color-grey-80); font-size:var(--sys-text-style-caption-size); }
+.pc-body { display:flex; gap:var(--ref-spacing-xs); align-items:flex-start; justify-content:space-between; }
+.pc-body .pc-msg { display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+.pc-body .tn { width:48px; height:60px; flex:none; border-radius:var(--ref-border-radius-sm); overflow:hidden; }
+.pc-body .tn svg { width:100%; height:100%; display:block; }
+.pc-bot { display:flex; align-items:center; gap:var(--ref-spacing-xs); }
+.pc-bot .l { flex:1; display:flex; align-items:center; gap:var(--ref-spacing-xxs); color:var(--ref-color-grey-80); font-size:var(--sys-text-style-caption-size); }
+.pc-bot .l i { font-size:14px; }
+.pc-bot .l .c { width:4px; height:4px; border-radius:13px; background:var(--ref-color-grey-20); }
+.pc-rev { display:flex; align-items:center; gap:var(--ref-spacing-xxxs, 2px); height:24px; padding:0 var(--ref-spacing-xxs); border-radius:24px; background:var(--ref-color-orange-10); color:var(--ref-color-grey-100); font-size:var(--sys-text-style-caption-size); }
+.pc-rev b { font-weight:700; }
+.pv-ban { display:flex; align-items:center; gap:var(--ref-spacing-xxs); padding:var(--ref-spacing-xs) var(--ref-spacing-sm); margin-bottom:12px; border-radius:var(--ref-border-radius-md); background:var(--ref-color-electric-blue-20); color:var(--ref-color-grey-100); }
+.pv-ban .b { flex:1; display:flex; align-items:center; gap:var(--ref-spacing-xxxs, 4px); }
+.pv-ban .b b { font-weight:700; }
 .msel-dot { width:10px; height:10px; border-radius:50%; flex:none; margin:0 3px; }
 .msel .ap-select-labels .ap-label { max-width:150px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 
@@ -151,6 +195,8 @@ h1, h2, h3, p { margin:0; }
 .stk { display:grid; grid-template-columns:minmax(0,1fr); gap:12px; }
 .stk-bar { display:flex; align-items:center; gap:8px; color:var(--muted); font-size:var(--sys-text-style-caption-size); }
 .stk-bar b { color:var(--fg); }
+.stk-bar .ap-segmented-control { margin-right:4px; }
+.stk-bar + .lst { margin-top:12px; }
 .rb { width:32px; height:32px; border-radius:50%; display:grid; place-items:center; border:1px solid var(--line); background:var(--white); }
 .rb:disabled { opacity:.4; cursor:default; }
 .rb i { font-size:16px; }
@@ -347,13 +393,13 @@ h1, h2, h3, p { margin:0; }
 
   // ---------- posts
   const POSTS = {
-    p1: { net: "IG", c1: "#7a3e12", c2: "#d98b3a", jar: "#f3e6d3", cap: "Amber Night is back 🕯️ Smoky amber, vanilla and a touch of cedar." },
-    p2: { net: "FB", c1: "#0a1b33", c2: "#34507a", jar: "#f7ffc5", cap: "Black Friday starts now. 20% off every Discovery set until Monday." },
-    p3: { net: "FB", c1: "#3c4a24", c2: "#7d8f4e", jar: "#efe9dc", cap: "Cedar & Fig, our woodiest scent, is back in stock." },
-    p4: { net: "TT", c1: "#5f7f99", c2: "#b9cfe0", jar: "#ffffff", cap: "How we make the Linen Mist 🌿 Water based, three ingredients." },
-    p5: { net: "FB", c1: "#8a2a3c", c2: "#d4687a", jar: "#fbeff1", cap: "Our gift guide is live 🎁 Every order can be gift wrapped." },
-    p6: { net: "TT", c1: "#9a5b1e", c2: "#e8b26a", jar: "#fff4e2", cap: "POV: lighting the first candle of the season 🍂" },
-    p8: { net: "LI", c1: "#2b3a4a", c2: "#7f93a8", jar: "#eef2f6", cap: "Halden & Co is now stocked in 40 concept stores across Europe." }
+    p1: { date: "11/30/2026, 18:30", likes: 842, comments: 64, net: "IG", c1: "#7a3e12", c2: "#d98b3a", jar: "#f3e6d3", cap: "Amber Night is back 🕯️ Smoky amber, vanilla and a touch of cedar." },
+    p2: { date: "11/27/2026, 09:00", likes: 311, comments: 38, net: "FB", c1: "#0a1b33", c2: "#34507a", jar: "#f7ffc5", cap: "Black Friday starts now. 20% off every Discovery set until Monday." },
+    p3: { date: "11/22/2026, 12:15", likes: 198, comments: 12, net: "FB", c1: "#3c4a24", c2: "#7d8f4e", jar: "#efe9dc", cap: "Cedar & Fig, our woodiest scent, is back in stock." },
+    p4: { date: "11/29/2026, 17:45", likes: 1250, comments: 41, net: "TT", c1: "#5f7f99", c2: "#b9cfe0", jar: "#ffffff", cap: "How we make the Linen Mist 🌿 Water based, three ingredients." },
+    p5: { date: "11/25/2026, 10:00", likes: 156, comments: 19, net: "FB", c1: "#8a2a3c", c2: "#d4687a", jar: "#fbeff1", cap: "Our gift guide is live 🎁 Every order can be gift wrapped." },
+    p6: { date: "11/30/2026, 20:10", likes: 2310, comments: 88, net: "TT", c1: "#9a5b1e", c2: "#e8b26a", jar: "#fff4e2", cap: "POV: lighting the first candle of the season 🍂" },
+    p8: { date: "11/24/2026, 08:30", likes: 420, comments: 27, net: "LI", c1: "#2b3a4a", c2: "#7f93a8", jar: "#eef2f6", cap: "Halden & Co is now stocked in 40 concept stores across Europe." }
   };
   const art = (pid) => { const p = POSTS[pid]; return `<svg viewBox="0 0 80 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="g${pid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${p.c1}"/><stop offset="1" stop-color="${p.c2}"/></linearGradient></defs><rect width="80" height="100" fill="url(#g${pid})"/><rect x="26" y="38" width="28" height="38" rx="5" fill="${p.jar}" opacity=".92"/><rect x="29" y="32" width="22" height="7" rx="2" fill="${p.jar}" opacity=".7"/></svg>`; };
 
@@ -396,7 +442,8 @@ h1, h2, h3, p { margin:0; }
     cur: null, ed: {}, logN: 12, menu: null, enter: null, refusing: null, rr: { chip: null, text: "" }, flash: null, drawer: false,
     mode: { lead: "suggest", support: "suggest", partnerships: "suggest", engagement: "auto", moderation: "auto" },
     page: QP.get("page") === "agents" ? "agents" : "inbox", agSel: "lead", gEdit: {},
-    log: []
+    log: [],
+    post: QP.get("post") || null, pvOpen: false, pvQ: "", pvRev: false
   };
   let LID = 0;
   const HIST = [
@@ -429,15 +476,16 @@ h1, h2, h3, p { margin:0; }
     ["support", "FB", "review", "Paul G.", "Arrived broken but they replaced it in 2 days", "reply", "you", 2600],
     ["engagement", "IG", "comment", "Felix", "Cedar & Fig is the one", "like", "auto", 3000]
   ];
-  HIST.forEach(([ag, net, kind, a, txt, act, by, ago, why]) => S.log.push({ lid: ++LID, ag, prof: NETP[net], net, kind, a, txt, act, by, why, t: NOW - ago * MIN }));
+  const HPOST = { IG: "p1", FB: "p2", TT: "p6", LI: "p8" };
+  HIST.forEach(([ag, net, kind, a, txt, act, by, ago, why]) => S.log.push({ lid: ++LID, ag, prof: NETP[net], net, kind, a, txt, act, by, why, post: kind === "comment" ? HPOST[net] : null, t: NOW - ago * MIN }));
 
   // ---------- filters
   const agOf = (x) => TH[x.th].ag;
-  const match = (o) => ["ag", "prof", "kind"].every((k) => !S.f[k].size || S.f[k].has(o[k]));
-  const asF = (x) => ({ ag: agOf(x), prof: x.prof, kind: x.k });
+  const match = (o) => ["ag", "prof", "kind"].every((k) => !S.f[k].size || S.f[k].has(o[k])) && (!S.post || o.post === S.post);
+  const asF = (x) => ({ ag: agOf(x), prof: x.prof, kind: x.k, post: x.post });
   const queue = () => items.filter((x) => x.status === "pending" && on(agOf(x)) && match(asF(x))).sort((a, b) => b.at - a.at);
-  const logRows = () => S.log.filter((e) => match({ ag: e.ag, prof: e.prof, kind: e.kind })).sort((a, b) => b.t - a.t);
-  const isOverview = () => !S.f.ag.size && !S.f.prof.size && !S.f.kind.size;
+  const logRows = () => S.log.filter((e) => match({ ag: e.ag, prof: e.prof, kind: e.kind, post: e.post })).sort((a, b) => b.t - a.t);
+  const isOverview = () => !S.f.ag.size && !S.f.prof.size && !S.f.kind.size && !S.post;
   const allPending = () => items.filter((x) => x.status === "pending" && on(agOf(x)));
 
   // ---------- nav
@@ -499,16 +547,17 @@ h1, h2, h3, p { margin:0; }
   }
 
   // ---------- views
+  const viewSeg = () => `<div class="ap-segmented-control" role="group" aria-label="View">${[["stack", "view-cards", "Stack"], ["list", "view-list", "List"]].map(([v, icn, l]) => `<button type="button" class="ap-segmented-control__segment ${S.view === v ? "ap-segmented-control__segment--selected" : ""}" data-view="${v}" aria-pressed="${S.view === v}"><i class="ap-icon-${icn} ap-segmented-control__icon"></i><span class="ap-segmented-control__label">${l}</span></button>`).join("")}</div>`;
   function stackView(q) {
     if (!q.length) return emptyQ();
     const i = Math.max(0, q.findIndex((x) => x.id === S.cur)), top = q[i]; S.cur = top.id;
     const layers = Math.min(2, q.length - 1);
     return `<div class="stk">
-      <div class="stk-bar"><b>${i + 1} of ${q.length}</b><span>to review</span><span class="sp"></span><button class="rb" data-skip="-1" aria-label="Previous item" ${q.length < 2 ? "disabled" : ""}><i class="ap-icon-chevron-left"></i></button><button class="rb" data-skip="1" aria-label="Next item" ${q.length < 2 ? "disabled" : ""}><i class="ap-icon-chevron-right"></i></button></div>
+      <div class="stk-bar"><b>${i + 1} of ${q.length}</b><span>to review</span><span class="sp"></span>${viewSeg()}<button class="rb" data-skip="-1" aria-label="Previous item" ${q.length < 2 ? "disabled" : ""}><i class="ap-icon-chevron-left"></i></button><button class="rb" data-skip="1" aria-label="Next item" ${q.length < 2 ? "disabled" : ""}><i class="ap-icon-chevron-right"></i></button></div>
       <div class="stk-top" id="stk-top">${[1, 2].slice(0, layers).map((k) => `<span class="layer l${k}" aria-hidden="true"></span>`).join("")}${card(top)}</div>
     </div>`;
   }
-  const listView = (q) => q.length ? `<div class="lst">${q.map((x) => card(x)).join("")}</div>` : emptyQ();
+  const listView = (q) => q.length ? `<div class="stk-bar"><b>${q.length}</b><span>to review</span><span class="sp"></span>${viewSeg()}</div><div class="lst">${q.map((x) => card(x)).join("")}</div>` : emptyQ();
   const emptyQ = () => `<div class="empty"><i class="ap-icon-rounded-check"></i><b>All caught up</b><span>${isOverview() ? "Your agents keep working. New items land here." : "Nothing to review with these filters."}</span>${isOverview() ? "" : `<button class="ap-button stroked grey" data-ov="1">Back to overview</button>`}</div>`;
 
   function logView() {
@@ -528,7 +577,7 @@ h1, h2, h3, p { margin:0; }
   }
 
   // DS select, multiple (CSS-UI .ap-select): checkbox options, avatars, select all, search
-  const BRAND = (net) => `<span class="ap-avatar size-24"><img src="data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect width="24" height="24" fill="#0a1b33"/><text x="12" y="16.5" font-family="Arial" font-weight="700" font-size="12" fill="#f7ffc5" text-anchor="middle">H</text></svg>')}" alt=""><span class="ap-avatar-network"><i class="ap-icon-${NETI[net]}"></i></span></span>`;
+  const BRAND = (net, sz = 24) => `<span class="ap-avatar size-${sz}"><img src="data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect width="24" height="24" fill="#0a1b33"/><text x="12" y="16.5" font-family="Arial" font-weight="700" font-size="12" fill="#f7ffc5" text-anchor="middle">H</text></svg>')}" alt=""><span class="ap-avatar-network"><i class="ap-icon-${NETI[net]}"></i></span></span>`;
   const KICON = { comment: "single-chat-bubble", reply: "arrow-left", dm: "paper-plane", mention: "user", review: "rounded-check" };
   const FOPTS = {
     ag: () => Object.entries(AG).map(([k, a]) => ({ v: k, l: a.name, lead: `<span class="msel-dot" style="background:${a.c}"></span>`, off: !on(k), badge: on(k) ? null : "Off" })),
@@ -558,6 +607,41 @@ h1, h2, h3, p { margin:0; }
       </div>
     </details>`;
   }
+  // Post filter (prod Inbox "Filter items by post": icon button + menu with post cards, selected post on top)
+  function postCard(pid) {
+    const p = POSTS[pid], pr = PROF[NETP[p.net]], n = allPending().filter((x) => x.post === pid).length;
+    const handle = pr.label.split(" · ")[1];
+    return `<button type="button" class="pc ${S.post === pid ? "active" : ""}" data-postsel="${pid}">
+      <div class="pc-top">
+        <div class="pc-prof">${BRAND(p.net, 40)}<div class="t"><h3>Halden & Co${handle.startsWith("@") ? ` <span>${esc(handle)}</span>` : ""}</h3><span class="dt">${p.date}</span></div></div>
+        <div class="pc-body"><span class="pc-msg">${esc(p.cap)}</span><span class="tn">${art(pid)}</span></div>
+      </div>
+      <div class="pc-bot"><span class="l"><i class="ap-icon-heart"></i>${kf(p.likes)}<span class="c"></span><i class="ap-icon-single-chat-bubble"></i>${p.comments}</span>${n ? `<span class="pc-rev"><b>${n}</b>${n > 1 ? "items to review" : "item to review"}</span>` : ""}</div>
+    </button>`;
+  }
+  function postView() {
+    const pend = allPending(), q = S.pvQ.trim().toLowerCase();
+    const ids = Object.keys(POSTS).filter((pid) => (!q || POSTS[pid].cap.toLowerCase().includes(q)) && (!S.pvRev || pend.some((x) => x.post === pid)))
+      .sort((a, b) => (a === S.post ? -1 : b === S.post ? 1 : 0));
+    const selH = `<div class="pv-selh"><h4>Selected post</h4><button class="ap-link standalone small" data-postclear="1">Clear selection</button></div>`;
+    const list = !ids.length ? `<li class="empty-st">No posts found</li>`
+      : ids.map((pid) => `<li class="${S.post === pid && ids.length > 1 ? "sel" : ""}">${S.post === pid ? selH : ""}${postCard(pid)}</li>`).join("") + (S.post && ids.length === 1 ? `<li class="empty-st">No posts found</li>` : "");
+    return `<div class="pv ${S.pvOpen ? "open" : ""}">
+      <button type="button" class="ap-icon-button stroked ${S.post ? "set" : "grey"}" data-pv="1" aria-label="View posts list" aria-expanded="${S.pvOpen}"><i class="ap-icon-post"></i></button>
+      <span class="pv-tip" role="tooltip">Filter items by post</span>
+      ${S.pvOpen ? `<div class="pv-menu" role="dialog" aria-label="Filter items by post">
+        <div class="pv-hd"><h3>Filter items by post</h3>
+          <div class="pv-flt">
+            <label class="pv-search"><i class="ap-icon-search"></i><input type="text" data-pvq="1" placeholder="Search posts" value="${esc(S.pvQ)}" aria-label="Search posts">${S.pvQ ? `<button type="button" data-pvqclear="1" aria-label="Clear search"><i class="ap-icon-close"></i></button>` : ""}</label>
+            <label class="pv-rev ap-checkbox-container"><input type="checkbox" data-pvrev="1" ${S.pvRev ? "checked" : ""}><i></i><span>Only show posts with items to review</span></label>
+          </div>
+        </div>
+        <ul class="pv-list">${list}</ul>
+      </div>` : ""}
+    </div>`;
+  }
+  const postBanner = () => S.post ? `<div class="pv-ban"><span class="b"><span>Items from the post published:</span><b>${POSTS[S.post].date}</b></span><button class="ap-link standalone small" data-postclear="1">Clear</button></div>` : "";
+
   function filterBar(q) {
     const pend = allPending();
     const cnt = (f) => pend.filter((x) => f(asF(x))).length;
@@ -565,6 +649,7 @@ h1, h2, h3, p { margin:0; }
       <button class="ov ${isOverview() ? "on" : ""}" data-ov="1"><i class="ap-icon-view-list"></i>Overview <b>${pend.length}</b></button>
       <span class="fdiv"></span>
       ${["ag", "prof", "kind"].map((f) => msel(f, cnt)).join("")}
+      ${postView()}
       ${isOverview() ? "" : `<button class="ap-link standalone small" data-ov="1">Clear filters</button>`}
       <span class="sp"></span>
       <span class="fcount">${isOverview() ? "Everything, newest first" : `${q.length} to review · ${logRows().length} in the log`}</span>
@@ -623,10 +708,9 @@ h1, h2, h3, p { margin:0; }
     const q = queue();
     $("#wrap").innerHTML = `
       <div class="hd"><div><h1>Agentic Inbox</h1><p>${allPending().length} to review · your agents handled ${S.log.filter((e) => e.by === "auto").length} items on their own since Sunday</p></div><span class="sp"></span>
-        <div class="ap-segmented-control" role="group" aria-label="View">${[["stack", "view-cards", "Stack"], ["list", "view-list", "List"]].map(([v, icn, l]) => `<button type="button" class="ap-segmented-control__segment ${S.view === v ? "ap-segmented-control__segment--selected" : ""}" data-view="${v}" aria-pressed="${S.view === v}"><i class="ap-icon-${icn} ap-segmented-control__icon"></i><span class="ap-segmented-control__label">${l}</span></button>`).join("")}</div>
         <button class="ap-button stroked grey" data-page="agents"><i class="ap-icon-cog"></i>Manage agents</button></div>
       ${filterBar(q)}
-      <section class="sec" aria-label="To review">${S.view === "stack" ? stackView(q) : listView(q)}</section>
+      <section class="sec" aria-label="To review">${postBanner()}${S.view === "stack" ? stackView(q) : listView(q)}</section>
       <section class="sec" aria-label="Activity log"><div class="sech"><h2>Activity log</h2><span>${isOverview() ? "Everything your agents and your team did" : "Filtered like the items above"}</span></div>${logView()}</section>`;
     document.querySelectorAll("textarea.ta").forEach(fit);
     stuck();
@@ -647,7 +731,7 @@ h1, h2, h3, p { margin:0; }
     const el = $("#it-" + id);
     const go = () => {
       x.status = "done";
-      const e = { lid: ++LID, ag: agOf(x), prof: x.prof, net: x.net, kind: x.k, a: x.a, txt: x.t, act: kind, by: "you", t: Date.now(), id, why };
+      const e = { lid: ++LID, ag: agOf(x), prof: x.prof, net: x.net, kind: x.k, a: x.a, txt: x.t, act: kind, by: "you", t: Date.now(), id, why, post: x.post || null };
       S.log.push(e); S.flash = e.lid; S.menu = null;
       if (S.cur === id) S.cur = nxt ? nxt.id : null;
       S.enter = S.view === "stack" && nxt ? S.cur : null;
@@ -679,10 +763,15 @@ h1, h2, h3, p { margin:0; }
   }, true);
   document.addEventListener("click", (ev) => {
     if (!ev.target.closest("details.msel")) document.querySelectorAll("details.msel[open]").forEach((o) => { o.open = false; });
+    if (S.pvOpen && !ev.target.closest(".pv")) { S.pvOpen = false; render(); }
     const b = ev.target.closest("button, [data-close]");
     if (S.menu && !(b && (b.dataset.menu || b.dataset.agset))) { S.menu = null; render(); if (!b) return; }
     if (!b) return;
     const d = b.dataset;
+    if (d.pv) { S.pvOpen = !S.pvOpen; render(); if (S.pvOpen) document.querySelector("[data-pvq]").focus(); return; }
+    if (d.pvqclear) { S.pvQ = ""; render(); document.querySelector("[data-pvq]").focus(); return; }
+    if (d.postsel) { S.post = S.post === d.postsel ? null : d.postsel; S.pvOpen = false; S.cur = null; S.logN = 12; S.flash = null; render(); return; }
+    if (d.postclear) { S.post = null; S.cur = null; S.logN = 12; S.flash = null; render(); return; }
     if (d.menu) { S.menu = S.menu === d.menu ? null : d.menu; render(); return; }
     if (d.agset) { S.menu = null; goAgents(d.agset); return; }
     if (d.page) { if (d.page === "agents") goAgents(S.agSel); else { S.page = "inbox"; render(); $("#main").scrollTop = 0; } return; }
@@ -700,18 +789,20 @@ h1, h2, h3, p { margin:0; }
     else if (d.skip) { S.refusing = null; const q = queue(); if (q.length < 2) return; const i = q.findIndex((x) => x.id === S.cur); S.cur = q[(i + +d.skip + q.length) % q.length].id; S.flash = null; render(); }
     else if (d.pick) { S.cur = d.pick; S.flash = null; render(); }
     else if (d.view) { S.view = d.view; S.flash = null; render(); if (d.view === "list") $("#fbar").scrollIntoView({ block: "start" }); }
-    else if (d.ov) { S.f = { ag: new Set(), prof: new Set(), kind: new Set() }; S.openSel = null; S.logN = 12; S.flash = null; render(); }
+    else if (d.ov) { S.f = { ag: new Set(), prof: new Set(), kind: new Set() }; S.post = null; S.openSel = null; S.logN = 12; S.flash = null; render(); }
     else if (d.undo) undo(+d.undo);
     else if (d.logmore) { S.logN += 12; S.flash = null; render(); }
   });
   function goAgents(aid) { S.page = "agents"; if (aid) S.agSel = aid; render(); $("#main").scrollTop = 0; }
   document.addEventListener("change", (ev) => {
     const t = ev.target;
+    if (t.dataset.pvrev) { S.pvRev = t.checked; render(); return; }
     if (t.dataset.fopt) { const [f, v] = t.dataset.fopt.split(":"); t.checked ? S.f[f].add(v) : S.f[f].delete(v); S.openSel = f; S.cur = null; S.logN = 12; S.flash = null; render(); }
     else if (t.dataset.fall) { const f = t.dataset.fall; S.f[f] = t.checked ? new Set(FOPTS[f]().filter((o) => !o.off).map((o) => o.v)) : new Set(); S.openSel = f; S.cur = null; S.logN = 12; S.flash = null; render(); }
   });
   document.addEventListener("input", (ev) => {
     const t = ev.target;
+    if (t.dataset.pvq) { S.pvQ = t.value; const pos = t.selectionStart; render(); const n = document.querySelector("[data-pvq]"); n.focus(); n.setSelectionRange(pos, pos); return; }
     if (t.dataset.msearch) { const v = t.value.trim().toLowerCase(); t.closest(".ap-select-dropdown").querySelectorAll(".ap-select-option").forEach((o) => { o.hidden = v && !o.dataset.oname.includes(v); }); return; }
     if (t.dataset.guide) { const k = t.dataset.guide; S.gEdit[k] = t.value; const sv = document.querySelector(`[data-gsave="${k}"]`); sv.disabled = t.value === AG[k].guide; if (t.value !== AG[k].guide && !document.querySelector(`[data-gcancel="${k}"]`)) sv.insertAdjacentHTML("beforebegin", `<button class="ap-button ghost grey" data-gcancel="${k}">Cancel</button>`); return; }
     if (t.dataset.rwhy) { S.rr.text = t.value; const sb = t.closest(".rf").querySelector("[data-rsend]"); sb.disabled = !(S.rr.chip || t.value.trim()); return; }
@@ -719,7 +810,7 @@ h1, h2, h3, p { margin:0; }
     S.ed[t.dataset.draft] = t.value; fit(t);
     const btn = document.querySelector(`[data-acc="${t.dataset.draft}"]`); if (btn) btn.disabled = !t.value.trim();
   });
-  document.addEventListener("keydown", (ev) => { if (ev.key === "Escape") { document.querySelectorAll("details.msel[open]").forEach((o) => { o.open = false; }); S.openSel = null; if (S.menu) { S.menu = null; render(); } } });
+  document.addEventListener("keydown", (ev) => { if (ev.key === "Escape") { if (S.pvOpen) { S.pvOpen = false; render(); } document.querySelectorAll("details.msel[open]").forEach((o) => { o.open = false; }); S.openSel = null; if (S.menu) { S.menu = null; render(); } } });
   $("#main").addEventListener("scroll", stuck, { passive: true });
 
   render();
