@@ -654,6 +654,11 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
 .ag.off .nm { opacity:.5; }
 
 /* ---------- V20 */
+.agx.wide .agx-r.agx-r { gap:8px 0; }
+.agx.wide .agx-r > div:first-child { border-left:0; }
+.agx-tog { display:flex; align-items:center; padding:0 20px 0 16px; margin-left:auto; }
+.agx-tog .ap-button { white-space:nowrap; }
+
 .tray.rfm { display:block; padding:12px 16px; }
 .tray.rfm .rf { padding:0; border:0; background:none; border-radius:0; }
 .stk-acts.rfm { display:block; margin-top:0; }
@@ -662,7 +667,7 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
 .rfm .rf-f .ap-button { white-space:nowrap; }
 
 /* agent page: stats as a flat strip on the page, not a card */
-.agx.wide.wide { display:flex; flex-direction:row; align-items:stretch; gap:0; background:none; border:0; box-shadow:none; border-radius:0; padding:4px 0 4px; margin:0 0 12px; }
+.agx.wide.wide { display:flex; flex-direction:row; align-items:center; gap:0; background:none; border:1px solid var(--line); box-shadow:none; border-radius:8px; padding:14px 0; margin:4px 0 16px; }
 .agx.wide.off { background:none; }
 .agx.wide .agx-n { flex-direction:column; justify-content:center; gap:2px; padding-right:28px; }
 .agx.wide .agx-n b { font-size:32px; }
@@ -1330,11 +1335,16 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
       : [["Accepted as is", st.rate + "%"], ["Handled since Sunday", st.handled], ["Refused by you", refused]];
     // autonomy row: status + the one action that makes sense now + chevron to the settings
     const [ml, mc] = modeL(k);
-    const act = S.paused[k] ? `<button class="ap-button stroked grey small" data-resume="${k}"><i class="ap-icon-play"></i>Resume</button>`
+    const act = S.paused[k] && !wide ? `<button class="ap-button stroked grey small" data-resume="${k}"><i class="ap-icon-play"></i>Resume</button>`
       : rdy ? `<button class="ap-link standalone" data-setmode="${k}:auto" data-ovauto="1">Switch to Auto</button><span class="aut-i" tabindex="0" role="img" aria-label="Why" data-tip="You approved ${st.rate}% of its suggestions as is (${st.acc} of ${st.rev}). It's ready to handle them on its own."><i class="ap-icon-info"></i></span>` : "";
     const aut = `<div class="aut" data-stay="1"><dt>Autonomy</dt><dd>${act || `<span class="ap-status ${mc}">${ml}</span>`}<button class="ap-icon-button aut-go" data-nav="agent:${k}:config" aria-label="${a.name} autonomy settings" title="Autonomy settings"><i class="ap-icon-chevron-right"></i></button></dd></div>`;
     const n = `<div class="agx-n"><b>${big}</b><span>${lbl}</span></div>`, dl = `<dl class="agx-r">${rows.map(([l, v]) => `<div><dt>${l}</dt><dd>${v}</dd></div>`).join("")}${aut}</dl>`;
-    if (wide) return `<section class="agc agx wide ${m === "off" ? "off" : ""}" aria-label="${a.name} stats">${n}${dl}</section>`;
+    if (wide) {
+      const cap = m === "auto" ? "Need you" : "To review";
+      const tog = S.paused[k] ? `<button class="ap-button stroked grey small" data-resume="${k}"><i class="ap-icon-play"></i>Resume</button>`
+        : m === "off" ? "" : `<button class="ap-button stroked grey small" data-pause="${k}"><i class="ap-icon-pause"></i>Pause</button>`;
+      return `<section class="agx wide ${m === "off" ? "off" : ""}" aria-label="${a.name} stats"><dl class="agx-r"><div><dt>${cap}</dt><dd>${big}</dd></div>${rows.map(([l, v]) => `<div><dt>${l}</dt><dd>${v}</dd></div>`).join("")}${aut}</dl>${tog ? `<div class="agx-tog">${tog}</div>` : ""}</section>`;
+    }
     return `<article class="agc agx ${m === "off" ? "off" : ""}" data-nav="agent:${k}" role="link" tabindex="0" aria-label="Open ${a.name}">
         <div class="agx-h">${agAv(k)}<h3>${a.name}</h3><span class="sp"></span>${agMenu(k, "ov")}</div>
         ${n}${dl}
@@ -1368,7 +1378,6 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
     </div></div>`;
     const head = `<div class="agh"><div><button class="ap-link standalone back-l" data-nav="overview"><i class="ap-icon-arrow-left"></i>Overview</button>
         <div class="t">${agAv(k, 40)}<h1>${a.name}</h1></div><p>${esc(a.role)}</p></div>
-      <div class="agh-r">${agMenu(k, "pg")}</div>
     </div>`;
     const kpis = agCard(k, true);
     if (S.tab === "config") return head + kpis + tabs + `<div class="cfg">${agentConfig(k)}</div>`;
