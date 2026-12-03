@@ -307,6 +307,131 @@ h1, h2, h3, p { margin:0; }
 .ks-l i { font-size:14px; }
 @media (max-width:1100px) { .kbox { grid-template-columns:repeat(2, minmax(0,1fr)); } .kt:nth-child(3) { border-left:0; } .kt:nth-child(n+3) { border-top:1px solid var(--line); } }
 
+.pvsw { position:fixed; left:256px; bottom:16px; z-index:50; display:flex; align-items:center; gap:4px; padding:4px 4px 4px 12px; background:var(--ref-color-grey-100); color:var(--white); border-radius:999px; font-size:var(--sys-text-style-caption-size); box-shadow:0 8px 24px rgba(0,0,0,.18); }
+.pvsw span { color:var(--ref-color-grey-40); margin-right:6px; }
+.pvsw button { color:var(--ref-color-grey-40); padding:6px 10px; border-radius:999px; font-size:var(--sys-text-style-caption-size); }
+.pvsw button.on { background:var(--white); color:var(--fg); font-weight:700; }
+.src-st { display:inline-flex; gap:12px; font-size:var(--sys-text-style-caption-size); color:var(--muted); white-space:nowrap; }
+.src-st span { display:inline-flex; align-items:center; gap:4px; } .src-st i { font-size:14px; }
+.src-h { display:flex; align-items:center; gap:8px; min-width:0; } .src-h div { display:flex; flex-direction:column; line-height:1.3; min-width:0; } .src-h span { font-size:var(--sys-text-style-caption-size); color:var(--muted); }
+.src-k { font-size:var(--sys-text-style-caption-size); color:var(--muted); font-weight:600; }
+.pv-strip { margin-left:42px; display:flex; align-items:center; gap:12px; padding:6px 12px 6px 6px; background:var(--ref-color-grey-05); border-radius:8px; min-width:0; }
+.pv-strip .th { width:36px; height:36px; flex:none; border-radius:4px; overflow:hidden; } .pv-strip .th svg { width:100%; height:100%; display:block; }
+.pv-strip > i { font-size:16px; color:var(--muted); margin-left:6px; }
+.pv-strip .tx { flex:1; min-width:0; display:flex; flex-direction:column; line-height:1.3; }
+.pv-strip .tx b { font-weight:400; font-size:var(--sys-text-style-caption-size); color:var(--muted); }
+.pv-strip .tx span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.pv-inl { margin-left:42px; display:flex; gap:16px; padding:12px; background:var(--ref-color-grey-05); border-radius:8px; animation:dd .16s ease-out; }
+.pv-inl .cb-media { width:180px; aspect-ratio:4/3; flex:none; border-radius:4px; overflow:hidden; }
+.cb-media svg { width:100%; height:100%; display:block; }
+.cb-t { flex:1; min-width:0; display:flex; flex-direction:column; gap:8px; }
+.cb-cap { margin:0; line-height:1.45; }
+.cb-f { display:flex; align-items:center; gap:16px; margin-top:auto; }
+.cb-t .src-th { display:flex; flex-direction:column; gap:4px; } .cb-t .bb { max-width:90%; }
+.pvp { position:absolute; z-index:40; top:52px; right:44px; width:360px; display:flex; flex-direction:column; gap:10px; padding:12px; background:var(--white); border:1px solid var(--line); border-radius:8px; box-shadow:0 25px 50px rgba(0,0,0,.08), 0 4px 16px rgba(52,69,99,.12); animation:dd .14s ease-out; }
+.pvp .cb-media { width:100%; aspect-ratio:16/10; border-radius:4px; overflow:hidden; }
+.it.v2 { overflow:visible; }
+.it-m { position:relative; }
+.grp-l { display:flex; flex-direction:column; gap:24px; }
+.pgrp { display:flex; flex-direction:column; gap:8px; }
+.grp-h { display:flex; align-items:center; gap:12px; padding:10px 16px 10px 10px; background:var(--white); border:1px solid var(--line); border-radius:8px; }
+.grp-h.plain { padding:4px; background:none; border:0; }
+.grp-h .th { width:56px; height:56px; flex:none; border-radius:4px; overflow:hidden; } .grp-h .th svg { width:100%; height:100%; display:block; }
+.grp-h .tx { flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
+.grp-h .tx .k { font-size:var(--sys-text-style-caption-size); color:var(--muted); }
+.grp-h .tx b { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.grp-h .n { font-size:var(--sys-text-style-caption-size); color:var(--muted); white-space:nowrap; }
+.grp-i { display:flex; flex-direction:column; gap:8px; margin-left:28px; padding-left:16px; border-left:2px solid var(--line); }
+
+.it.v3 .it-m { gap:8px; padding:12px 16px 12px; }
+.it.v3 .ith .who { flex-direction:row; align-items:baseline; gap:8px; min-width:0; }
+.it.v3 .ith .who b { white-space:nowrap; }
+.it.v3 .ith .who span { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.it-b { display:flex; flex-direction:column; gap:8px; padding-left:42px; }
+.it.v3 .it-b .msg, .it.v3 .it-b .par, .it.v3 .it-b .why, .it.v3 .it-b .rsn, .it.v3 .it-b .rf { margin-left:0; }
+.it.v3 .it-b .msg { max-width:85%; }
+.sb { align-self:flex-end; max-width:85%; min-width:55%; display:flex; flex-direction:column; gap:4px; padding:8px 12px 10px; background:var(--white); border:1px dashed var(--ref-color-grey-40); border-radius:12px 12px 4px 12px; }
+.sb-l { display:flex; align-items:center; gap:6px; font-size:var(--sys-text-style-caption-size); color:var(--muted); }
+.sb-l .d { width:8px; height:8px; border-radius:50%; flex:none; }
+.sb-l i { font-size:14px; }
+.sb-st { margin-left:auto; padding:0 8px; border-radius:999px; background:var(--ref-color-grey-10); color:var(--muted); font-size:var(--sys-text-style-caption-size); line-height:18px; white-space:nowrap; }
+.sb-t { margin:0; font-size:15px; line-height:22px; color:var(--fg); }
+.sb-dm { display:inline-flex; align-items:center; gap:6px; font-size:var(--sys-text-style-caption-size); color:var(--muted); }
+.sb-dm i { font-size:14px; } .sb-dm b { color:var(--fg); font-weight:400; }
+.sb.ed { align-self:stretch; max-width:none; border-style:solid; border-color:var(--ref-color-grey-20); background:var(--ref-color-grey-05); border-radius:8px; }
+.sb.ed .ap-textarea-field, .sb.ed textarea { width:100%; } .sb.ed textarea { resize:none; overflow:hidden; min-height:0; background:var(--white); }
+.sb.sys { min-width:0; }
+.it-f { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.it-f .rsn-l { margin:0; }
+.it-f .ap-button { white-space:nowrap; }
+/* panel = current Inbox right-panel components */
+.pp-b.ib { background:var(--ref-color-grey-bg, #f6f7f9); gap:12px; padding:16px; }
+.ib-post { background:var(--white); border:1px solid var(--line); border-radius:8px; overflow:hidden; }
+.ib-ph, .ib-ch { display:flex; align-items:center; gap:12px; }
+.ib-ph { padding:16px 16px 8px; }
+.ib-who { display:flex; flex-direction:column; line-height:1.3; min-width:0; }
+.ib-who b { font-size:16px; }
+.ib-who span { color:var(--muted); }
+.ib-more { width:32px; min-width:32px; padding:0; justify-content:center; }
+.ib-cap { margin:0; padding:4px 16px 12px; line-height:1.5; white-space:pre-line; }
+.ib-media { width:100%; aspect-ratio:16/10; } .ib-media svg { width:100%; height:100%; display:block; }
+.ib-re { display:flex; align-items:center; gap:12px; padding:10px 16px; }
+.ib-like { display:inline-flex; align-items:center; gap:4px; font-weight:700; }
+.ib-like i { font-size:12px; color:var(--white); background:var(--ref-color-electric-blue-100); border-radius:50%; width:18px; height:18px; display:grid; place-items:center; }
+.ib-cm { color:var(--muted); font-size:var(--sys-text-style-caption-size); }
+.vw-on { display:inline-flex; align-items:center; gap:6px; white-space:nowrap; } .vw-on i { font-size:18px; }
+.ib-h3 { font-size:18px; line-height:24px; margin:8px 0 0; }
+.ib-c { display:flex; flex-direction:column; gap:10px; padding:16px; background:var(--ref-color-grey-05); border:1px solid var(--line); border-radius:8px; }
+.ib-c.cur { border-color:var(--ref-color-electric-blue-100); }
+.ib-c.child { margin-left:24px; }
+.ib-c .ap-status { flex:none; }
+.ib-tx { margin:0; font-size:15px; line-height:1.5; }
+.ib-cf { display:flex; align-items:center; gap:8px; }
+.ib-se { display:inline-flex; align-items:center; gap:6px; color:var(--muted); font-weight:600; } .ib-se i { font-size:18px; }
+.ib-sug { display:flex; flex-direction:column; gap:8px; }
+.ib-sug .sb { max-width:92%; }
+.ib-sug .rsn-l { align-self:flex-start; margin:0; }
+.ib-th { display:flex; flex-direction:column; gap:6px; padding:8px 16px 16px; }
+.ib-th .bb { max-width:85%; }
+.ib-sug.dm { margin-top:4px; }
+.pp-f .it-f { justify-content:flex-end; }
+
+.it.v4 .it-m { gap:8px; padding:12px 16px 14px; }
+.hd4 { display:flex; align-items:center; gap:10px; }
+.avsel { display:flex; align-items:center; justify-content:center; width:24px; height:24px; flex:none; }
+.it.v4 .bulk { display:none; padding:var(--ref-border-radius-sm) !important; }
+.it.v4:hover .bulk, .it.v4.sel .bulk, .it.v4.selmode .bulk { display:flex; }
+.it.v4:hover .avsel:has(.bulk) .avw, .it.v4.sel .avw, .it.v4.selmode .avsel:has(.bulk) .avw { display:none; }
+.id2 { display:flex; align-items:center; gap:10px; min-width:0; line-height:20px; }
+.id2 b { white-space:nowrap; }
+.m2 { display:inline-flex; align-items:center; gap:6px; font-size:var(--sys-text-style-body-size, 14px); line-height:20px; color:var(--muted); white-space:nowrap; min-width:0; overflow:hidden; }
+.m2 .mt { display:inline-flex; align-items:center; gap:4px; }
+.m2 .mt i { font-size:16px; line-height:1; display:block; }
+.m2 .sepd { color:var(--ref-color-grey-40); }
+.it-b4 { display:flex; flex-direction:column; gap:8px; padding-left:34px; }
+.it.v4 .it-b4 .msg, .it.v4 .it-b4 .par { margin-left:0; }
+.it.v4 .it-b4 .msg { max-width:80%; }
+.usw { align-self:flex-end; width:min(640px, 88%); display:flex; flex-direction:column; gap:8px; }
+.brow { display:flex; align-items:flex-end; gap:8px; }
+.bub2 { flex:1; min-width:0; display:flex; align-items:flex-start; gap:12px; padding:8px 8px 8px 12px; border:1px dashed var(--ref-color-grey-40); border-radius:12px 12px 4px 12px; background:var(--white); font-size:15px; line-height:22px; }
+.bub2 .bt { flex:1; min-width:0; padding-top:1px; }
+.bub2 .bedit { flex:none; margin:-2px 0; }
+.bub2[data-bubedit] { cursor:text; transition:border-color .15s, background-color .15s; }
+.bub2[data-bubedit]:hover { border-color:var(--ref-color-grey-80); background:var(--soft); }
+.bub2.act { align-items:center; padding:8px 12px; color:var(--fg); }
+.bub2.act > i { font-size:16px; color:var(--muted); }
+textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64px; font:inherit; font-size:15px; line-height:22px; padding:8px 12px; border:1px solid var(--ref-color-electric-blue-100); border-radius:8px; outline:none; box-shadow:0 0 0 3px var(--ref-color-electric-blue-10); color:var(--fg); background:var(--white); }
+.aga { position:relative; width:32px; height:32px; flex:none; border-radius:50%; display:grid; place-items:center; }
+.aga.ico { background:color-mix(in srgb, var(--c) 16%, white); color:var(--c); }
+.aga.ico i { font-size:16px; }
+.aga.you { background:var(--ref-color-grey-10); color:var(--fg); font-size:11px; font-weight:700; }
+.usw > .why, .usw > .rsn, .usw > .rf, .usw > .btns4 { margin-right:40px; margin-left:0; }
+.usw > .why { align-self:flex-start; }
+.btns4 { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.btns4 .ap-button { white-space:nowrap; }
+.btns4 .rsn-l { margin:0; }
+.ib-sug .usw { width:100%; }
+
 /* section titles */
 .sec { margin-top:16px; }
 .sech { display:flex; align-items:baseline; gap:10px; margin:8px 0 12px; }
@@ -320,7 +445,7 @@ h1, h2, h3, p { margin:0; }
 
 /* item card (based on the V16 conversation card) */
 .it { position:relative; display:flex; flex-direction:column; gap:var(--ref-spacing-xs, 12px); padding:var(--ref-spacing-sm, 16px); background:var(--white); border:1px solid var(--line); border-radius:12px; box-shadow:var(--card-sh); transition:transform .32s cubic-bezier(.2,.8,.2,1), opacity .32s; }
-.ith { display:flex; align-items:center; gap:10px; }
+.ith { display:flex; align-items:center; gap:10px; position:relative; }
 .ith .who { display:flex; flex-direction:column; line-height:1.25; min-width:0; }
 .ith .who b { color:var(--fg); }
 .ith .who span { font-size:var(--sys-text-style-caption-size); color:var(--muted); }
@@ -568,8 +693,8 @@ h1, h2, h3, p { margin:0; }
     positive: { ag: "engagement", act: "like" },
     spam: { ag: "moderation", act: "hide", tag: "Spam" }, scam: { ag: "moderation", act: "delete", tag: "Scam" }, insult: { ag: "moderation", act: "hide", tag: "Insult" }
   };
-  const DONE = { reply: "Replied", like: "Liked", likerep: "Liked and replied", hide: "Hidden", delete: "Deleted", keep: "Kept visible", refuse: "Suggestion refused", dm: "Replied by DM" };
-  const DONEC = { reply: "green", like: "green", likerep: "green", dm: "green", hide: "grey", delete: "red", keep: "blue", refuse: "grey" };
+  const DONE = { edit: "Edited and sent", reply: "Replied", like: "Liked", likerep: "Liked and replied", hide: "Hidden", delete: "Deleted", keep: "Kept visible", refuse: "Suggestion refused", dm: "Replied by DM" };
+  const DONEC = { edit: "green", reply: "green", like: "green", likerep: "green", dm: "green", hide: "grey", delete: "red", keep: "blue", refuse: "grey" };
 
   const REASONS = {
     reply: ["Wrong information", "Wrong tone", "Too long", "Shouldn't answer this one", "I'll answer myself"],
@@ -631,7 +756,7 @@ h1, h2, h3, p { margin:0; }
   const S = {
     view: QP.get("view") === "stack" ? "stack" : "list",
     f: { ag: new Set(), prof: new Set(), kind: new Set() }, openSel: null,
-    cur: null, ed: {}, panel: null, prsn: false, pmore: false, logN: 12, menu: null, enter: null, refusing: null, rr: { chip: null, text: "" }, flash: null, drawer: false,
+    cur: null, ed: {}, editing: null, pv: ["panel", "strip", "inline", "popover", "grouped"].includes(QP.get("postview")) ? QP.get("postview") : "panel", pexp: new Set(), ppop: null, panel: null, prsn: false, pmore: false, logN: 12, menu: null, enter: null, refusing: null, rr: { chip: null, text: "" }, flash: null, drawer: false,
     mode: { lead: "suggest", support: "suggest", partnerships: "suggest", engagement: "auto", moderation: "auto" },
     page: QP.get("page") === "agent" ? "agent" : "overview", agSel: AG[QP.get("ag")] ? QP.get("ag") : "lead", tab: QP.get("tab") === "config" ? "config" : "feed", gEdit: {},
     logAg: new Set(), sel: new Set(), bulkRf: null, autoHide: new Set(),
@@ -757,87 +882,148 @@ h1, h2, h3, p { margin:0; }
   const NETN = { IG: "Instagram", FB: "Facebook", TT: "TikTok", LI: "LinkedIn" };
   const VIEWL = { comment: "View post", reply: "View post", dm: "View conversation", review: "View review", mention: "View mention" };
   const PTITLE = { comment: "Post", reply: "Post", dm: "Conversation", review: "Review", mention: "Mention" };
+  const SENT = { positive: ["positive", "Positive"], negative: ["negative", "Negative"], neutral: ["neutral", "Neutral"] };
+  const sentiOf = (th, txt, stars) => th === "positive" ? "positive" : (th === "insult" || (stars && stars <= 2) || /disappoint|garbage|crap|worst|scam/i.test(txt || "")) ? "negative" : "neutral";
+  const viewOn = (net) => `<button class="ap-link standalone vw-on" data-srcopen="${NETN[net]}">View on<i class="ap-icon-${NETI[net]}"></i></button>`;
+  const ibMore = `<button class="ap-button ghost grey ib-more" aria-label="More actions"><i class="ap-icon-more"></i></button>`;
+  function ibComment(o) {
+    const [si, sl] = SENT[o.senti];
+    return `<div class="ib-c ${o.cur ? "cur" : ""} ${o.child ? "child" : ""}">
+      <div class="ib-ch">${avatar(o.a, o.net, 40)}<div class="ib-who"><b>${esc(o.a)}</b><span>${o.date}</span></div><span class="sp"></span>${o.pill || ""}${ibMore}</div>
+      <p class="ib-tx">${esc(o.txt)}</p>
+      ${o.extra || ""}
+      <div class="ib-cf"><span class="ib-se"><i class="ap-icon-sentiment-${si}"></i>${sl}</span><span class="sp"></span>${viewOn(o.net)}</div>
+    </div>`;
+  }
+  const fdate = (t) => new Date(t).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: true }).replace(" at ", ", ");
   function panelHTML(x) {
-    const p = PROF[x.prof], net = NETN[x.net], handle = p.label.split(" · ")[1];
-    const st = (i) => i.status === "pending" ? `<span class="ap-status blue">To review</span>` : (() => { const e = S.log.find((l) => l.id === i.id); return e ? `<span class="ap-status ${DONEC[e.act]}">${DONE[e.act]}</span>` : ""; })();
+    const p = PROF[x.prof], net = NETN[x.net];
+    const pend = x.status === "pending", t = TH[x.th], aid = t.ag, mod = aid === "moderation", pt = parts(x);
+    const sugIn = pend ? pt.sug.replace('id="d-', 'id="pd-') + (S.prsn ? reasonPanel(x, aid) : "") + `<button class="ap-link standalone rsn-l" data-prsn="1" aria-expanded="${S.prsn}">Why this reply<i class="ap-icon-chevron-${S.prsn ? "up" : "down"}"></i></button>` : "";
+    const statusPill = (i) => i.status === "pending" ? `<span class="ap-status blue">To review</span>` : (() => { const e = S.log.find((l) => l.id === i.id); return e ? `<span class="ap-status ${DONEC[e.act]}">${DONE[e.act]}</span>` : ""; })();
     let body = "";
     if (x.k === "comment" || x.k === "reply") {
       const po = POSTS[x.post];
       const others = [
-        ...items.filter((i) => i.id !== x.id && i.post === x.post && (i.k === "comment" || i.k === "reply")).map((i) => ({ a: i.a, net: i.net, txt: i.t, t: i.at, ag: agOf(i), pill: st(i) })),
-        ...S.log.filter((e) => e.post === x.post && e.id !== x.id && !(e.id && items.find((i) => i.id === e.id && i.post === x.post))).map((e) => ({ a: e.a, net: e.net, txt: e.txt, t: e.t, ag: e.ag, pill: `<span class="ap-status ${DONEC[e.act]}">${DONE[e.act]}</span>` }))
+        ...items.filter((i) => i.id !== x.id && i.post === x.post && (i.k === "comment" || i.k === "reply")).map((i) => ({ a: i.a, net: i.net, txt: i.t, t: i.at, senti: sentiOf(i.th, i.t, i.stars), pill: statusPill(i) })),
+        ...S.log.filter((e) => e.post === x.post && e.id !== x.id && !(e.id && items.find((i) => i.id === e.id && i.post === x.post))).map((e) => ({ a: e.a, net: e.net, txt: e.txt, t: e.t, senti: e.act === "like" || e.act === "likerep" ? "positive" : sentiOf("", e.txt), pill: `<span class="ap-status ${DONEC[e.act]}">${DONE[e.act]}</span>` }))
       ].sort((a, b) => b.t - a.t);
-      body = `<section class="pp-post">
-          <div class="src-h">${BRAND(x.net, 32)}<div><b>Halden & Co</b><span>${esc(handle)} · ${po.date || ""}</span></div></div>
-          <p class="pp-cap">${esc(po.cap)}</p>
-          <div class="pp-media">${art(x.post)}</div>
-          <div class="src-st"><span><i class="ap-icon-heart"></i>${kf(po.likes || 0)}</span><span><i class="ap-icon-single-chat-bubble"></i>${po.comments || 0} comments</span></div>
-        </section>
-        <section class="pp-sec"><h3>${x.k === "reply" ? "Reply to review" : "Comment to review"}</h3>
-          <ul class="pp-cm">${x.par ? `<li class="par-li">${avatar(x.par.a, x.net, 24)}<div><b>${esc(x.par.a)}</b><p>${esc(x.par.t)}</p></div></li>` : ""}<li class="cur">${avatar(x.a, x.net, 24)}<div><b>${esc(x.a)}</b><p>${esc(x.t)}</p><span class="m">${rel(x.at)} · ${kf(x.f)} followers</span></div>${st(x)}</li><li class="sugli"><!--SUG--></li></ul>
-        </section>
-        ${others.length ? `<section class="pp-sec"><h3>Other comments on this post <span>${others.length}</span></h3>
-          <ul class="pp-cm">${(S.pmore ? others : others.slice(0, 3)).map((o) => `<li>${avatar(o.a, o.net, 24)}<div><b>${esc(o.a)}</b><p>${esc(o.txt)}</p><span class="m">${rel(o.t)}${o.ag ? " · " + AG[o.ag].name : ""}</span></div>${o.pill}</li>`).join("")}</ul>
-          ${others.length > 3 ? `<button class="ap-link standalone rsn-l" data-pmore="1">${S.pmore ? "Show less" : `Show all ${others.length}`}<i class="ap-icon-chevron-${S.pmore ? "up" : "down"}"></i></button>` : ""}
-        </section>` : ""}`;
+      const shown = S.pmore ? others : others.slice(0, 3);
+      body = `<article class="ib-post">
+          <div class="ib-ph">${BRAND(x.net, 40)}<div class="ib-who"><b>Halden &amp; Co</b><span>${fdate(NOW - 6 * 1440 * MIN)}</span></div><span class="sp"></span>${ibMore}</div>
+          <p class="ib-cap">${esc(po.cap)}</p>
+          <div class="ib-media">${art(x.post)}</div>
+          <div class="ib-re"><span class="ib-like"><i class="ap-icon-thumb-up"></i>${kf(po.likes || 0)}</span><span class="ib-cm">${po.comments || 0} comments</span><span class="sp"></span>${viewOn(x.net)}</div>
+        </article>
+        <h3 class="ib-h3">${(po.comments || others.length + 1)} Comments</h3>
+        ${x.par ? ibComment({ a: x.par.a, net: x.net, txt: x.par.t, date: fdate(x.at - 3 * 3600000), senti: "positive" }) : ""}
+        ${ibComment({ a: x.a, net: x.net, txt: x.t, date: fdate(x.at), senti: sentiOf(x.th, x.t, x.stars), cur: true, child: !!x.par, pill: statusPill(x), extra: sugIn ? `<div class="ib-sug">${sugIn}</div>` : "" })}
+        ${shown.map((o) => ibComment({ ...o, date: fdate(o.t) })).join("")}
+        ${others.length > 3 ? `<button class="ap-link standalone rsn-l" data-pmore="1">${S.pmore ? "Show less" : `Show all ${others.length} other comments`}<i class="ap-icon-chevron-${S.pmore ? "up" : "down"}"></i></button>` : ""}`;
     } else if (x.k === "dm") {
       const th = x.thread || [];
-      body = `<section class="pp-who">${avatar(x.a, x.net, 40)}<div><b>${esc(x.a)}</b><span>${kf(x.f)} followers · ${net}</span><span>${th.length ? `${th.length + 1} messages in this conversation` : "First message from them"}</span></div></section>
-        <section class="pp-sec"><h3>History</h3><div class="src-th pp-th">${th.length ? "" : `<span class="none">No earlier messages</span>`}${th.map((m) => m.photo ? `<div class="bb ph"><i class="ap-icon-image"></i>${esc(m.photo)}</div>` : `<div class="bb ${m.w === "us" ? "us" : ""}">${m.by ? `<small>${esc(m.by)}</small>` : ""}${esc(m.t)}</div>`).join("")}<div class="bb cur"><small>New · ${rel(x.at)} · This item</small>${esc(x.t)}</div></div><!--SUG--></section>`;
+      body = `<article class="ib-post">
+          <div class="ib-ph">${avatar(x.a, x.net, 40)}<div class="ib-who"><b>${esc(x.a)}</b><span>${kf(x.f)} followers · ${th.length + 1} messages</span></div><span class="sp"></span>${viewOn(x.net)}${ibMore}</div>
+          <div class="ib-th">${th.map((m) => m.photo ? `<div class="bb ph"><i class="ap-icon-image"></i>${esc(m.photo)}</div>` : `<div class="bb ${m.w === "us" ? "us" : ""}">${m.by ? `<small>${esc(m.by)}</small>` : ""}${esc(m.t)}</div>`).join("")}
+            <div class="bb cur"><small>${fdate(x.at)} · This item</small>${esc(x.t)}</div>
+            ${sugIn ? `<div class="ib-sug dm">${sugIn}</div>` : ""}
+          </div>
+        </article>`;
     } else if (x.k === "review") {
-      body = `<section class="pp-who">${avatar(x.a, x.net, 40)}<div><b>${esc(x.a)}</b><span>Review on ${esc(p.label)}</span></div></section>
-        <section class="pp-sec"><div class="src-rv"><span class="stars">${"★".repeat(x.stars)}<span>${"★".repeat(5 - x.stars)}</span></span><span>${esc(x.t)}</span><span class="m">${rel(x.at)}</span></div></section>`;
+      body = ibComment({ a: x.a, net: x.net, txt: x.t, date: fdate(x.at), senti: sentiOf(x.th, x.t, x.stars), cur: true, pill: statusPill(x), extra: `<span class="stars">${"★".repeat(x.stars)}<span>${"★".repeat(5 - x.stars)}</span></span>${sugIn ? `<div class="ib-sug">${sugIn}</div>` : ""}` });
     } else {
-      body = `<section class="pp-who">${avatar(x.a, x.net, 40)}<div><b>${esc(x.a)}</b><span>${kf(x.f)} followers · ${net}</span></div></section>
-        <section class="pp-sec"><h3>Mentioned you in their ${x.where}</h3><div class="pp-media story">${x.where === "story" ? "Story · expires in 24 h" : "Post"}</div><p class="pp-cap">${esc(x.t)}</p></section>`;
+      body = ibComment({ a: x.a, net: x.net, txt: x.t, date: fdate(x.at) + ` · ${x.where === "story" ? "Story" : "Post"} mention`, senti: sentiOf(x.th, x.t), cur: true, pill: statusPill(x), extra: sugIn ? `<div class="ib-sug">${sugIn}</div>` : "" });
     }
-    const q = queue(), qi = q.findIndex((i) => i.id === x.id), pend = x.status === "pending";
+    const q = queue(), qi = q.findIndex((i) => i.id === x.id);
     const nav = qi >= 0 && q.length > 1 ? `<span class="pp-n">${qi + 1} of ${q.length}</span><button class="rb" data-pnav="-1" aria-label="Previous item"><i class="ap-icon-chevron-left"></i></button><button class="rb" data-pnav="1" aria-label="Next item"><i class="ap-icon-chevron-right"></i></button>` : "";
-    const t = TH[x.th], aid = t.ag, a = AG[aid], mod = aid === "moderation", pt = parts(x);
-    const sugBlock = !pend ? "" : (pt.reply || pt.like)
-      ? `<div class="pp-sug"><div class="pp-sug-h">${BRAND(x.net, 24)}<b>Halden & Co</b><span>${a.name}'s suggested ${x.k === "dm" ? "message" : "reply"}${pt.like ? " · and a like" : ""}</span></div>
-          <div class="ap-textarea-field"><textarea id="pd-${x.id}" class="ta" rows="2" data-draft="${x.id}" aria-label="${a.name}'s suggested reply" placeholder="${pt.empty ? "No reply drafted. Write yours…" : ""}">${esc(pt.draft)}</textarea></div>
-          ${x.dm ? `<div class="dmc"><i class="ap-icon-paper-plane"></i><span>Then by DM</span><b>${esc(x.dm)}</b></div>` : ""}
-          ${x.warn ? `<div class="why warn"><i class="ap-icon-warning"></i>${esc(x.why)}</div>` : ""}
-          <button class="ap-link standalone rsn-l" data-prsn="1" aria-expanded="${S.prsn}">${S.prsn ? "Hide reasoning" : "Show reasoning"}<i class="ap-icon-chevron-${S.prsn ? "up" : "down"}"></i></button>${S.prsn ? reasonPanel(x, aid) : ""}</div>`
-      : `<div class="pp-sug"><div class="sysb"><span class="d" style="background:${a.c}"></span>${a.name} suggests <b>${t.act === "hide" ? "hiding" : "deleting"} it</b> · ${t.tag}</div><button class="ap-link standalone rsn-l" data-prsn="1" aria-expanded="${S.prsn}">${S.prsn ? "Hide reasoning" : "Show reasoning"}<i class="ap-icon-chevron-${S.prsn ? "up" : "down"}"></i></button>${S.prsn ? reasonPanel(x, aid) : ""}</div>`;
-    body = body.replace("<!--SUG-->", sugBlock);
-    if (!body.includes(sugBlock) && sugBlock) body += `<section class="pp-sec">${sugBlock}</section>`;
-    const foot = pend ? `<div class="pp-f">${S.refusing === x.id ? refusePanel(x, mod ? "mod" : pt.like ? "like" : "reply") : `<div class="acts">${pt.acts}</div>`}</div>` : `<div class="pp-f"><span class="muted">Already handled.</span></div>`;
-    return `<div class="pp-h"><div><h2>${PTITLE[x.k]}</h2><span>${esc(p.label)}</span></div><span class="sp"></span>${nav}<button class="ap-link standalone vw-l" data-srcopen="${net}">View on ${net}<i class="ap-icon-external-link"></i></button><button class="ap-button ghost grey pp-x" data-pclose="1" aria-label="Close"><i class="ap-icon-close"></i></button></div><div class="pp-b">${body}</div>${foot}`;
+    const foot = pend ? `<div class="pp-f">${S.refusing === x.id ? refusePanel(x, mod ? "mod" : pt.like ? "like" : "reply") : `<div class="it-f"><span class="sp"></span>${pt.acts}</div>`}</div>` : `<div class="pp-f"><span class="muted">Already handled.</span></div>`;
+    return `<div class="pp-h"><div><h2>${PTITLE[x.k]}</h2><span>${esc(p.label)}</span></div><span class="sp"></span>${nav}<button class="ap-button ghost grey pp-x" data-pclose="1" aria-label="Close"><i class="ap-icon-close"></i></button></div><div class="pp-b ib">${body}</div>${foot}`;
   }
   function drawPanel() {
     const x = S.panel && items.find((i) => i.id === S.panel);
     $("#pp").classList.toggle("on", !!x); $("#ppS").classList.toggle("on", !!x); $("#pp").setAttribute("aria-hidden", x ? "false" : "true");
     if (x) { $("#pp").innerHTML = panelHTML(x); $("#pp").querySelectorAll("textarea.ta").forEach(fit); }
   }
+  const AGICON = { lead: "target", support: "question", partnerships: "megaphone", engagement: "heart", moderation: "eye-off" };
+  const TYI = { comment: ["single-chat-bubble", "Comment"], reply: ["double-chat-bubbles", "Reply"], dm: ["envelope", "Direct message"], mention: ["at", "Mention"], review: ["star", "Review"] };
   function parts(x) {
     const t = TH[x.th], aid = t.ag, a = AG[aid], reply = t.act === "reply", like = t.act === "like";
-    const draft = S.ed[x.id] ?? x.d ?? "", empty = (reply || like) && !String(draft).trim();
-    let sug = "", acts = "";
+    const empty = (reply || like) && !String(x.d || "").trim();
+    const editing = S.editing === x.id || empty;
+    const draft = editing ? (S.ed[x.id] ?? x.d ?? "") : (x.d ?? "");
+    const agAv = editing ? `<span class="aga you" title="You">AA</span>` : `<span class="aga ico" style="--c:${a.c}" title="${a.name} agent"><i class="ap-icon-${AGICON[aid]}"></i></span>`;
+    let bub = "", acts = "";
     if (reply || like) {
-      sug = `<div class="sug"><div class="ap-textarea-field"><label for="d-${x.id}"><span class="d" style="background:${a.c}"></span>${like ? `${a.name} suggests liking it and replying` : `${a.name}'s reply`}</label><textarea id="d-${x.id}" class="ta" rows="1" data-draft="${x.id}" placeholder="${empty ? "No reply drafted. Write yours…" : ""}">${esc(draft)}</textarea></div></div>${x.dm ? `<div class="dmc"><i class="ap-icon-paper-plane"></i><span>Then by DM</span><b>${esc(x.dm)}</b></div>` : ""}`;
-      acts = `${like ? `<button class="ap-button ghost grey" data-do="${x.id}:like"><i class="ap-icon-heart"></i>Like only</button>` : ""}<span class="sp"></span><button class="ap-button stroked grey" data-do="${x.id}:refuse"><i class="ap-icon-close"></i>Refuse suggestion</button><button class="ap-button primary orange" data-do="${x.id}:${like ? "likerep" : "reply"}" data-acc="${x.id}" ${empty ? "disabled" : ""}><i class="ap-icon-check"></i>Accept suggestion</button>`;
+      if (editing) {
+        bub = `<textarea id="d-${x.id}" class="ta ed2" rows="2" data-draft="${x.id}" aria-label="Your reply" placeholder="${empty ? `${a.name} has no suggestion for this one. Write your reply…` : "Write your reply…"}">${esc(draft)}</textarea>`;
+        acts = `${empty ? "" : `<button class="ap-button ghost grey" data-ecancel="${x.id}">Cancel</button>`}<button class="ap-button primary orange" data-do="${x.id}:${empty ? "reply" : "edit"}" data-acc="${x.id}" ${String(draft).trim() ? "" : "disabled"}><i class="ap-icon-paper-plane"></i>Send</button>`;
+      } else {
+        bub = `<div class="bub2" data-bubedit="${x.id}" title="Click to edit"><span class="bt">${esc(draft)}</span><button class="ap-icon-button bedit" data-edit="${x.id}" aria-label="Edit the suggestion" title="Edit"><i class="ap-icon-pen"></i></button></div>`;
+        acts = `${like ? `<button class="ap-button ghost grey" data-do="${x.id}:like"><i class="ap-icon-heart"></i>Like only</button>` : ""}<button class="ap-button stroked grey" data-do="${x.id}:refuse"><i class="ap-icon-close"></i>Refuse</button><button class="ap-button primary orange" data-do="${x.id}:${like ? "likerep" : "reply"}"><i class="ap-icon-check"></i>${like ? "Approve" : "Approve and send"}</button>`;
+      }
     } else {
-      const alt = t.act === "hide" ? "delete" : "hide";
-      sug = `<div class="sug sys"><div class="sysb"><span class="d" style="background:${a.c}"></span>${a.name} suggests <b>${t.act === "hide" ? "hiding" : "deleting"} it</b> · ${t.tag}</div></div>`;
-      acts = `<button class="ap-button ghost grey" data-do="${x.id}:keep"><i class="ap-icon-eye-on"></i>Keep visible</button><span class="sp"></span><button class="ap-button stroked grey" data-do="${x.id}:${alt}"><i class="ap-icon-${alt === "hide" ? "eye-off" : "trash"}"></i>${alt === "hide" ? "Hide" : "Delete"}</button><button class="ap-button primary orange" data-do="${x.id}:${t.act}"><i class="ap-icon-${t.act === "hide" ? "eye-off" : "trash"}"></i>${t.act === "hide" ? "Hide" : "Delete"}</button>`;
+      const alt = t.act === "hide" ? "delete" : "hide", ic = t.act === "hide" ? "eye-off" : "trash";
+      bub = `<div class="bub2 act"><i class="ap-icon-${ic}"></i><span class="bt">${t.act === "hide" ? "Hide" : "Delete"} this ${x.k === "dm" ? "message" : "comment"} · ${t.tag}</span></div>`;
+      acts = `<button class="ap-button stroked grey" data-do="${x.id}:keep"><i class="ap-icon-eye-on"></i>Keep visible</button><button class="ap-button stroked grey" data-do="${x.id}:${alt}"><i class="ap-icon-${alt === "hide" ? "eye-off" : "trash"}"></i>${alt === "hide" ? "Hide" : "Delete"}</button><button class="ap-button primary orange" data-do="${x.id}:${t.act}"><i class="ap-icon-${ic}"></i>${t.act === "hide" ? "Hide" : "Delete"}</button>`;
     }
-    return { sug, acts, draft, empty, reply, like };
+    const sug = `<div class="brow">${bub}${agAv}</div>`;
+    return { sug, acts, draft, empty, reply, like, editing };
   }
+  const isPost = (x) => x.k === "comment" || x.k === "reply";
+  function pvLink(x) {
+    if (S.pv === "strip" || (S.pv === "grouped" && S.view === "stack")) return "";
+    if (S.pv === "grouped" && isPost(x)) return "";
+    if (S.pv === "inline") { const o = S.pexp.has(x.id); return `<button class="ap-link standalone vw-l" data-panel="${x.id}" aria-expanded="${o}">${o ? "Hide" : VIEWL[x.k].replace("View", "Show")}<i class="ap-icon-chevron-${o ? "up" : "down"}"></i></button>`; }
+    if (S.pv === "popover") return `<button class="ap-link standalone vw-l" data-panel="${x.id}" aria-haspopup="dialog" aria-expanded="${S.ppop === x.id}">${VIEWL[x.k]}<i class="ap-icon-chevron-down"></i></button>`;
+    return `<button class="ap-link standalone vw-l" data-panel="${x.id}" aria-haspopup="dialog">${VIEWL[x.k]}<i class="ap-icon-arrow-right"></i></button>`;
+  }
+  const extLink = (x) => `<button class="ap-link standalone vw-l" data-srcopen="${NETN[x.net]}">View on ${NETN[x.net]}<i class="ap-icon-external-link"></i></button>`;
+  const statsH = (po) => `<span class="src-st"><span><i class="ap-icon-heart"></i>${kf(po.likes || 0)}</span><span><i class="ap-icon-single-chat-bubble"></i>${po.comments || 0}</span></span>`;
+  function ctxBlock(x, mode) {
+    const p = PROF[x.prof], handle = p.label.split(" · ")[1];
+    if (isPost(x)) { const po = POSTS[x.post];
+      return `<div class="cb-media">${art(x.post)}</div><div class="cb-t"><div class="src-h">${BRAND(x.net, 24)}<div><b>Halden & Co</b><span>${esc(handle)} · ${po.date ? po.date.split(",")[0] : ""}</span></div></div><p class="cb-cap">${esc(po.cap)}</p><div class="cb-f">${statsH(po)}${extLink(x)}</div></div>`; }
+    if (x.k === "dm") { const th = x.thread || [];
+      return `<div class="cb-t"><span class="src-k">${th.length ? `Earlier in this conversation` : "First message from them"}</span><div class="src-th">${th.map((m) => m.photo ? `<div class="bb ph"><i class="ap-icon-image"></i>${esc(m.photo)}</div>` : `<div class="bb ${m.w === "us" ? "us" : ""}">${m.by ? `<small>${esc(m.by)}</small>` : ""}${esc(m.t)}</div>`).join("")}</div><div class="cb-f">${extLink(x)}</div></div>`; }
+    if (x.k === "review") return `<div class="cb-t"><span class="src-k">Review on ${esc(p.label)}</span><span class="stars">${"★".repeat(x.stars)}<span>${"★".repeat(5 - x.stars)}</span></span><div class="cb-f">${extLink(x)}</div></div>`;
+    return `<div class="cb-t"><span class="src-k">Mentioned you in their ${x.where}</span><div class="cb-f">${extLink(x)}</div></div>`;
+  }
+  function stripHTML(x) {
+    const p = PROF[x.prof];
+    if (isPost(x)) { const po = POSTS[x.post];
+      return `<div class="pv-strip"><span class="th">${art(x.post)}</span><span class="tx"><b>On your ${NETN[x.net]} post</b><span>${esc(po.cap)}</span></span>${statsH(po)}${extLink(x)}</div>`; }
+    if (x.k === "dm") { const th = x.thread || [], last = th.filter((m) => !m.photo).slice(-1)[0];
+      return `<div class="pv-strip"><i class="ap-icon-single-chat-bubble"></i><span class="tx"><b>${th.length ? `${th.length + 1} messages in this conversation` : "First message from them"}</b><span>${last ? `${last.w === "us" ? "You" : esc(x.a)}: ${esc(last.t)}` : esc(p.label)}</span></span>${extLink(x)}</div>`; }
+    return `<div class="pv-strip"><i class="ap-icon-${NETI[x.net]}"></i><span class="tx"><b>${x.k === "review" ? "Review on your page" : `Mentioned you in their ${x.where}`}</b><span>${esc(p.label)}</span></span>${extLink(x)}</div>`;
+  }
+  function groupedList(q) {
+    const groups = []; const by = {};
+    q.forEach((x) => { const key = isPost(x) ? "post:" + x.post : x.k; if (!by[key]) { by[key] = { key, x, list: [] }; groups.push(by[key]); } by[key].list.push(x); });
+    const GT = { dm: "Direct messages", review: "Reviews", mention: "Mentions" };
+    return `<div class="grp-l">${groups.map((g) => { const x = g.x;
+      const head = g.key.startsWith("post:") ? (() => { const po = POSTS[x.post]; return `<div class="grp-h"><span class="th">${art(x.post)}</span><div class="tx"><span class="k">Your ${NETN[x.net]} post · ${po.date ? po.date.split(",")[0] : ""}</span><b>${esc(po.cap)}</b><span class="m">${statsH(po)}</span></div><span class="n">${g.list.length} to review</span>${extLink(x)}</div>`; })()
+        : `<div class="grp-h plain"><div class="tx"><b>${GT[g.key]}</b></div><span class="n">${g.list.length} to review</span></div>`;
+      return `<section class="pgrp">${head}<div class="grp-i">${g.list.map((y) => card(y)).join("")}</div></section>`; }).join("")}</div>`;
+  }
+  const pvSwitch = () => `<div class="pvsw" role="group" aria-label="Prototype: how to see the post"><span>Proto · See the post</span>${[["panel", "Side panel"], ["strip", "Strip"], ["inline", "Show inline"], ["popover", "Popover"], ["grouped", "Grouped by post"]].map(([v, l]) => `<button type="button" class="${S.pv === v ? "on" : ""}" data-pvset="${v}" aria-pressed="${S.pv === v}">${l}</button>`).join("")}</div>`;
   function card(x, o = {}) {
-    const t = TH[x.th], aid = t.ag, a = AG[aid], reply = t.act === "reply", like = t.act === "like", mod = aid === "moderation";
-    const { sug, acts } = parts(x);
-    const KL = { comment: "Comment", reply: "Reply in comments", dm: "Direct message", mention: "Mention", review: "Review" };
-    return `<article class="it v2 ${S.enter === x.id ? "enter" : ""} ${S.sel.has(x.id) ? "sel" : ""}" id="it-${x.id}" data-item="${x.id}">
+    const t = TH[x.th], aid = t.ag, a = AG[aid], like = t.act === "like", mod = aid === "moderation";
+    const pt = parts(x), ty = TYI[x.k], open = S.rsn.has(x.id);
+    const chk = S.page === "agent" ? `<span class="avsel"><label class="ap-checkbox-container bulk" title="Select"><input type="checkbox" data-sel="${x.id}" ${S.sel.has(x.id) ? "checked" : ""} aria-label="Select ${esc(x.a)}"><i></i></label><span class="avw">${avatar(x.a, x.net, 24)}</span></span>` : `<span class="avsel"><span class="avw">${avatar(x.a, x.net, 24)}</span></span>`;
+    const why = `<button class="ap-link standalone rsn-l" data-rsn="${x.id}" aria-expanded="${open}" aria-controls="rsn-${x.id}">Why this reply<i class="ap-icon-chevron-${open ? "up" : "down"}"></i></button>`;
+    return `<article class="it v2 v4 ${S.enter === x.id ? "enter" : ""} ${S.sel.has(x.id) ? "sel" : ""} ${S.sel.size ? "selmode" : ""}" id="it-${x.id}" data-item="${x.id}">
       <div class="it-m">
-      <div class="ith">${S.page === "agent" ? `<label class="ap-checkbox-container" title="Select"><input type="checkbox" data-sel="${x.id}" ${S.sel.has(x.id) ? "checked" : ""} aria-label="Select ${esc(x.a)}"><i></i></label>` : ""}${avatar(x.a, x.net, 32)}<div class="who"><b>${esc(x.a)}</b><span>${KL[x.k]} · ${kf(x.f)} followers · ${rel(x.at)}</span></div><span class="sp"></span><button class="ap-link standalone vw-l" data-panel="${x.id}" aria-haspopup="dialog">${VIEWL[x.k]}<i class="ap-icon-arrow-right"></i></button>${S.page === "agent" ? "" : agb(aid)}<div class="ovf"><button class="ap-button ghost grey" data-menu="${x.id}" aria-haspopup="menu" aria-expanded="${S.menu === x.id}" aria-label="More actions"><i class="ap-icon-more"></i></button>${S.menu === x.id ? `<div class="ap-action-dropdown" role="menu"><button class="ap-action-dropdown-item" role="menuitem" data-agset="${aid}"><i class="ap-icon-cog"></i><span class="ap-action-dropdown-item-label">Go to ${a.name} configuration</span></button></div>` : ""}</div></div>
-      ${x.par ? `<div class="par"><span>Reply to</span><b>${esc(x.par.a)}</b><span>“${esc(x.par.t)}”</span></div>` : ""}
-      <p class="msg">${esc(x.t)}</p>
-      ${sug}
-      ${x.warn && !S.rsn.has(x.id) ? `<div class="why warn"><i class="ap-icon-warning"></i>${esc(x.why)}</div>` : ""}<button class="ap-link standalone rsn-l" data-rsn="${x.id}" aria-expanded="${S.rsn.has(x.id)}" aria-controls="rsn-${x.id}">${S.rsn.has(x.id) ? "Hide reasoning" : "Show reasoning"}<i class="ap-icon-chevron-${S.rsn.has(x.id) ? "up" : "down"}"></i></button>
-      ${S.rsn.has(x.id) ? reasonPanel(x, aid) : ""}
-      ${S.refusing === x.id ? refusePanel(x, mod ? "mod" : like ? "like" : "reply") : `<div class="acts">${acts}</div>`}
+      <div class="hd4">${chk}<div class="id2"><b>${esc(x.a)}</b><span class="m2"><span class="mt"><i class="ap-icon-${ty[0]}" aria-hidden="true"></i>${ty[1]}</span><span class="sepd">·</span><span>${kf(x.f)} followers</span><span class="sepd">·</span><span>${rel(x.at)} ago</span></span></div><span class="sp"></span>${pvLink(x)}${S.page === "agent" ? "" : agb(aid)}<div class="ovf"><button class="ap-button ghost grey" data-menu="${x.id}" aria-haspopup="menu" aria-expanded="${S.menu === x.id}" aria-label="More actions"><i class="ap-icon-more"></i></button>${S.menu === x.id ? `<div class="ap-action-dropdown" role="menu"><button class="ap-action-dropdown-item" role="menuitem" data-agset="${aid}"><i class="ap-icon-cog"></i><span class="ap-action-dropdown-item-label">Go to ${a.name} configuration</span></button></div>` : ""}</div></div>
+      <div class="it-b4">
+        ${x.par ? `<div class="par"><span>Reply to</span><b>${esc(x.par.a)}</b><span>“${esc(x.par.t)}”</span></div>` : ""}
+        <p class="msg">${esc(x.t)}</p>
+        <div class="usw">
+          ${pt.sug}
+          ${x.warn ? `<div class="why warn"><i class="ap-icon-warning"></i>${esc(x.why)}</div>` : ""}
+          ${open ? reasonPanel(x, aid) : ""}
+          ${S.refusing === x.id ? refusePanel(x, mod ? "mod" : like ? "like" : "reply") : `<div class="btns4">${pt.editing ? "" : why}<span class="sp"></span>${pt.acts}</div>`}
+        </div>
+      </div>
       </div>
     </article>`;
   }
@@ -863,7 +1049,7 @@ h1, h2, h3, p { margin:0; }
       <div class="stk-top" id="stk-top">${[1, 2].slice(0, layers).map((k) => `<span class="layer l${k}" aria-hidden="true"></span>`).join("")}${card(top)}</div>
     </div>`;
   }
-  const listView = (q) => q.length ? `<div class="lst">${q.map((x) => card(x)).join("")}</div>` : emptyQ();
+  const listView = (q) => !q.length ? emptyQ() : S.pv === "grouped" ? groupedList(q) : `<div class="lst">${q.map((x) => card(x)).join("")}</div>`;
   const emptyQ = () => S.mode[S.agSel] === "off" ? `<div class="empty"><i class="ap-icon-close" style="color:var(--muted)"></i><b>${AG[S.agSel].name} is off</b><span>It doesn't read new items. Turn it on in Configuration.</span><button class="ap-button stroked grey" data-tab="config">Open configuration</button></div>`
     : `<div class="empty"><i class="ap-icon-rounded-check"></i><b>All caught up</b><span>${isOverview() ? (S.mode[S.agSel] === "auto" ? `${AG[S.agSel].name} handles new items on its own. What it isn't sure about lands here.` : "New items land here as they come in.") : "Nothing to review with these filters."}</span>${isOverview() ? "" : `<button class="ap-button stroked grey" data-ov="1">Clear filters</button>`}</div>`;
 
@@ -1018,7 +1204,7 @@ h1, h2, h3, p { margin:0; }
     const kpis = `<section class="kbox" aria-label="${a.name} stats">
       <div class="kt"><span class="kl">${m === "auto" ? "Need you" : "To review"}</span><b class="kv">${m === "off" ? "–" : st.todo}</b><span class="ks">${m === "off" ? "Agent is off" : oldest ? `Oldest ${rel(oldest.at)}` : "All caught up"}</span></div>
       <div class="kt"><span class="kl">Handled since Sunday</span><b class="kv">${st.handled}</b><span class="ks">${st.auto} on its own · ${you.length} with you</span></div>
-      <div class="kt"><span class="kl">Suggestions accepted</span><b class="kv">${st.rate}%</b><span class="ks">${st.acc} of ${st.rev} as they were</span></div>
+      <div class="kt"><span class="kl">Suggestions accepted</span><b class="kv">${st.rate}%</b><span class="ks">${st.acc} of ${st.rev} as they were${mine.filter((e) => e.act === "edit").length ? ` · ${mine.filter((e) => e.act === "edit").length} edited` : ""}</span></div>
       <div class="kt"><span class="kl">Refused by you</span><b class="kv">${refused}</b>${refused ? `<button class="ap-link standalone ks-l" data-tab="config">See your reasons<i class="ap-icon-arrow-right"></i></button>` : `<span class="ks">No feedback yet</span>`}</div>
     </section>`;
     if (S.tab === "config") return head + kpis + tabs + `<div class="cfg">${agentConfig(k)}</div>`;
@@ -1038,7 +1224,7 @@ h1, h2, h3, p { margin:0; }
   const AUTO_MIN = 10, AUTO_RATE = 80; // rule: at least 10 reviews and 80% of its suggestions accepted as is
   function agStats(k) {
     const mine = S.log.filter((e) => e.ag === k), you = mine.filter((e) => e.by === "you");
-    const accN = you.filter((e) => !["refuse", "keep"].includes(e.act)).length;
+    const accN = you.filter((e) => !["refuse", "keep", "edit"].includes(e.act)).length;
     const rev = PAST[k][0] + you.length, acc = PAST[k][1] + accN, rate = rev ? Math.round((acc / rev) * 100) : null;
     return { todo: items.filter((x) => x.status === "pending" && agOf(x) === k).length, handled: mine.length, auto: mine.filter((e) => e.by === "auto").length, rev, acc, rate, ready: rev >= AUTO_MIN && rate >= AUTO_RATE };
   }
@@ -1125,6 +1311,9 @@ h1, h2, h3, p { margin:0; }
   document.addEventListener("click", (ev) => {
     if (!ev.target.closest("details.msel")) document.querySelectorAll("details.msel[open]").forEach((o) => { o.open = false; });
     if (S.pvOpen && !ev.target.closest(".pv")) { S.pvOpen = false; render(); }
+    if (S.ppop && !ev.target.closest(".pvp") && !ev.target.closest(`[data-panel="${S.ppop}"]`)) { S.ppop = null; render(); }
+    const be = ev.target.closest("[data-bubedit]");
+    if (be && !ev.target.closest("button") && !getSelection().toString()) { startEdit(be.dataset.bubedit); return; }
     const b = ev.target.closest("button, [data-close], [data-pclose], .agc");
     if (S.menu && !(b && (b.dataset.menu || b.dataset.agset))) { S.menu = null; render(); if (!b) return; }
     if (!b) return;
@@ -1143,6 +1332,12 @@ h1, h2, h3, p { margin:0; }
     if (d.pmore) { S.pmore = !S.pmore; drawPanel(); return; }
     if (d.pnav) { const q = queue(), i = q.findIndex((y) => y.id === S.panel); if (q.length) { S.panel = q[(i + +d.pnav + q.length) % q.length].id; S.prsn = false; S.refusing = null; drawPanel(); } return; }
     if (d.rsn) { S.rsn.has(d.rsn) ? S.rsn.delete(d.rsn) : S.rsn.add(d.rsn); S.menu = null; render(); return; }
+    if (d.edit) { startEdit(d.edit); return; }
+    if (false) { const x = items.find((i) => i.id === d.edit); S.editing = d.edit; S.ed[d.edit] = x.d || ""; S.refusing = null; render(); const ta = $((S.panel === d.edit ? "#pd-" : "#d-") + d.edit) || $("#d-" + d.edit); if (ta) { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); } return; }
+    if (d.ecancel) { S.editing = null; delete S.ed[d.ecancel]; render(); return; }
+    if (d.pvset) { S.pv = d.pvset; S.pexp.clear(); S.ppop = null; S.panel = null; drawPanel(); render(); return; }
+    if (d.panel && S.pv === "inline") { S.pexp.has(d.panel) ? S.pexp.delete(d.panel) : S.pexp.add(d.panel); render(); return; }
+    if (d.panel && S.pv === "popover") { S.ppop = S.ppop === d.panel ? null : d.panel; render(); return; }
     if (d.panel) { S.pmore = false; S.prsn = false; S.panel = d.panel; S.menu = null; drawPanel(); setTimeout(() => $("#pp .pp-x")?.focus(), 50); return; }
     if (d.pclose) { const back = S.panel; S.panel = null; drawPanel(); document.querySelector(`[data-panel="${back}"]`)?.focus(); return; }
     if (d.srcopen) { toast(`Opens ${d.srcopen} (not in this prototype)`); return; }
@@ -1162,7 +1357,7 @@ h1, h2, h3, p { margin:0; }
     if (d.rcancel) { S.refusing = null; render(); return; }
     if (d.rsend && d.rsend.startsWith("bulk:")) { const why = [S.rr.chip, S.rr.text.trim()].filter(Boolean).join(" · "); const k = d.rsend.split(":")[1]; S.bulkRf = null; bulkAct(k, why); return; }
     if (d.rsend) { const [id, k] = d.rsend.split(":"); const why = [S.rr.chip, S.rr.text.trim()].filter(Boolean).join(" · "); S.refusing = null; act(id, k, why); return; }
-    if (d.do) { const [id, k] = d.do.split(":"); if (d.acc !== undefined || ["reply", "likerep"].includes(k)) { if (S.ed[id] !== undefined) items.find((i) => i.id === id).d = S.ed[id]; } act(id, k); }
+    if (d.do) { const [id, k] = d.do.split(":"); if (["reply", "likerep", "edit"].includes(k)) { if (S.ed[id] !== undefined) items.find((i) => i.id === id).d = S.ed[id]; } if (S.editing === id) S.editing = null; act(id, k); }
     else if (d.skip) { S.refusing = null; const q = queue(); if (q.length < 2) return; const i = q.findIndex((x) => x.id === S.cur); S.cur = q[(i + +d.skip + q.length) % q.length].id; S.flash = null; render(); }
     else if (d.pick) { S.cur = d.pick; S.flash = null; render(); }
     else if (d.view) { S.view = d.view; S.flash = null; render(); }
@@ -1170,6 +1365,11 @@ h1, h2, h3, p { margin:0; }
     else if (d.undo) undo(+d.undo);
     else if (d.logmore) { S.logN += 12; S.flash = null; render(); }
   });
+  function startEdit(id) {
+    const x = items.find((i) => i.id === id); S.editing = id; S.ed[id] = x.d || ""; S.refusing = null; render();
+    const ta = $((S.panel === id ? "#pd-" : "#d-") + id) || $("#d-" + id);
+    if (ta) { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }
+  }
   function go(pg, k, tab) {
     S.page = pg; if (k) S.agSel = k; S.tab = tab || "feed";
     S.f = { ag: new Set(), prof: new Set(), kind: new Set() }; S.post = null; S.wa = null; S.sel.clear(); S.bulkRf = null; S.refusing = null; S.cur = null; S.logN = 12; S.flash = null; S.menu = null; S.openSel = null; S.pvOpen = false;
@@ -1207,7 +1407,7 @@ h1, h2, h3, p { margin:0; }
     document.querySelectorAll(`textarea[data-draft="${t.dataset.draft}"]`).forEach((o) => { if (o !== t) { o.value = t.value; fit(o); } });
     document.querySelectorAll(`[data-acc="${t.dataset.draft}"]`).forEach((btn) => { btn.disabled = !t.value.trim(); });
   });
-  document.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && S.panel) { S.panel = null; drawPanel(); return; } if ((ev.key === "Enter" || ev.key === " ") && ev.target.matches && ev.target.matches(".agc")) { ev.preventDefault(); go("agent", ev.target.dataset.nav.split(":")[1]); return; } if (ev.key === "Escape") { if (S.pvOpen) { S.pvOpen = false; render(); } document.querySelectorAll("details.msel[open]").forEach((o) => { o.open = false; }); S.openSel = null; if (S.menu) { S.menu = null; render(); } } });
+  document.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && S.ppop) { const id = S.ppop; S.ppop = null; render(); document.querySelector(`[data-panel="${id}"]`)?.focus(); return; } if (ev.key === "Escape" && S.panel) { S.panel = null; drawPanel(); return; } if ((ev.key === "Enter" || ev.key === " ") && ev.target.matches && ev.target.matches(".agc")) { ev.preventDefault(); go("agent", ev.target.dataset.nav.split(":")[1]); return; } if (ev.key === "Escape") { if (S.pvOpen) { S.pvOpen = false; render(); } document.querySelectorAll("details.msel[open]").forEach((o) => { o.open = false; }); S.openSel = null; if (S.menu) { S.menu = null; render(); } } });
   $("#main").addEventListener("scroll", stuck, { passive: true });
 
   render();

@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Item card proposals · V19</title>
+<!-- mode: html-prototype · design-guidelines + ui-ux-pro-max · DS: @agorapulse/ui-theme (npm @latest via jsDelivr) -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@agorapulse/ui-theme@latest/assets/desktop_variables.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@agorapulse/ui-theme@latest/assets/style/css-ui/font-face.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@agorapulse/ui-theme@latest/assets/style/css-ui/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@agorapulse/ui-symbol@latest/icons/ap-icons.css">
+<style>
+:root { --bg:var(--ref-color-grey-bg,#f6f7f9); --fg:var(--ref-color-grey-100); --muted:var(--ref-color-grey-80); --line:var(--ref-color-grey-20); --soft:var(--ref-color-grey-05); --white:var(--ref-color-white); --blue:var(--ref-color-electric-blue-100); }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:14px/1.45 var(--ref-font-family), system-ui, sans-serif; -webkit-font-smoothing:antialiased; }
+button { font:inherit; cursor:pointer; }
+button.ap-link { background:none; border:0; padding:0; }
+h1, h2, h3, p { margin:0; }
+.sp { flex:1; }
+.page { max-width:1000px; margin:0 auto; padding:32px 24px 160px; }
+.top h1 { font-size:24px; line-height:32px; }
+.top p { color:var(--muted); margin-top:4px; max-width:720px; }
+.nav { display:flex; flex-wrap:wrap; gap:8px; margin:16px 0 8px; position:sticky; top:0; z-index:30; padding:10px 0; background:var(--bg); }
+.nav a { padding:6px 12px; border:1px solid var(--line); border-radius:999px; background:var(--white); color:var(--fg); text-decoration:none; font-size:12px; font-weight:700; }
+.nav a:hover { border-color:var(--blue); }
+.prop { margin-top:40px; scroll-margin-top:64px; }
+.prop-h { display:flex; align-items:baseline; gap:12px; margin-bottom:4px; }
+.prop-h h2 { font-size:18px; line-height:24px; }
+.prop-h span { font-size:12px; color:var(--muted); }
+.prop > p { color:var(--muted); margin-bottom:16px; max-width:760px; }
+.list { display:flex; flex-direction:column; gap:12px; }
+.av { flex:none; }
+.who { display:flex; align-items:baseline; gap:8px; min-width:0; }
+.who b { white-space:nowrap; }
+.who span { font-size:12px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.lnk { display:inline-flex; align-items:center; gap:4px; white-space:nowrap; }
+.lnk i { font-size:16px; }
+.them { align-self:flex-start; max-width:80%; padding:8px 12px; background:var(--soft); border-radius:12px 12px 12px 4px; font-size:15px; line-height:22px; }
+.chip { display:inline-flex; align-items:center; gap:6px; font-size:12px; color:var(--muted); }
+.chip i { font-size:14px; }
+.chip b { color:var(--fg); font-weight:400; }
+.dot { width:8px; height:8px; border-radius:50%; flex:none; }
+.tag { padding:0 8px; border-radius:999px; background:var(--ref-color-grey-10); color:var(--muted); font-size:12px; line-height:18px; white-space:nowrap; }
+textarea.ed { width:100%; resize:none; min-height:64px; font:inherit; font-size:15px; line-height:22px; padding:8px 12px; border:1px solid var(--blue); border-radius:8px; outline:none; box-shadow:0 0 0 3px var(--ref-color-electric-blue-10); color:var(--fg); }
+.btns { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.btns .ap-button { white-space:nowrap; }
+.rf { display:flex; flex-direction:column; gap:8px; padding:12px; border:1px solid var(--line); border-radius:8px; background:var(--white); }
+.rf b { font-size:14px; }
+.rf-c { display:flex; flex-wrap:wrap; gap:6px; }
+.rf-c button { height:28px; padding:0 10px; border-radius:999px; border:1px solid var(--line); background:var(--white); font-size:12px; font-weight:700; color:var(--fg); }
+.rf-c button[aria-pressed="true"] { border-color:var(--blue); background:var(--ref-color-electric-blue-05); color:var(--blue); }
+.rf textarea { width:100%; resize:none; font:inherit; padding:6px 10px; border:1px solid var(--line); border-radius:8px; }
+.done { display:flex; align-items:center; gap:10px; padding:12px 16px; background:var(--white); border:1px solid var(--line); border-radius:8px; color:var(--muted); animation:in .2s ease-out; }
+.done i { color:var(--ref-color-green-150,#1d8a52); font-size:18px; }
+.done b { color:var(--fg); }
+@keyframes in { from { opacity:0; transform:translateY(4px); } to { opacity:1; transform:none; } }
+.kbd { display:inline-grid; place-items:center; min-width:18px; height:18px; padding:0 4px; border:1px solid var(--line); border-bottom-width:2px; border-radius:4px; font-size:11px; color:var(--muted); background:var(--white); }
+
+/* A · Chat thread */
+.A { display:flex; flex-direction:column; gap:8px; padding:12px 16px 14px; background:var(--white); border:1px solid var(--line); border-radius:8px; }
+.A .hd { display:flex; align-items:center; gap:10px; }
+.A .bd { display:flex; flex-direction:column; gap:8px; padding-left:42px; }
+.A .us { align-self:flex-end; width:min(520px, 80%); display:flex; flex-direction:column; gap:6px; }
+.A .bub { padding:8px 12px; border:1px dashed var(--ref-color-grey-40); border-radius:12px 12px 4px 12px; background:var(--white); font-size:15px; line-height:22px; }
+.A .meta { display:flex; align-items:center; gap:6px; font-size:12px; color:var(--muted); }
+.A .us .btns { justify-content:flex-end; }
+
+/* agent avatars (A1-A3) */
+.A .us.wav { width:min(620px, 88%); }
+.brow { display:flex; align-items:flex-end; gap:8px; }
+.brow > .bub, .brow > textarea { flex:1; min-width:0; }
+.aga { position:relative; width:32px; height:32px; flex:none; border-radius:50%; display:grid; place-items:center; }
+.aga.ico { background:color-mix(in srgb, var(--c) 16%, white); color:var(--c); }
+.aga.ico i { font-size:16px; }
+.aga.mono { background:var(--c); color:var(--white); font-size:12px; font-weight:700; letter-spacing:.02em; }
+.aga .bdg { position:absolute; right:-3px; bottom:-3px; width:16px; height:16px; border-radius:50%; background:var(--white); box-shadow:0 0 0 1px var(--line); display:grid; place-items:center; color:var(--muted); }
+.aga .bdg i { font-size:10px; }
+.aga.brand { background:#0a1b33; color:#f7ffc5; font-size:13px; font-weight:700; }
+.aga.brand .bdg { background:var(--c); color:var(--white); box-shadow:0 0 0 2px var(--white); }
+.aga.you { background:var(--ref-color-grey-10); color:var(--fg); font-size:11px; font-weight:700; }
+
+/* A+ refined */
+.hd2 { display:flex; align-items:center; gap:10px; }
+.avsel { display:flex; align-items:center; justify-content:center; width:24px; height:24px; flex:none; }
+.AR .bulk { display:none; padding:var(--ref-border-radius-sm) !important; }
+.AR:hover .bulk, .AR.sel .bulk, .list.selmode .AR .bulk { display:flex; }
+.AR:hover .avw, .AR.sel .avw, .list.selmode .AR .avw { display:none; }
+.AR .bd { padding-left:34px; }
+.id2 { display:flex; flex-direction:column; min-width:0; line-height:1.3; }
+.id2.row { flex-direction:row; align-items:center; gap:10px; line-height:20px; }
+.id2 b { white-space:nowrap; }
+.m2 { display:inline-flex; align-items:center; gap:6px; font-size:var(--sys-text-style-body-size, 14px); line-height:20px; color:var(--muted); white-space:nowrap; min-width:0; }
+.m2 .mt { display:inline-flex; align-items:center; gap:4px; }
+.m2 .mt i { font-size:16px; line-height:1; display:block; }
+.m2 .sepd { color:var(--ref-color-grey-40); }
+.hd2.two .avsel { width:32px; height:32px; }
+.hd2.two + .bd { padding-left:42px; }
+.hsw { display:inline-flex; align-items:center; gap:4px; margin-bottom:12px; padding:3px; background:var(--white); border:1px solid var(--line); border-radius:999px; font-size:12px; }
+.hsw span { color:var(--muted); padding:0 6px 0 8px; }
+.hsw button { border:0; background:none; padding:4px 10px; border-radius:999px; color:var(--muted); font-size:12px; font-weight:700; }
+.hsw button.on { background:var(--fg); color:var(--white); }
+.who2 { display:flex; align-items:baseline; gap:8px; min-width:0; }
+.who2 b { white-space:nowrap; }
+.who2 span { font-size:12px; color:var(--muted); white-space:nowrap; }
+.tm { font-size:12px; color:var(--muted); white-space:nowrap; }
+.ty { width:28px; height:28px; display:grid; place-items:center; border-radius:6px; background:var(--soft); color:var(--muted); flex:none; }
+.ty i { font-size:16px; }
+.AR.sel { border-color:var(--blue); box-shadow:0 0 0 1px var(--blue); }
+.bub2 { display:flex; align-items:flex-start; gap:12px; padding:8px 8px 8px 12px; border:1px dashed var(--ref-color-grey-40); border-radius:12px 12px 4px 12px; background:var(--white); font-size:15px; line-height:22px; }
+.bub2 .bt { flex:1; min-width:0; padding-top:1px; }
+.bub2 .bedit { flex:none; margin:-2px 0; }
+.bub2[data-bubedit] { cursor:text; transition:border-color .15s, background-color .15s; }
+.bub2[data-bubedit]:hover { border-color:var(--ref-color-grey-80); background:var(--soft); }
+
+/* B · Suggestion block */
+.B { display:flex; flex-direction:column; gap:10px; padding:12px 16px 16px; background:var(--white); border:1px solid var(--line); border-radius:8px; }
+.B .hd { display:flex; align-items:center; gap:10px; }
+.B .q { margin-left:42px; }
+.B .blk { margin-left:42px; border:1px solid var(--line); border-radius:8px; overflow:hidden; }
+.B .blk-h { display:flex; align-items:center; gap:8px; padding:8px 12px; background:var(--soft); border-bottom:1px solid var(--line); font-size:12px; color:var(--muted); }
+.B .blk-h b { color:var(--fg); }
+.B .blk-b { padding:12px; font-size:15px; line-height:22px; display:flex; flex-direction:column; gap:8px; }
+.B .blk-f { display:flex; align-items:center; gap:8px; padding:8px 12px; border-top:1px solid var(--line); }
+.B .blk.editing { border-color:var(--blue); }
+.B .blk.editing textarea.ed { box-shadow:none; border:0; padding:0; min-height:44px; }
+
+/* C · Assist bar (composer) */
+.C { display:flex; flex-direction:column; background:var(--white); border:1px solid var(--line); border-radius:8px; overflow:hidden; }
+.C .top { display:flex; flex-direction:column; gap:8px; padding:12px 16px; }
+.C .hd { display:flex; align-items:center; gap:10px; }
+.C .them { margin-left:42px; }
+.C .bar { display:flex; align-items:center; gap:12px; padding:10px 12px 10px 16px; background:var(--soft); border-top:1px solid var(--line); }
+.C .bar > i { font-size:16px; color:var(--muted); flex:none; }
+.C .bar .s { flex:1; min-width:0; display:flex; flex-direction:column; }
+.C .bar .s small { font-size:12px; color:var(--muted); }
+.C .bar .s span { font-size:15px; line-height:22px; }
+.C .comp { display:flex; flex-direction:column; gap:8px; padding:12px 16px; border-top:1px solid var(--line); background:var(--white); }
+.C .comp .btns { justify-content:flex-end; }
+
+/* D · Triage row */
+.D { display:grid; grid-template-columns:minmax(0, 5fr) minmax(0, 6fr) auto; align-items:stretch; background:var(--white); border:1px solid var(--line); border-radius:8px; outline:none; }
+.D:focus-visible, .D.f { border-color:var(--blue); box-shadow:0 0 0 1px var(--blue); }
+.D .l { display:flex; gap:10px; padding:12px 16px; min-width:0; }
+.D .l .tx { display:flex; flex-direction:column; gap:4px; min-width:0; }
+.D .l p { font-size:15px; line-height:22px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.D .r { display:flex; flex-direction:column; gap:4px; padding:12px 16px; border-left:1px dashed var(--ref-color-grey-40); min-width:0; }
+.D .r small { display:flex; align-items:center; gap:6px; font-size:12px; color:var(--muted); }
+.D .r p { font-size:15px; line-height:22px; }
+.D .rail { display:flex; flex-direction:column; justify-content:center; gap:4px; padding:8px; border-left:1px solid var(--line); }
+.D .ib { position:relative; width:36px; height:36px; display:grid; place-items:center; border:1px solid var(--line); border-radius:8px; background:var(--white); color:var(--muted); }
+.D .ib:hover, .D .ib:focus-visible { color:var(--fg); border-color:var(--ref-color-grey-40); }
+.D .ib.ok { background:var(--ref-color-orange-100); border-color:var(--ref-color-orange-100); color:var(--white); }
+.D .ib i { font-size:16px; }
+.D .ib[data-tip]:hover::after { content:attr(data-tip); position:absolute; right:44px; top:50%; transform:translateY(-50%); white-space:nowrap; background:var(--fg); color:var(--white); font-size:12px; padding:4px 8px; border-radius:4px; z-index:5; }
+.D.wide { grid-template-columns:1fr; }
+.D .full { display:flex; flex-direction:column; gap:8px; padding:0 16px 12px; }
+.D .full .btns { justify-content:flex-end; }
+
+/* E · Focus + action bar */
+.E { display:flex; flex-direction:column; gap:8px; padding:12px 16px; background:var(--white); border:1px solid var(--line); border-radius:8px; cursor:pointer; transition:border-color .15s; }
+.E:hover { border-color:var(--ref-color-grey-40); }
+.E.f { border-color:var(--blue); box-shadow:0 0 0 1px var(--blue); cursor:default; }
+.E .hd { display:flex; align-items:center; gap:10px; }
+.E .bd { display:flex; flex-direction:column; gap:8px; padding-left:42px; }
+.E .us { align-self:flex-end; width:min(520px, 80%); padding:8px 12px; border:1px dashed var(--ref-color-grey-40); border-radius:12px 12px 4px 12px; font-size:15px; line-height:22px; }
+.E .us small { display:flex; align-items:center; gap:6px; font-size:12px; color:var(--muted); margin-bottom:2px; }
+.E:not(.f) .bd { opacity:.85; }
+.ebar { position:sticky; bottom:16px; z-index:20; margin-top:12px; display:flex; align-items:center; gap:8px; padding:10px 12px 10px 16px; background:var(--white); border:1px solid var(--line); border-radius:8px; box-shadow:0 4px 6px -2px rgba(52,69,99,.15), 0 4px 25px -2px rgba(52,69,99,.15); }
+.ebar .who span { white-space:nowrap; }
+.ebar .hint { font-size:12px; color:var(--muted); display:inline-flex; align-items:center; gap:4px; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="top">
+    <h1>Item card · 5 proposals</h1>
+    <p>Same two items in each proposal: a comment and a DM. Every card has the three states: approve, edit (then send or cancel), refuse with feedback. Try them, the state resets with the link at the bottom of each proposal.</p>
+  </div>
+  <nav class="nav" aria-label="Proposals"><a href="#AR"><b>A+ · Refined</b></a><a href="#A">A · Chat thread</a><a href="#A1">A1 · Agent icon</a><a href="#A2">A2 · Agent monogram</a><a href="#A3">A3 · Brand + agent</a><a href="#B">B · Suggestion block</a><a href="#C">C · Assist bar</a><a href="#D">D · Triage row</a><a href="#E">E · Focus + action bar</a></nav>
+
+  <section class="prop" id="AR"><div class="prop-h"><h2>A+ · Chat thread, refined</h2><span>A1 + Inbox item header</span></div>
+    <p>Header like an Inbox item: hover the avatar to select (it turns into a checkbox), type icon, time and followers. The suggestion bubble alone says it isn't sent. Edit lives in the bubble; Refuse and Approve stay under it.</p>
+    <div class="list" data-p="AR"></div></section>
+
+  <section class="prop" id="A"><div class="prop-h"><h2>A · Chat thread</h2><span>Like WhatsApp Business, Messenger, iMessage</span></div>
+    <p>Their message on the left, the agent's reply on the right as a pending bubble. The actions sit under the bubble, at its width, not across the card. Edit swaps the bubble for a field of the same width.</p>
+    <div class="list" data-p="A"></div></section>
+
+  <section class="prop" id="A1"><div class="prop-h"><h2>A1 · Agent icon avatar</h2><span>Like Slack apps, Intercom bots</span></div>
+    <p>Each agent gets a round avatar with its icon on its colour, next to its pending bubble, the way every bubble has its author in a chat. When you edit, the avatar switches to you: the reply is now yours.</p>
+    <div class="list" data-p="A1"></div></section>
+
+  <section class="prop" id="A2"><div class="prop-h"><h2>A2 · Agent monogram + AI badge</h2><span>Mirrors the profile avatar with its network badge</span></div>
+    <p>Same idea with a monogram on the agent colour and a small sparkles badge where people have their network badge. It reads as "an AI teammate" and stays consistent with the avatars already in the product.</p>
+    <div class="list" data-p="A2"></div></section>
+
+  <section class="prop" id="A3"><div class="prop-h"><h2>A3 · Brand avatar + agent badge</h2><span>Like "sent by Fin on behalf of…" in Intercom</span></div>
+    <p>The bubble shows who will publish it: your brand. The agent that wrote it is the badge on the avatar and the label. Clearest about what the person will see once sent.</p>
+    <div class="list" data-p="A3"></div></section>
+
+  <section class="prop" id="B"><div class="prop-h"><h2>B · Suggestion block</h2><span>Like GitHub suggested changes, Notion AI, Grammarly</span></div>
+    <p>The suggestion is a self-contained block with its own header and footer. Everything about the reply, including editing, happens inside the block. The card has no footer.</p>
+    <div class="list" data-p="B"></div></section>
+
+  <section class="prop" id="C"><div class="prop-h"><h2>C · Assist bar</h2><span>Like Intercom Fin, Zendesk AI, Gmail smart compose</span></div>
+    <p>The card reads like the conversation. The suggestion waits in a bar at the bottom, where the reply box would be. Use sends it, Edit opens it in the reply box, the cross refuses it.</p>
+    <div class="list" data-p="C"></div></section>
+
+  <section class="prop" id="D"><div class="prop-h"><h2>D · Triage row</h2><span>Like Superhuman, Front, Linear triage</span></div>
+    <p>Dense two-column row: what they said, what the agent proposes, and an action rail. Icon buttons with tooltips, keyboard shortcuts on the focused row (A approve, E edit, R refuse). Made to clear a long queue fast.</p>
+    <div class="list" data-p="D"></div></section>
+
+  <section class="prop" id="E"><div class="prop-h"><h2>E · Focus + action bar</h2><span>Like Linear triage, Google Photos review, Tinder for desktop</span></div>
+    <p>The cards carry no buttons at all. Click a card (or J and K) to focus it; one sticky action bar at the bottom acts on the focused item and jumps to the next one.</p>
+    <div class="list" data-p="E"></div><div class="ebar" id="ebar"></div></section>
+</div>
+
+<script>
+(function () {
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const PIC = (n) => { let h = 0; for (const c of n) h = (h * 31 + c.charCodeAt(0)) >>> 0; return `https://randomuser.me/api/portraits/${h % 2 ? "women" : "men"}/${h % 90}.jpg`; };
+  const NETI = { IG: "instagram-official", FB: "facebook-official" };
+  const av = (n, net, s = 32) => `<span class="ap-avatar size-${s} av"><img src="${PIC(n)}" alt=""><span class="ap-avatar-network"><i class="ap-icon-${NETI[net]}"></i></span></span>`;
+  const ITEMS = [
+    { id: "c", ty: "comment", a: "Ben Carter", net: "IG", k: "Comment", f: "2.5K followers", t: "9 h", view: "View post", msg: "is the wax vegan?", ag: "Support", c: "var(--ref-color-data-sky-100, #3b9ce8)", sug: "Yes, it's 100% plant wax, vegan and cruelty free." },
+    { id: "d", ty: "dm", a: "Lena Park", net: "IG", k: "Direct message", f: "5.4K followers", t: "13 h", view: "View conversation", msg: "need this for my mom's birthday on Friday, still in stock?", ag: "Lead-gen", c: "var(--ref-color-data-tangerine-100, #f08a3c)", sug: "In stock! Here's the link, it ships in 24 h so it arrives on time.", dm: "Cedar & Fig candle · $38" }
+  ];
+  const REASONS = ["Wrong information", "Wrong tone", "Too long", "I'll answer myself"];
+  const HL = "inline";
+  const ST = {}; // key p:id -> { mode: "pending"|"edit"|"refuse"|"done", text, done, chip, why }
+  const st = (p, id) => (ST[p + id] ||= { mode: "pending", text: ITEMS.find((i) => i.id === id).sug });
+  let focusE = "c";
+
+  const dmChip = (x) => x.dm ? `<span class="chip"><i class="ap-icon-paper-plane"></i>Then by DM <b>${esc(x.dm)}</b></span>` : "";
+  const head = (x, extra = "") => `<label class="ap-checkbox-container" title="Select"><input type="checkbox" aria-label="Select ${esc(x.a)}"><i></i></label>${av(x.a, x.net)}<div class="who"><b>${esc(x.a)}</b><span>${x.k} · ${x.f} · ${x.t}</span></div><span class="sp"></span>${extra}<button class="ap-link standalone lnk">${x.view}<i class="ap-icon-arrow-right"></i></button><button class="ap-button ghost grey" aria-label="More actions" style="width:32px;min-width:32px;padding:0;justify-content:center"><i class="ap-icon-more"></i></button>`;
+  const refuseBox = (p, x, s) => `<div class="rf" role="group" aria-label="Why refuse"><b>Why refuse this suggestion?</b><div class="rf-c">${REASONS.map((r) => `<button type="button" data-a="chip" data-v="${r}" aria-pressed="${s.chip === r}">${r}</button>`).join("")}</div><textarea rows="2" data-a="why" placeholder="Add details (optional)">${esc(s.why || "")}</textarea><div class="btns" style="justify-content:flex-end"><button class="ap-button ghost grey" data-a="back">Cancel</button><button class="ap-button primary orange" data-a="rsend" ${s.chip || (s.why || "").trim() ? "" : "disabled"}>Refuse suggestion</button></div></div>`;
+  const editBox = (s, rows = 2) => `<textarea class="ed" rows="${rows}" data-a="type" aria-label="Your reply">${esc(s.text)}</textarea>`;
+  const editBtns = (s) => `<button class="ap-button ghost grey" data-a="back">Cancel</button><button class="ap-button primary orange" data-a="send" ${s.text.trim() ? "" : "disabled"}><i class="ap-icon-paper-plane"></i>Send</button>`;
+  const doneRow = (x, s) => `<div class="done"><i class="ap-icon-rounded-check"></i><span><b>${s.done}</b> · ${esc(x.a)}</span><span class="sp"></span><button class="ap-link standalone" data-a="undo">Undo</button></div>`;
+
+  const AGI = { Support: "question", "Lead-gen": "target" };
+  const MONO = { Support: "Su", "Lead-gen": "Le" };
+  function agAv(x, v, mode) {
+    if (mode === "edit") return `<span class="aga you" title="You">AA</span>`;
+    if (v === 1) return `<span class="aga ico" style="--c:${x.c}" title="${x.ag} agent"><i class="ap-icon-${AGI[x.ag]}"></i></span>`;
+    if (v === 2) return `<span class="aga mono" style="--c:${x.c}" title="${x.ag} agent">${MONO[x.ag]}<span class="bdg"><i class="ap-icon-sparkles"></i></span></span>`;
+    return `<span class="aga brand" title="Halden & Co, written by ${x.ag}">H<span class="bdg" style="--c:${x.c};background:${x.c}"><i class="ap-icon-${AGI[x.ag]}"></i></span></span>`;
+  }
+  const R = {
+    A(x, s, v) {
+      const av = v ? agAv(x, v, s.mode) : "";
+      const row = (inner) => v ? `<div class="brow">${inner}${av}</div>` : inner;
+      const ind = v ? ' style="margin-right:40px"' : "";
+      const us = s.mode === "edit"
+        ? `<div class="us">${row(editBox(s))}<div${ind}>${dmChip(x)}</div><div class="btns"${ind}>${editBtns(s)}</div></div>`
+        : s.mode === "refuse" ? `<div class="us" style="width:min(560px,90%)">${refuseBox("A", x, s)}</div>`
+        : `<div class="us"><div class="meta"${ind}>${v ? "" : `<span class="dot" style="background:${x.c}"></span>`}${v === 3 ? `${x.ag} · will reply as Halden &amp; Co` : `${x.ag}'s suggestion`}<span class="sp"></span><span class="tag">Not sent</span></div>${row(`<div class="bub">${esc(s.text)}</div>`)}${x.dm ? `<div${ind}>${dmChip(x)}</div>` : ""}<div class="btns"${ind}><button class="ap-link standalone lnk" style="margin-right:auto">Why this reply<i class="ap-icon-chevron-down"></i></button><button class="ap-button stroked grey" data-a="refuse"><i class="ap-icon-close"></i>Refuse</button><button class="ap-button stroked grey" data-a="edit"><i class="ap-icon-pen"></i>Edit</button><button class="ap-button primary orange" data-a="ok"><i class="ap-icon-check"></i>Approve and send</button></div></div>`;
+      return `<article class="A"><div class="hd">${head(x)}</div><div class="bd"><div class="them">${esc(x.msg)}</div>${v ? us.replace('<div class="us"', '<div class="us wav"') : us}</div></article>`;
+    },
+    AR(x, s) {
+      const TY = { comment: ["single-chat-bubble", "Comment"], reply: ["double-chat-bubbles", "Reply"], dm: ["envelope", "Direct message"], mention: ["at", "Mention"], review: ["star", "Review"] }[x.ty];
+      const meta = `<span class="mt"><i class="ap-icon-${TY[0]}" aria-hidden="true"></i>${TY[1]}</span><span class="sepd">·</span><span>${x.f}</span><span class="sepd">·</span><span>${x.t} ago</span>`;
+      const hd = HL === "two"
+        ? `<div class="hd2 two"><span class="avsel"><label class="ap-checkbox-container bulk" title="Select"><input type="checkbox" data-a="sel" ${s.sel ? "checked" : ""} aria-label="Select ${esc(x.a)}"><i></i></label><span class="avw">${av(x.a, x.net, 32)}</span></span><div class="id2"><b>${esc(x.a)}</b><span class="m2">${meta}</span></div><span class="sp"></span><button class="ap-link standalone lnk">${x.view}<i class="ap-icon-arrow-right"></i></button><button class="ap-button ghost grey" aria-label="More actions" style="width:32px;min-width:32px;padding:0;justify-content:center"><i class="ap-icon-more"></i></button></div>`
+        : `<div class="hd2 inl"><span class="avsel"><label class="ap-checkbox-container bulk" title="Select"><input type="checkbox" data-a="sel" ${s.sel ? "checked" : ""} aria-label="Select ${esc(x.a)}"><i></i></label><span class="avw">${av(x.a, x.net, 24)}</span></span><div class="id2 row"><b>${esc(x.a)}</b><span class="m2">${meta}</span></div><span class="sp"></span><button class="ap-link standalone lnk">${x.view}<i class="ap-icon-arrow-right"></i></button><button class="ap-button ghost grey" aria-label="More actions" style="width:32px;min-width:32px;padding:0;justify-content:center"><i class="ap-icon-more"></i></button></div>`;
+      const a = agAv(x, 1, s.mode);
+      const us = s.mode === "edit"
+        ? `<div class="us wav"><div class="brow">${editBox(s)}${a}</div><div class="btns" style="margin-right:40px;justify-content:flex-end">${editBtns(s)}</div></div>`
+        : s.mode === "refuse" ? `<div class="us" style="width:min(560px,90%)">${refuseBox("AR", x, s)}</div>`
+        : `<div class="us wav"><div class="brow"><div class="bub2" data-bubedit="1" title="Click to edit" style="flex:1;min-width:0"><span class="bt">${esc(s.text)}</span><button class="ap-icon-button bedit" data-a="edit" aria-label="Edit the suggestion" title="Edit"><i class="ap-icon-pen"></i></button></div>${a}</div><div class="btns" style="margin-right:40px"><button class="ap-link standalone lnk" style="margin-right:auto">Why this reply<i class="ap-icon-chevron-down"></i></button><button class="ap-button stroked grey" data-a="refuse"><i class="ap-icon-close"></i>Refuse</button><button class="ap-button primary orange" data-a="ok"><i class="ap-icon-check"></i>Approve and send</button></div></div>`;
+      return `<article class="A AR ${s.sel ? "sel" : ""}">${hd}<div class="bd"><div class="them">${esc(x.msg)}</div>${us}</div></article>`;
+    },
+    A1(x, s) { return R.A(x, s, 1); },
+    A2(x, s) { return R.A(x, s, 2); },
+    A3(x, s) { return R.A(x, s, 3); },
+    B(x, s) {
+      const blk = s.mode === "refuse" ? refuseBox("B", x, s)
+        : `<div class="blk ${s.mode === "edit" ? "editing" : ""}"><div class="blk-h"><span class="dot" style="background:${x.c}"></span><b>${x.ag}</b>${s.mode === "edit" ? "· You're editing the reply" : "suggests this reply"}<span class="sp"></span>${s.mode === "edit" ? "" : `<span class="tag">Not sent</span><button class="ap-link standalone lnk" style="font-size:12px">Why<i class="ap-icon-chevron-down"></i></button>`}</div>
+          <div class="blk-b">${s.mode === "edit" ? editBox(s) : `<span>${esc(s.text)}</span>`}${dmChip(x)}</div>
+          <div class="blk-f">${s.mode === "edit" ? `<span class="sp"></span>${editBtns(s)}` : `<button class="ap-button ghost grey" data-a="refuse"><i class="ap-icon-close"></i>Refuse</button><span class="sp"></span><button class="ap-button stroked grey" data-a="edit"><i class="ap-icon-pen"></i>Edit</button><button class="ap-button primary orange" data-a="ok"><i class="ap-icon-check"></i>Approve and send</button>`}</div></div>`;
+      return `<article class="B"><div class="hd">${head(x)}</div><div class="them q">${esc(x.msg)}</div>${s.mode === "refuse" ? `<div style="margin-left:42px">${blk}</div>` : blk}</article>`;
+    },
+    C(x, s) {
+      const bottom = s.mode === "edit" ? `<div class="comp"><span class="chip"><span class="dot" style="background:${x.c}"></span>Your reply, based on ${x.ag}'s suggestion</span>${editBox(s, 3)}${dmChip(x)}<div class="btns">${editBtns(s)}</div></div>`
+        : s.mode === "refuse" ? `<div class="comp">${refuseBox("C", x, s)}</div>`
+        : `<div class="bar"><i class="ap-icon-sparkles"></i><div class="s"><small>${x.ag} suggests · not sent</small><span>${esc(s.text)}</span>${dmChip(x)}</div><button class="ap-button ghost grey" data-a="refuse" aria-label="Refuse suggestion" title="Refuse" style="width:36px;min-width:36px;padding:0;justify-content:center"><i class="ap-icon-close"></i></button><button class="ap-button stroked grey" data-a="edit"><i class="ap-icon-pen"></i>Edit</button><button class="ap-button primary orange" data-a="ok"><i class="ap-icon-paper-plane"></i>Use and send</button></div>`;
+      return `<article class="C"><div class="top"><div class="hd">${head(x)}</div><div class="them">${esc(x.msg)}</div></div>${bottom}</article>`;
+    },
+    D(x, s) {
+      if (s.mode === "edit" || s.mode === "refuse") return `<article class="D wide f" tabindex="0" data-row="${x.id}"><div class="l">${av(x.a, x.net)}<div class="tx"><div class="who"><b>${esc(x.a)}</b><span>${x.k} · ${x.t}</span></div><p>${esc(x.msg)}</p></div></div><div class="full">${s.mode === "edit" ? `${editBox(s)}${dmChip(x)}<div class="btns"><span class="chip" style="margin-right:auto"><span class="kbd">Esc</span> cancel <span class="kbd">⌘</span><span class="kbd">↵</span> send</span>${editBtns(s)}</div>` : refuseBox("D", x, s)}</div></article>`;
+      return `<article class="D" tabindex="0" data-row="${x.id}"><div class="l">${av(x.a, x.net)}<div class="tx"><div class="who"><b>${esc(x.a)}</b><span>${x.k} · ${x.t}</span></div><p>${esc(x.msg)}</p></div></div>
+        <div class="r"><small><span class="dot" style="background:${x.c}"></span>${x.ag} · not sent</small><p>${esc(s.text)}</p>${dmChip(x)}</div>
+        <div class="rail"><button class="ib ok" data-a="ok" data-tip="Approve and send  A" aria-label="Approve and send (A)"><i class="ap-icon-check"></i></button><button class="ib" data-a="edit" data-tip="Edit  E" aria-label="Edit (E)"><i class="ap-icon-pen"></i></button><button class="ib" data-a="refuse" data-tip="Refuse  R" aria-label="Refuse (R)"><i class="ap-icon-close"></i></button></div></article>`;
+    },
+    E(x, s) {
+      const f = focusE === x.id;
+      const us = s.mode === "edit" && f ? `<div style="align-self:flex-end;width:min(520px,80%);display:flex;flex-direction:column;gap:6px">${editBox(s)}${dmChip(x)}</div>`
+        : s.mode === "refuse" && f ? `<div style="align-self:flex-end;width:min(560px,90%)">${refuseBox("E", x, s)}</div>`
+        : `<div class="us"><small><span class="dot" style="background:${x.c}"></span>${x.ag}'s suggestion<span class="sp"></span><span class="tag">Not sent</span></small>${esc(s.text)}</div>${dmChip(x) ? `<div style="align-self:flex-end">${dmChip(x)}</div>` : ""}`;
+      return `<article class="E ${f ? "f" : ""}" data-focus="${x.id}"><div class="hd">${head(x)}</div><div class="bd"><div class="them">${esc(x.msg)}</div>${us}</div></article>`;
+    }
+  };
+
+  function ebar() {
+    const left = ITEMS.filter((x) => st("E", x.id).mode !== "done");
+    const x = ITEMS.find((i) => i.id === focusE), s = x && st("E", x.id);
+    const el = document.getElementById("ebar");
+    if (!x || !left.length) { el.innerHTML = `<span class="chip"><i class="ap-icon-rounded-check"></i>All caught up</span>`; return; }
+    const pos = left.findIndex((i) => i.id === x.id) + 1;
+    el.innerHTML = `<div class="who"><b>${esc(x.a)}</b><span>${pos} of ${left.length} · ${x.ag}</span></div><span class="sp"></span>`
+      + (s.mode === "edit" ? `<span class="hint"><span class="kbd">Esc</span> cancel</span>${editBtns(s).replace(/data-a="/g, 'data-e="')}`
+        : s.mode === "refuse" ? `<span class="hint">Pick a reason in the card</span>`
+        : `<span class="hint"><span class="kbd">J</span><span class="kbd">K</span> move</span><button class="ap-button stroked grey" data-e="refuse"><i class="ap-icon-close"></i>Refuse<span class="kbd" style="margin-left:4px">R</span></button><button class="ap-button stroked grey" data-e="edit"><i class="ap-icon-pen"></i>Edit<span class="kbd" style="margin-left:4px">E</span></button><button class="ap-button primary orange" data-e="ok"><i class="ap-icon-check"></i>Approve and send<span class="kbd" style="margin-left:4px;background:transparent;color:inherit;border-color:rgba(255,255,255,.6)">A</span></button>`);
+  }
+  function render(p) {
+    const box = document.querySelector(`[data-p="${p}"]`);
+    box.innerHTML = ITEMS.map((x) => { const s = st(p, x.id); return `<div data-item="${x.id}">${s.mode === "done" ? doneRow(x, s) : R[p](x, s)}</div>`; }).join("") + `<button class="ap-link standalone" data-reset="${p}" style="align-self:flex-start">Reset this proposal</button>`;
+    if (p === "E") ebar();
+    const ta = box.querySelector("textarea.ed"); if (ta && !ta.dataset.f) { ta.dataset.f = 1; }
+  }
+  ["AR", "A", "A1", "A2", "A3", "B", "C", "D", "E"].forEach(render);
+
+  function act(p, id, a, v) {
+    const s = st(p, id), x = ITEMS.find((i) => i.id === id);
+    if (a === "ok") { s.mode = "done"; s.done = "Sent"; }
+    else if (a === "edit") { s.mode = "edit"; s.text = x.sug; }
+    else if (a === "back") { s.mode = "pending"; s.text = x.sug; s.chip = null; s.why = ""; }
+    else if (a === "send") { s.mode = "done"; s.done = s.text.trim() === x.sug ? "Sent" : "Edited and sent"; }
+    else if (a === "refuse") { s.mode = "refuse"; }
+    else if (a === "rsend") { s.mode = "done"; s.done = `Refused (${[s.chip, (s.why || "").trim()].filter(Boolean).join(" · ")})`; }
+    else if (a === "undo") { s.mode = "pending"; s.text = x.sug; s.chip = null; s.why = ""; }
+    else if (a === "chip") { s.chip = s.chip === v ? null : v; }
+    if (p === "E" && s.mode === "done") { const nx = ITEMS.find((i) => st("E", i.id).mode !== "done"); if (nx) focusE = nx.id; }
+    render(p);
+    const box = document.querySelector(`[data-p="${p}"] [data-item="${id}"]`), ta = box && box.querySelector("textarea.ed");
+    if (ta && a === "edit") { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }
+  }
+  document.addEventListener("click", (ev) => {
+    const be = ev.target.closest("[data-bubedit]");
+    if (be && !ev.target.closest("button") && !getSelection().toString()) { const p = be.closest("[data-p]").dataset.p, id = be.closest("[data-item]").dataset.item; act(p, id, "edit"); return; }
+    const hb = ev.target.closest("[data-hl]"); if (hb) { HL = hb.dataset.hl; document.querySelectorAll("[data-hl]").forEach((b) => b.classList.toggle("on", b === hb)); render("AR"); return; }
+    const r = ev.target.closest("[data-reset]"); if (r) { ITEMS.forEach((x) => delete ST[r.dataset.reset + x.id]); render(r.dataset.reset); return; }
+    const e = ev.target.closest("[data-e]"); if (e) { act("E", focusE, e.dataset.e); return; }
+    const b = ev.target.closest("[data-a]");
+    if (b && b.tagName === "BUTTON") { const p = b.closest("[data-p]").dataset.p, id = b.closest("[data-item]").dataset.item; act(p, id, b.dataset.a, b.dataset.v); return; }
+    const card = ev.target.closest("[data-focus]"); if (card && focusE !== card.dataset.focus) { focusE = card.dataset.focus; render("E"); }
+  });
+  document.addEventListener("change", (ev) => {
+    const t = ev.target; if (t.dataset.a !== "sel") return;
+    const wrap = t.closest("[data-p]"), p = wrap.dataset.p, id = t.closest("[data-item]").dataset.item;
+    st(p, id).sel = t.checked; render(p);
+    wrap.classList.toggle("selmode", ITEMS.some((x) => st(p, x.id).sel));
+  });
+  document.addEventListener("input", (ev) => {
+    const t = ev.target, wrap = t.closest("[data-p]"); if (!wrap) return;
+    const p = wrap.dataset.p, id = t.closest("[data-item]").dataset.item, s = st(p, id);
+    if (t.dataset.a === "type") { s.text = t.value; const btn = p === "E" ? document.querySelector('#ebar [data-e="send"]') : wrap.querySelector(`[data-item="${id}"] [data-a="send"]`); if (btn) btn.disabled = !t.value.trim(); }
+    if (t.dataset.a === "why") { s.why = t.value; const btn = wrap.querySelector(`[data-item="${id}"] [data-a="rsend"]`); if (btn) btn.disabled = !(s.chip || t.value.trim()); }
+  });
+  document.addEventListener("keydown", (ev) => {
+    const inField = ev.target.matches("textarea, input");
+    const row = ev.target.closest && ev.target.closest(".D[data-row]");
+    if (row && !inField) { const k = ev.key.toLowerCase(), m = { a: "ok", e: "edit", r: "refuse" }[k]; if (m) { ev.preventDefault(); act("D", row.dataset.row, m); } return; }
+    if (inField && ev.target.classList.contains("ed")) {
+      const p = ev.target.closest("[data-p]").dataset.p, id = ev.target.closest("[data-item]").dataset.item;
+      if (ev.key === "Escape") { act(p, id, "back"); }
+      if (ev.key === "Enter" && (ev.metaKey || ev.ctrlKey) && ev.target.value.trim()) { ev.preventDefault(); act(p, id, "send"); }
+      return;
+    }
+    const eSec = document.getElementById("E").getBoundingClientRect();
+    if (!inField && eSec.top < innerHeight && eSec.bottom > 0) {
+      const k = ev.key.toLowerCase(), left = ITEMS.filter((x) => st("E", x.id).mode !== "done");
+      if (k === "j" || k === "k") { const i = left.findIndex((x) => x.id === focusE); const n = left[(i + (k === "j" ? 1 : -1) + left.length) % left.length]; if (n) { focusE = n.id; render("E"); } }
+      const m = { a: "ok", e: "edit", r: "refuse" }[k]; if (m && st("E", focusE).mode === "pending") act("E", focusE, m);
+    }
+  });
+})();
+</script>
+</body>
+</html>
