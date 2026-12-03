@@ -747,10 +747,8 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
 .tray { display:flex; align-items:center; gap:8px; padding:8px 16px; border-top:1px solid var(--line); background:var(--ref-color-grey-05); border-radius:0 0 12px 12px; }
 .tray .ap-button { white-space:nowrap; }
 .tray .hint { color:var(--muted); font-size:var(--sys-text-style-caption-size); }
-.stk-acts { display:flex; align-items:center; justify-content:center; gap:8px; margin-top:-12px; }
+.stk-acts { display:flex; align-items:center; justify-content:flex-end; gap:8px; margin-top:-12px; }
 .stk-acts .ap-button { white-space:nowrap; }
-.stk-acts kbd, .tray kbd { font:inherit; font-size:11px; line-height:16px; padding:0 5px; margin-left:4px; border:1px solid var(--ref-color-grey-20); border-radius:4px; color:var(--muted); background:var(--white); }
-.ap-button.primary kbd { background:transparent; color:inherit; border-color:rgba(255,255,255,.5); }
 @media (max-width:900px) { .g5 { grid-template-columns:minmax(0,1fr); padding-left:0; } }
 
 .whypop { position:fixed; z-index:80; width:380px; max-width:calc(100vw - 32px); max-height:min(70vh, 520px); overflow:auto; display:flex; flex-direction:column; gap:12px; padding:14px 16px 16px; background:var(--white); border:1px solid var(--line); border-radius:12px; box-shadow:0 8px 24px rgba(52,69,99,.16); font-size:var(--sys-text-style-caption-size); }
@@ -1167,11 +1165,7 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
   function stackActs(x) {
     if (!x || S.refusing === x.id) return "";
     const pt = parts(x);
-    // keyboard hints on the main actions
-    const acts = pt.acts
-      .replace(/(data-do="[^"]+:refuse"[^>]*>.*?Refuse)/, "$1<kbd>R</kbd>")
-      .replace(/<\/button>$/, pt.editing ? "</button>" : "<kbd>A</kbd></button>");
-    return `<div class="stk-acts">${acts}</div>`;
+    return `<div class="stk-acts">${pt.acts}</div>`;
   }
 
   function refusePanel(x, set) {
@@ -1422,6 +1416,23 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
     stuck();
     if (S.panel) drawPanel();
     placeWhy();
+    lockStack();
+  }
+  function lockStack() {
+    const top = $("#stk-top"); if (!top) return;
+    const q = queue(), cur = top.querySelector(".it"); if (!cur) return;
+    const m = document.createElement("div");
+    m.style.cssText = `position:absolute;visibility:hidden;pointer-events:none;left:0;top:0;width:${cur.offsetWidth}px`;
+    const keep = S.editing; S.editing = null;
+    m.innerHTML = q.filter((x) => x.id !== S.refusing).map((x) => card(x, { stack: true })).join("");
+    S.editing = keep;
+    document.body.appendChild(m);
+    m.querySelectorAll("textarea.ta").forEach(fit);
+    const w = cur.offsetWidth, key = S.agSel + ":" + w;
+    S.stkH = S.stkH && S.stkH.key === key ? S.stkH : { key, h: 0 };
+    S.stkH.h = Math.max(S.stkH.h, ...[...m.children].map((c) => c.offsetHeight), cur.scrollHeight);
+    m.remove();
+    cur.style.minHeight = S.stkH.h + "px";
   }
   const fit = (ta) => { ta.style.height = "auto"; ta.style.height = ta.scrollHeight + 2 + "px"; };
   function stuck() { const fb = $("#fbar"); if (fb) fb.classList.toggle("stuck", $("#main").scrollTop > fb.offsetTop - 2); }
@@ -1580,7 +1591,7 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
   });
   document.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && S.agMenu) { S.agMenu = null; render(); return; } if (ev.key === "Escape" && S.why) { const id = S.why; S.why = null; render(); document.querySelector(`[data-why="${id}"]`)?.focus(); return; } if (ev.key === "Escape" && S.ppop) { const id = S.ppop; S.ppop = null; render(); document.querySelector(`[data-panel="${id}"]`)?.focus(); return; } if (ev.key === "Escape" && S.panel) { S.panel = null; drawPanel(); return; } if ((ev.key === "Enter" || ev.key === " ") && ev.target.matches && ev.target.matches(".agc")) { ev.preventDefault(); go("agent", ev.target.dataset.nav.split(":")[1]); return; } if (ev.key === "Escape") { if (S.pvOpen) { S.pvOpen = false; render(); } document.querySelectorAll("details.msel[open]").forEach((o) => { o.open = false; }); S.openSel = null; if (S.menu) { S.menu = null; render(); } } });
   $("#main").addEventListener("scroll", () => { stuck(); if (S.why) placeWhy(); }, { passive: true });
-  addEventListener("resize", () => { if (S.why) placeWhy(); });
+  addEventListener("resize", () => { if (S.why) placeWhy(); lockStack(); });
   document.addEventListener("scroll", () => { if (S.why) placeWhy(); }, { passive: true, capture: true });
   // DS tooltip for [data-tip]
   const tipShow = (el) => { const t = $("#tip"); t.textContent = el.dataset.tip; t.hidden = false; const r = el.getBoundingClientRect(); t.style.left = Math.max(8, Math.min(innerWidth - t.offsetWidth - 8, r.left + r.width / 2 - t.offsetWidth / 2)) + "px"; t.style.top = (r.top - t.offsetHeight - 10) + "px"; };
@@ -1588,16 +1599,6 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
   document.addEventListener("mouseover", (ev) => { const el = ev.target.closest && ev.target.closest("[data-tip]"); el ? tipShow(el) : tipHide(); });
   document.addEventListener("focusin", (ev) => { const el = ev.target.closest && ev.target.closest("[data-tip]"); el ? tipShow(el) : tipHide(); });
   document.addEventListener("click", tipHide, true);
-  // stack shortcuts: A approve, R refuse, E edit
-  document.addEventListener("keydown", (ev) => {
-    if (S.page !== "agent" || S.tab !== "feed" || S.view !== "stack" || ev.metaKey || ev.ctrlKey || ev.altKey) return;
-    if (ev.target.closest && ev.target.closest("input, textarea, select, [contenteditable]")) return;
-    const x = items.find((i) => i.id === S.cur && i.status === "pending"); if (!x || S.refusing || S.editing) return;
-    const k = ev.key.toLowerCase(), t = TH[x.th];
-    if (k === "a") { ev.preventDefault(); document.querySelector(".stk-acts .ap-button.primary")?.click(); }
-    else if (k === "r" && t.ag !== "moderation") { ev.preventDefault(); document.querySelector('.stk-acts [data-do$=":refuse"]')?.click(); }
-    else if (k === "e" && (t.act === "reply" || t.act === "like")) { ev.preventDefault(); startEdit(x.id); }
-  });
 
   render();
 })();
