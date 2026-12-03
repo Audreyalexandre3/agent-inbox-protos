@@ -890,7 +890,7 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
 
   // ---------- activity log history (agents in Auto + you)
   const S = {
-    view: QP.get("view") === "stack" ? "stack" : "list",
+    view: QP.get("view") === "list" ? "list" : "stack",
     f: { ag: new Set(), prof: new Set(), kind: new Set() }, openSel: null,
     cur: null, ed: {}, editing: null, pv: ["panel", "strip", "inline", "popover", "grouped"].includes(QP.get("postview")) ? QP.get("postview") : "panel", pexp: new Set(), ppop: null, panel: null, prsn: false, pmore: false, logN: 12, menu: null, enter: null, refusing: null, rr: { chip: null, text: "" }, flash: null, drawer: false,
     mode: { lead: "suggest", support: "suggest", partnerships: "suggest", engagement: "auto", moderation: "auto" },
