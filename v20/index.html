@@ -654,6 +654,13 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
 .ag.off .nm { opacity:.5; }
 
 /* ---------- V20 */
+.tray.rfm { display:block; padding:12px 16px; }
+.tray.rfm .rf { padding:0; border:0; background:none; border-radius:0; }
+.stk-acts.rfm { display:block; margin-top:0; }
+.stk-acts.rfm .rf { background:var(--white); }
+.rfm .rf-f { display:flex; align-items:center; gap:8px; }
+.rfm .rf-f .ap-button { white-space:nowrap; }
+
 /* agent page: stats as a flat strip on the page, not a card */
 .agx.wide.wide { display:flex; flex-direction:row; align-items:stretch; gap:0; background:none; border:0; box-shadow:none; border-radius:0; padding:4px 0 4px; margin:0 0 12px; }
 .agx.wide.off { background:none; }
@@ -1155,15 +1162,15 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
         </div>
         <div class="out5">
           ${pt.sug}
-          ${refusing ? refusePanel(x, mod ? "mod" : like ? "like" : "reply") : ""}
         </div>
       </div>
       </div>
-      ${o.stack || refusing ? "" : `<div class="tray"><span class="sp"></span>${pt.acts}</div>`}
+      ${o.stack ? "" : refusing ? `<div class="tray rfm">${refusePanel(x, mod ? "mod" : like ? "like" : "reply")}</div>` : `<div class="tray"><span class="sp"></span>${pt.acts}</div>`}
     </article>`;
   }
   function stackActs(x) {
-    if (!x || S.refusing === x.id) return "";
+    if (!x) return "";
+    if (S.refusing === x.id) { const t = TH[x.th]; return `<div class="stk-acts rfm">${refusePanel(x, t.ag === "moderation" ? "mod" : t.act === "like" ? "like" : "reply")}</div>`; }
     const pt = parts(x);
     return `<div class="stk-acts">${pt.acts}</div>`;
   }
@@ -1424,13 +1431,13 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
     const m = document.createElement("div");
     m.style.cssText = `position:absolute;visibility:hidden;pointer-events:none;left:0;top:0;width:${cur.offsetWidth}px`;
     const keep = S.editing; S.editing = null;
-    m.innerHTML = q.filter((x) => x.id !== S.refusing).map((x) => card(x, { stack: true })).join("");
+    const kr = S.refusing; S.refusing = null; m.innerHTML = q.map((x) => card(x, { stack: true })).join(""); S.refusing = kr;
     S.editing = keep;
     document.body.appendChild(m);
     m.querySelectorAll("textarea.ta").forEach(fit);
     const w = cur.offsetWidth, key = S.agSel + ":" + w;
     S.stkH = S.stkH && S.stkH.key === key ? S.stkH : { key, h: 0 };
-    S.stkH.h = Math.max(S.stkH.h, ...[...m.children].map((c) => c.offsetHeight), cur.scrollHeight);
+    S.stkH.h = Math.max(S.stkH.h, ...[...m.children].map((c) => c.offsetHeight));
     m.remove();
     cur.style.minHeight = S.stkH.h + "px";
   }
