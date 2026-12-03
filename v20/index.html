@@ -1319,7 +1319,7 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
     const a = AG[k], st = agStats(k), m = S.mode[k], rdy = m === "suggest" && st.ready;
     const big = m === "off" ? "–" : st.todo, lbl = S.paused[k] ? "paused" : m === "off" ? "not running" : m === "auto" ? "need you" : "to review";
     const refused = S.log.filter((e) => e.ag === k && e.by === "you" && ["refuse", "keep"].includes(e.act)).length;
-    const rows = m === "auto" ? [["Handled on its own", st.auto], ["Accepted as is", st.rate + "%"], ["Refused by you", refused]]
+    const rows = m === "auto" ? [["Accepted as is", st.rate + "%"], ["Handled on its own", st.auto], ["Refused by you", refused]]
       : [["Accepted as is", st.rate + "%"], ["Handled since Sunday", st.handled], ["Refused by you", refused]];
     // autonomy row: status + the one action that makes sense now + chevron to the settings
     const [ml, mc] = modeL(k);
