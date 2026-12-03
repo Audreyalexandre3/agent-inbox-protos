@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@agorapulse/ui-symbol@latest/icons/ap-icons.css">
 <style>
 :root {
-  --bg:var(--ref-color-grey-bg, #f6f7f9); --fg:var(--ref-color-grey-100); --muted:var(--ref-color-grey-80); --line:var(--ref-color-grey-20); --soft:var(--ref-color-grey-05);
+  --bg:var(--ref-color-white, #fff); --fg:var(--ref-color-grey-100); --muted:var(--ref-color-grey-80); --line:var(--ref-color-grey-20); --soft:var(--ref-color-grey-05);
   --white:var(--ref-color-white); --card-sh:0 4px 16px rgba(52,69,99,.08);
   --sans:var(--ref-font-family), system-ui, sans-serif;
   --fbar-h:64px;
@@ -654,6 +654,13 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
 .ag.off .nm { opacity:.5; }
 
 /* ---------- V20 */
+.agx-st { display:flex; align-items:center; gap:4px; flex:none; }
+.agx-st .ap-status { margin-right:4px; }
+.agx-h .agx-st .ap-icon-button:last-child { margin-right:-8px; }
+.swa { display:inline-flex; align-items:center; gap:6px; white-space:nowrap; }
+.swa .ap-link { white-space:nowrap; }
+.agh .agh-r { align-self:flex-start; padding-top:40px; gap:8px; }
+
 .agx.wide .agx-r.agx-r { gap:8px 0; }
 .agx.wide .agx-r > div:first-child { border-left:0; }
 .agx-tog { display:flex; align-items:center; padding:0 20px 0 16px; margin-left:auto; }
@@ -1102,15 +1109,15 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
     if (reply || like) {
       if (editing) {
         bub = `<textarea id="d-${x.id}" class="ta ed2" rows="2" data-draft="${x.id}" aria-label="Your reply" placeholder="${empty ? `${a.name} has no suggestion for this one. Write your reply…` : "Write your reply…"}">${esc(draft)}</textarea>`;
-        acts = `${empty ? "" : `<button class="ap-button ghost grey" data-ecancel="${x.id}">Cancel</button>`}<button class="ap-button primary orange" data-do="${x.id}:${empty ? "reply" : "edit"}" data-acc="${x.id}" ${String(draft).trim() ? "" : "disabled"}><i class="ap-icon-paper-plane"></i>Send</button>`;
+        acts = `${empty ? "" : `<button class="ap-button ghost grey" data-ecancel="${x.id}">Cancel</button>`}<button class="ap-button primary blue" data-do="${x.id}:${empty ? "reply" : "edit"}" data-acc="${x.id}" ${String(draft).trim() ? "" : "disabled"}><i class="ap-icon-paper-plane"></i>Send</button>`;
       } else {
         bub = `<div class="bub2" data-bubedit="${x.id}" title="Click to edit"><span class="bt">${esc(draft)}</span><span class="bic"><button class="ap-icon-button bedit" data-edit="${x.id}" aria-label="Edit the suggestion" title="Edit"><i class="ap-icon-pen"></i></button></span></div>`;
-        acts = `${like ? `<button class="ap-button ghost grey" data-do="${x.id}:like"><i class="ap-icon-heart"></i>Like only</button>` : ""}<button class="ap-button stroked grey" data-do="${x.id}:refuse"><i class="ap-icon-close"></i>Refuse</button><button class="ap-button primary orange" data-do="${x.id}:${like ? "likerep" : "reply"}"><i class="ap-icon-check"></i>${like ? "Approve" : "Approve and send"}</button>`;
+        acts = `${like ? `<button class="ap-button ghost grey" data-do="${x.id}:like"><i class="ap-icon-heart"></i>Like only</button>` : ""}<button class="ap-button stroked grey" data-do="${x.id}:refuse"><i class="ap-icon-close"></i>Refuse</button><button class="ap-button primary blue" data-do="${x.id}:${like ? "likerep" : "reply"}"><i class="ap-icon-check"></i>${like ? "Approve" : "Approve and send"}</button>`;
       }
     } else {
       const alt = t.act === "hide" ? "delete" : "hide", ic = t.act === "hide" ? "eye-off" : "trash";
       bub = `<div class="bub2 act"><i class="ap-icon-${ic}"></i><span class="bt">${t.act === "hide" ? "Hide" : "Delete"} this ${x.k === "dm" ? "message" : "comment"} · ${t.tag}</span></div>`;
-      acts = `<button class="ap-button stroked grey" data-do="${x.id}:keep"><i class="ap-icon-eye-on"></i>Keep visible</button><button class="ap-button stroked grey" data-do="${x.id}:${alt}"><i class="ap-icon-${alt === "hide" ? "eye-off" : "trash"}"></i>${alt === "hide" ? "Hide" : "Delete"}</button><button class="ap-button primary orange" data-do="${x.id}:${t.act}"><i class="ap-icon-${ic}"></i>${t.act === "hide" ? "Hide" : "Delete"}</button>`;
+      acts = `<button class="ap-button stroked grey" data-do="${x.id}:keep"><i class="ap-icon-eye-on"></i>Keep visible</button><button class="ap-button stroked grey" data-do="${x.id}:${alt}"><i class="ap-icon-${alt === "hide" ? "eye-off" : "trash"}"></i>${alt === "hide" ? "Hide" : "Delete"}</button><button class="ap-button primary blue" data-do="${x.id}:${t.act}"><i class="ap-icon-${ic}"></i>${t.act === "hide" ? "Hide" : "Delete"}</button>`;
     }
     const sug = `<div class="brow">${whyBtn(x)}${bub}${agAv}</div>`;
     return { sug, acts, draft, empty, reply, like, editing };
@@ -1186,7 +1193,7 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
       <div class="rf-h">${keep ? "Why keep it visible?" : "Why refuse this suggestion?"}<span>${a.name} learns from it</span></div>
       <div class="rf-c">${REASONS[set].map((r) => `<button type="button" data-rchip="${esc(r)}" aria-pressed="${S.rr.chip === r}">${esc(r)}</button>`).join("")}</div>
       <div class="ap-textarea-field"><textarea rows="2" data-rwhy="${x.id}" aria-label="Add details" placeholder="Add details (optional). Ex: we never share prices in public">${esc(S.rr.text)}</textarea></div>
-      <div class="rf-f"><small>Saved in the activity log</small><span class="sp"></span><button class="ap-button ghost grey" data-rcancel="1">Cancel</button><button class="ap-button primary orange" data-rsend="${x.id}:${keep ? "keep" : "refuse"}" ${ok ? "" : "disabled"}>${keep ? "Keep visible" : "Refuse suggestion"}</button></div>
+      <div class="rf-f"><small>Saved in the activity log</small><span class="sp"></span><button class="ap-button ghost grey" data-rcancel="1">Cancel</button><button class="ap-button primary blue" data-rsend="${x.id}:${keep ? "keep" : "refuse"}" ${ok ? "" : "disabled"}>${keep ? "Keep visible" : "Refuse suggestion"}</button></div>
     </div>`;
   }
 
@@ -1300,7 +1307,7 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
     const sel = q.filter((x) => S.sel.has(x.id)), n = sel.length, all = q.length && n === q.length;
     return `<div class="fbar" id="fbar">
       <label class="ap-checkbox-container" title="Select all"><input type="checkbox" data-selall="1" ${all ? "checked" : ""} ${q.length ? "" : "disabled"} aria-label="Select all ${q.length} items"><i></i></label>
-      ${n ? `<div class="bulk"><span class="n">${n} selected</span>${BULK[bulkSet(S.agSel)].map(([k, icn, l, prim]) => `<button class="ap-button ${prim ? "primary orange" : "stroked grey"}" data-bulk="${k}"><i class="ap-icon-${icn}"></i>${l}</button>`).join("")}<button class="ap-link standalone" data-selnone="1">Clear</button></div>`
+      ${n ? `<div class="bulk"><span class="n">${n} selected</span>${BULK[bulkSet(S.agSel)].map(([k, icn, l, prim]) => `<button class="ap-button ${prim ? "primary blue" : "stroked grey"}" data-bulk="${k}"><i class="ap-icon-${icn}"></i>${l}</button>`).join("")}<button class="ap-link standalone" data-selnone="1">Clear</button></div>`
         : `${["prof", "kind"].map((f) => msel(f, cnt)).join("")}${postView()}${S.wa ? `<span class="wa-chip">Accepted by you<button type="button" data-waclear="1" aria-label="Remove filter Accepted by you"><i class="ap-icon-close"></i></button></span>` : ""}${isOverview() ? "" : `<button class="ap-link standalone" data-ov="1">Clear filters</button>`}`}
       <span class="sp"></span>
       ${viewSeg()}
@@ -1312,7 +1319,7 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
       <div class="rf-h">${keep ? `Why keep these ${n} visible?` : `Why refuse these ${n} suggestions?`}<span>${AG[S.agSel].name} learns from it</span></div>
       <div class="rf-c">${REASONS[set].map((r) => `<button type="button" data-rchip="${esc(r)}" aria-pressed="${S.rr.chip === r}">${esc(r)}</button>`).join("")}</div>
       <div class="ap-textarea-field"><textarea rows="2" data-rwhy="bulk" aria-label="Add details" placeholder="Add details (optional)">${esc(S.rr.text)}</textarea></div>
-      <div class="rf-f"><small>Saved in the activity log</small><span class="sp"></span><button class="ap-button ghost grey" data-bcancel="1">Cancel</button><button class="ap-button primary orange" data-rsend="bulk:${S.bulkRf}" ${ok ? "" : "disabled"}>${keep ? `Keep ${n} visible` : `Refuse ${n}`}</button></div>
+      <div class="rf-f"><small>Saved in the activity log</small><span class="sp"></span><button class="ap-button ghost grey" data-bcancel="1">Cancel</button><button class="ap-button primary blue" data-rsend="bulk:${S.bulkRf}" ${ok ? "" : "disabled"}>${keep ? `Keep ${n} visible` : `Refuse ${n}`}</button></div>
     </div>`;
   }
 
@@ -1327,29 +1334,27 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
     </div>` : ""}</div>`;
   }
   // one card component for the overview (compact) and the agent page (wide)
+  // pause / resume as an icon button with a DS tooltip
+  const pauseBtn = (k) => S.paused[k] ? `<button class="ap-icon-button" data-resume="${k}" aria-label="Resume ${AG[k].name}" data-tip="Resume ${AG[k].name}"><i class="ap-icon-play"></i></button>`
+    : S.mode[k] === "off" ? "" : `<button class="ap-icon-button" data-pause="${k}" aria-label="Pause ${AG[k].name}" data-tip="Pause ${AG[k].name}. New items stay in your regular inbox"><i class="ap-icon-pause"></i></button>`;
+  const cogBtn = (k) => `<button class="ap-icon-button" data-nav="agent:${k}:config" aria-label="${AG[k].name} configuration" data-tip="Configuration"><i class="ap-icon-cog"></i></button>`;
+  const switchAuto = (k, st) => `<span class="swa" data-stay="1"><button class="ap-link standalone" data-setmode="${k}:auto" data-ovauto="1">Switch to Auto</button><span class="aut-i" tabindex="0" role="img" aria-label="Why" data-tip="You approved ${st.rate}% of its suggestions as is (${st.acc} of ${st.rev}). It's ready to handle them on its own."><i class="ap-icon-info"></i></span></span>`;
+  // one card component for the overview (compact) and the agent page (wide)
   function agCard(k, wide) {
-    const a = AG[k], st = agStats(k), m = S.mode[k], rdy = m === "suggest" && st.ready;
+    const a = AG[k], st = agStats(k), m = S.mode[k], rdy = m === "suggest" && st.ready && !S.paused[k];
     const big = m === "off" ? "–" : st.todo, lbl = S.paused[k] ? "paused" : m === "off" ? "not running" : "to review";
     const refused = S.log.filter((e) => e.ag === k && e.by === "you" && ["refuse", "keep"].includes(e.act)).length;
     const rows = [["Accepted as is", st.rate + "%"], ["Handled since Sunday", st.handled], ["Refused by you", refused]]; // same rows in every mode
-    // autonomy row: status + the one action that makes sense now + chevron to the settings
-    const [ml, mc] = modeL(k);
-    const act = S.paused[k] && !wide ? `<button class="ap-button stroked grey small" data-resume="${k}"><i class="ap-icon-play"></i>Resume</button>`
-      : rdy ? `<button class="ap-link standalone" data-setmode="${k}:auto" data-ovauto="1">Switch to Auto</button><span class="aut-i" tabindex="0" role="img" aria-label="Why" data-tip="You approved ${st.rate}% of its suggestions as is (${st.acc} of ${st.rev}). It's ready to handle them on its own."><i class="ap-icon-info"></i></span>` : "";
-    const aut = `<div class="aut" data-stay="1"><dt>Autonomy</dt><dd>${act || `<span class="ap-status ${mc}">${ml}</span>`}<button class="ap-icon-button aut-go" data-nav="agent:${k}:config" aria-label="${a.name} autonomy settings" title="Autonomy settings"><i class="ap-icon-chevron-right"></i></button></dd></div>`;
-    const n = `<div class="agx-n"><b>${big}</b><span>${lbl}</span></div>`, dl = `<dl class="agx-r">${rows.map(([l, v]) => `<div><dt>${l}</dt><dd>${v}</dd></div>`).join("")}${aut}</dl>`;
-    if (wide) {
-      const cap = "To review";
-      const tog = S.paused[k] ? `<button class="ap-button stroked grey small" data-resume="${k}"><i class="ap-icon-play"></i>Resume</button>`
-        : m === "off" ? "" : `<button class="ap-button stroked grey small" data-pause="${k}"><i class="ap-icon-pause"></i>Pause</button>`;
-      return `<section class="agx wide ${m === "off" ? "off" : ""}" aria-label="${a.name} stats"><dl class="agx-r"><div><dt>${cap}</dt><dd>${big}</dd></div>${rows.map(([l, v]) => `<div><dt>${l}</dt><dd>${v}</dd></div>`).join("")}${aut}</dl>${tog ? `<div class="agx-tog">${tog}</div>` : ""}</section>`;
-    }
+    const dt = (l, v) => `<div><dt>${l}</dt><dd>${v}</dd></div>`;
+    if (wide) return `<section class="agx wide ${m === "off" ? "off" : ""}" aria-label="${a.name} stats"><dl class="agx-r">${dt("To review", big)}${rows.map(([l, v]) => dt(l, v)).join("")}</dl>${rdy ? `<div class="agx-tog">${switchAuto(k, st)}</div>` : ""}</section>`;
     return `<article class="agc agx ${m === "off" ? "off" : ""}" data-nav="agent:${k}" role="link" tabindex="0" aria-label="Open ${a.name}">
-        <div class="agx-h">${agAv(k)}<h3>${a.name}</h3><span class="sp"></span>${agMenu(k, "ov")}</div>
-        ${n}${dl}
-        <div class="agx-f"><button class="ap-button stroked grey small" data-nav="agent:${k}">${m === "off" ? "Open" : "Open feed"}<i class="ap-icon-arrow-right"></i></button></div>
+        <div class="agx-h">${agAv(k)}<h3>${a.name}</h3><span class="sp"></span><span class="agx-st" data-stay="1">${modePill(k)}${pauseBtn(k)}${cogBtn(k)}</span></div>
+        <div class="agx-n"><b>${big}</b><span>${lbl}</span></div>
+        <dl class="agx-r">${rows.map(([l, v]) => dt(l, v)).join("")}</dl>
+        <div class="agx-f"><button class="ap-button stroked grey small" data-nav="agent:${k}">${m === "off" ? "Open" : "Open feed"}<i class="ap-icon-arrow-right"></i></button><span class="sp"></span>${rdy ? switchAuto(k, st) : ""}</div>
       </article>`;
   }
+
 
   // ---------- overview: agent cards + activity log filtered by chips
   function overview() {
@@ -1377,6 +1382,7 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
     </div></div>`;
     const head = `<div class="agh"><div><button class="ap-link standalone back-l" data-nav="overview"><i class="ap-icon-arrow-left"></i>Overview</button>
         <div class="t">${agAv(k, 40)}<h1>${a.name}</h1></div><p>${esc(a.role)}</p></div>
+      <div class="agh-r" data-stay="1">${modePill(k)}${pauseBtn(k)}</div>
     </div>`;
     const kpis = agCard(k, true);
     if (S.tab === "config") return head + kpis + tabs + `<div class="cfg">${agentConfig(k)}</div>`;
@@ -1411,7 +1417,7 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
           <section class="pnl gl ${m === "off" ? "dim" : ""}" aria-label="Guidelines">
             <h3>Guidelines <small>${a.name} follows these on every item</small></h3>
             <div class="ap-textarea-field"><textarea rows="4" data-guide="${k}" aria-label="${a.name} guidelines">${esc(g)}</textarea></div>
-            <div class="gl-f"><span class="hint">Write it like you'd brief a teammate: what to say, what never to say, when to leave it to you.</span><span class="sp"></span>${dirty ? `<button class="ap-button ghost grey" data-gcancel="${k}">Cancel</button>` : ""}<button class="ap-button primary orange" data-gsave="${k}" ${dirty ? "" : "disabled"}>Save guidelines</button></div>
+            <div class="gl-f"><span class="hint">Write it like you'd brief a teammate: what to say, what never to say, when to leave it to you.</span><span class="sp"></span>${dirty ? `<button class="ap-button ghost grey" data-gcancel="${k}">Cancel</button>` : ""}<button class="ap-button primary blue" data-gsave="${k}" ${dirty ? "" : "disabled"}>Save guidelines</button></div>
           </section>
           <section class="pnl" aria-label="Learned from your feedback">
             <h3>From your feedback <small>Reasons you gave when you refused a suggestion</small></h3>
