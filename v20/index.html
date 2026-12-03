@@ -654,6 +654,33 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
 .ag.off .nm { opacity:.5; }
 
 /* ---------- V20 */
+/* V20 · hierarchy: agent block / tabs / work area */
+.agtop { display:flex; flex-direction:column; gap:16px; padding:24px 0 8px; }
+.agtop .agh { padding:0; }
+.agtop .agx.wide.wide { margin:0; }
+.agh .t { gap:12px; }
+.agh-st { display:inline-flex; align-items:center; gap:4px; margin-left:4px; }
+.agtabs { margin:24px 0 0; }
+.agtabs + .fbar, .agtabs + .sec, .agtabs + .cfg, .agtabs + .empty { margin-top:16px; }
+.fbar .snav { display:inline-flex; align-items:center; gap:2px; margin-right:12px; color:var(--muted); font-size:var(--sys-text-style-caption-size); white-space:nowrap; }
+.fbar .snav .n { margin-right:6px; } .fbar .snav b { color:var(--fg); }
+.feedw { margin-top:24px; }
+.feedw .stk, .feedw .lst, .feedw .empty { max-width:880px; margin:0 auto; box-sizing:border-box; }
+.anudge { display:flex; align-items:center; gap:10px; margin:0 0 16px; padding:10px 12px 10px 16px; border-radius:10px; background:var(--ref-color-electric-blue-10, #eef4ff); color:var(--fg); font-size:var(--sys-text-style-body-size, 14px); }
+.anudge > i { font-size:18px; color:var(--ref-color-electric-blue-100); }
+.anudge .sp { flex:1; }
+.anudge.on { background:var(--ref-color-green-10, #e8f6ee); }
+.anudge.on > i { color:var(--ref-color-green-150, #1d8a52); }
+.anudge .ap-link { white-space:nowrap; }
+.anudge .ap-button { white-space:nowrap; background:var(--white); }
+.feedw .anudge { max-width:880px; margin-left:auto; margin-right:auto; box-sizing:border-box; }
+.empty-a { display:flex; align-items:center; gap:16px; margin-top:8px; }
+.mrad-p { display:flex; align-items:center; gap:6px; margin-top:10px; font-size:var(--sys-text-style-caption-size); color:var(--fg); }
+.mrad-p i { color:var(--ref-color-electric-blue-100); font-size:16px; }
+.mrad-a { display:flex; align-items:center; gap:12px; margin-top:10px; flex-wrap:wrap; }
+.seeall { display:flex; justify-content:center; margin:32px 0; }
+#logsec .sech { margin-top:0; }
+
 .agx-st { display:flex; align-items:center; gap:4px; flex:none; }
 .agx-st .ap-status { margin-right:4px; }
 .agx-h .agx-st .ap-icon-button:last-child { margin-right:-8px; }
@@ -788,7 +815,7 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
 </style>
 </head>
 <body>
-<div class="protobar"><a href="../">← All versions</a><b>Agentic Inbox (V20 · lighter cards)</b><span>Turn on Auto from the overview · two-column item cards, actions out of the card · Why this reply in a popover · fake data</span><span class="sp"></span><button onclick="location.reload()">Reset</button></div>
+<div class="protobar"><a href="../">← All versions</a><b>Agentic Inbox (V20 · agent page hierarchy)</b><span>Turn on Auto from the overview · two-column item cards, actions out of the card · Why this reply in a popover · fake data</span><span class="sp"></span><button onclick="location.reload()">Reset</button></div>
 <div class="shell">
   <nav class="nav" id="nav"></nav>
   <main class="main" id="main"><div class="wrap" id="wrap"></div></main>
@@ -894,7 +921,7 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
     f: { ag: new Set(), prof: new Set(), kind: new Set() }, openSel: null,
     cur: null, ed: {}, editing: null, pv: ["panel", "strip", "inline", "popover", "grouped"].includes(QP.get("postview")) ? QP.get("postview") : "panel", pexp: new Set(), ppop: null, panel: null, prsn: false, pmore: false, logN: 12, menu: null, enter: null, refusing: null, rr: { chip: null, text: "" }, flash: null, drawer: false,
     mode: { lead: "suggest", support: "suggest", partnerships: "suggest", engagement: "auto", moderation: "auto" },
-    page: QP.get("page") === "agent" ? "agent" : "overview", agSel: AG[QP.get("ag")] ? QP.get("ag") : "lead", tab: QP.get("tab") === "config" ? "config" : "feed", gEdit: {},
+    page: QP.get("page") === "agent" ? "agent" : "overview", agSel: AG[QP.get("ag")] ? QP.get("ag") : "lead", tab: ["config", "activity"].includes(QP.get("tab")) ? QP.get("tab") : "feed", gEdit: {},
     logAg: new Set(), sel: new Set(), bulkRf: null, autoHide: new Set(),
     log: [],
     post: QP.get("post") || null, rsn: new Set(), why: null, ovConf: null, paused: {}, agMenu: null, wa: null, pvOpen: false, pvQ: "", pvRev: false
@@ -1199,18 +1226,23 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
 
   // ---------- views
   const viewSeg = () => `<div class="ap-segmented-control" role="group" aria-label="View">${[["stack", "view-cards", "Stack"], ["list", "view-list", "List"]].map(([v, icn, l]) => `<button type="button" class="ap-segmented-control__segment ${S.view === v ? "ap-segmented-control__segment--selected" : ""}" data-view="${v}" aria-pressed="${S.view === v}"><i class="ap-icon-${icn} ap-segmented-control__icon"></i><span class="ap-segmented-control__label">${l}</span></button>`).join("")}</div>`;
+  function stackNav(q) {
+    if (!q.length) return "";
+    const i = Math.max(0, q.findIndex((x) => x.id === S.cur));
+    return `<span class="snav"><span class="n"><b>${i + 1}</b> of ${q.length}</span><button class="ap-icon-button" data-skip="-1" aria-label="Previous item" ${q.length < 2 ? "disabled" : ""}><i class="ap-icon-chevron-left"></i></button><button class="ap-icon-button" data-skip="1" aria-label="Next item" ${q.length < 2 ? "disabled" : ""}><i class="ap-icon-chevron-right"></i></button></span>`;
+  }
   function stackView(q) {
     if (!q.length) return emptyQ();
     const i = Math.max(0, q.findIndex((x) => x.id === S.cur)), top = q[i]; S.cur = top.id;
     const layers = Math.min(2, q.length - 1);
     return `<div class="stk">
-      <div class="stk-bar"><b>${i + 1} of ${q.length}</b><span>to review</span><span class="sp"></span><button class="rb" data-skip="-1" aria-label="Previous item" ${q.length < 2 ? "disabled" : ""}><i class="ap-icon-chevron-left"></i></button><button class="rb" data-skip="1" aria-label="Next item" ${q.length < 2 ? "disabled" : ""}><i class="ap-icon-chevron-right"></i></button></div>
       <div class="stk-top" id="stk-top">${[1, 2].slice(0, layers).map((k) => `<span class="layer l${k}" aria-hidden="true"></span>`).join("")}${card(top, { stack: true })}</div>
       ${stackActs(top)}
     </div>`;
   }
   const listView = (q) => !q.length ? emptyQ() : S.pv === "grouped" ? groupedList(q) : `<div class="lst">${q.map((x) => card(x)).join("")}</div>`;
   const emptyQ = () => S.mode[S.agSel] === "off" ? `<div class="empty"><i class="ap-icon-close" style="color:var(--muted)"></i><b>${AG[S.agSel].name} is off</b><span>It doesn't read new items. Turn it on in Configuration.</span><button class="ap-button stroked grey" data-tab="config">Open configuration</button></div>`
+    : isOverview() && autoReady(S.agSel) ? (() => { const st = agStats(S.agSel); return `<div class="empty"><i class="ap-icon-rounded-check"></i><b>All caught up</b><span>You approved ${st.rate}% of ${AG[S.agSel].name}'s suggestions as is. Let it handle the next ones on its own.</span><div class="empty-a"><button class="ap-button primary blue" data-setmode="${S.agSel}:auto" data-ovauto="1">Turn on Auto</button><button class="ap-link standalone" data-wa="${S.agSel}">See what it would have done</button></div></div>`; })()
     : `<div class="empty"><i class="ap-icon-rounded-check"></i><b>All caught up</b><span>${isOverview() ? (S.mode[S.agSel] === "auto" ? `${AG[S.agSel].name} handles new items on its own. What it isn't sure about lands here.` : "New items land here as they come in.") : "Nothing to review with these filters."}</span>${isOverview() ? "" : `<button class="ap-button stroked grey" data-ov="1">Clear filters</button>`}</div>`;
 
   function logView() {
@@ -1310,7 +1342,7 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
       ${n ? `<div class="bulk"><span class="n">${n} selected</span>${BULK[bulkSet(S.agSel)].map(([k, icn, l, prim]) => `<button class="ap-button ${prim ? "primary blue" : "stroked grey"}" data-bulk="${k}"><i class="ap-icon-${icn}"></i>${l}</button>`).join("")}<button class="ap-link standalone" data-selnone="1">Clear</button></div>`
         : `${["prof", "kind"].map((f) => msel(f, cnt)).join("")}${postView()}${S.wa ? `<span class="wa-chip">Accepted by you<button type="button" data-waclear="1" aria-label="Remove filter Accepted by you"><i class="ap-icon-close"></i></button></span>` : ""}${isOverview() ? "" : `<button class="ap-link standalone" data-ov="1">Clear filters</button>`}`}
       <span class="sp"></span>
-      ${viewSeg()}
+      ${S.view === "stack" ? stackNav(q) : ""}${viewSeg()}
     </div>`;
   }
   function bulkPanel() {
@@ -1346,7 +1378,7 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
     const refused = S.log.filter((e) => e.ag === k && e.by === "you" && ["refuse", "keep"].includes(e.act)).length;
     const rows = [["Accepted as is", st.rate + "%"], ["Handled since Sunday", st.handled], ["Refused by you", refused]]; // same rows in every mode
     const dt = (l, v) => `<div><dt>${l}</dt><dd>${v}</dd></div>`;
-    if (wide) return `<section class="agx wide ${m === "off" ? "off" : ""}" aria-label="${a.name} stats"><dl class="agx-r">${dt("To review", big)}${rows.map(([l, v]) => dt(l, v)).join("")}</dl>${rdy ? `<div class="agx-tog">${switchAuto(k, st)}</div>` : ""}</section>`;
+    if (wide) return `<section class="agx wide ${m === "off" ? "off" : ""}" aria-label="${a.name} stats"><dl class="agx-r">${dt("To review", big)}${rows.map(([l, v]) => dt(l, v)).join("")}</dl></section>`;
     return `<article class="agc agx ${m === "off" ? "off" : ""}" data-nav="agent:${k}" role="link" tabindex="0" aria-label="Open ${a.name}">
         <div class="agx-h">${agAv(k)}<h3>${a.name}</h3><span class="sp"></span><span class="agx-st" data-stay="1">${modePill(k)}${pauseBtn(k)}${cogBtn(k)}</span></div>
         <div class="agx-n"><b>${big}</b><span>${lbl}</span></div>
@@ -1378,18 +1410,22 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
     const k = S.agSel, a = AG[k], st = agStats(k), m = S.mode[k], q = queue();
     const tabs = `<div class="ap-tabs agtabs"><div class="ap-tabs-nav" role="tablist">
       <button class="ap-tabs-tab ${S.tab === "feed" ? "active" : ""}" role="tab" aria-selected="${S.tab === "feed"}" data-tab="feed"><i class="ap-icon-feature-inbox"></i>Feed<span class="cnt">${m === "off" ? 0 : st.todo}</span></button>
+      <button class="ap-tabs-tab ${S.tab === "activity" ? "active" : ""}" role="tab" aria-selected="${S.tab === "activity"}" data-tab="activity"><i class="ap-icon-history"></i>Activity</button>
       <button class="ap-tabs-tab ${S.tab === "config" ? "active" : ""}" role="tab" aria-selected="${S.tab === "config"}" data-tab="config"><i class="ap-icon-cog"></i>Configuration</button>
     </div></div>`;
     const head = `<div class="agh"><div><button class="ap-link standalone back-l" data-nav="overview"><i class="ap-icon-arrow-left"></i>Overview</button>
-        <div class="t">${agAv(k, 40)}<h1>${a.name}</h1></div><p>${esc(a.role)}</p></div>
-      <div class="agh-r" data-stay="1">${modePill(k)}${pauseBtn(k)}</div>
+        <div class="t">${agAv(k, 40)}<h1>${a.name}</h1><span class="agh-st" data-stay="1">${modePill(k)}${pauseBtn(k)}</span></div><p>${esc(a.role)}</p></div>
     </div>`;
     const kpis = agCard(k, true);
-    if (S.tab === "config") return head + kpis + tabs + `<div class="cfg">${agentConfig(k)}</div>`;
+    const top = `<section class="agtop" aria-label="${a.name}">${head}${kpis}</section>`;
+    if (S.tab === "config") return top + tabs + `<div class="cfg">${agentConfig(k)}</div>`;
+    if (S.tab === "activity") return top + tabs + `<section class="sec" aria-label="Activity log" id="logsec"><div class="sech"><span>Everything ${a.name} did, on its own or with you</span></div>${logView()}</section>`;
     const banner = "";
-    return head + kpis + tabs + banner + (m === "off" ? emptyQ() : `${filterBar(q)}${S.bulkRf ? bulkPanel() : ""}
-      <section class="sec" aria-label="To review">${postBanner()}${S.view === "stack" ? stackView(q) : listView(q)}</section>`)
-      + `<section class="sec" aria-label="Activity log" id="logsec"><div class="sech"><h2>Activity log</h2><span>Everything ${a.name} did, on its own or with you</span></div>${logView()}</section>`;
+    const nudge = q.length && autoReady(k) && !S.autoHide.has(k) ? `<div class="anudge" role="note"><i class="ap-icon-sparkles"></i><span><b>${a.name} is ready for Auto.</b> You approved ${st.rate}% of its suggestions as is (${st.acc} of ${st.rev}).</span><span class="sp"></span><button class="ap-button stroked grey small" data-setmode="${k}:auto" data-ovauto="1">Turn on Auto</button><button class="ap-icon-button small" data-autohide="${k}" aria-label="Dismiss" data-tip="Dismiss"><i class="ap-icon-close"></i></button></div>`
+      : q.length && m === "auto" && !S.autoHide.has(k + ":auto") ? `<div class="anudge on" role="note"><i class="ap-icon-rounded-check"></i><span><b>${a.name} is in Auto.</b> Only the items it couldn't handle on its own land here.</span><span class="sp"></span><button class="ap-link standalone" data-tab="activity">See what it handled</button><button class="ap-icon-button small" data-autohide="${k}:auto" aria-label="Dismiss" data-tip="Dismiss"><i class="ap-icon-close"></i></button></div>` : "";
+    return top + tabs + banner + (m === "off" ? emptyQ() : `${filterBar(q)}${S.bulkRf ? bulkPanel() : ""}
+      <section class="feedw" aria-label="To review">${nudge}${postBanner()}${S.view === "stack" ? stackView(q) : listView(q)}</section>`)
+      + `<div class="seeall"><button class="ap-link standalone" data-tab="activity">See all activity log</button></div>`;
   }
 
   // ---------- agents hub
@@ -1397,6 +1433,7 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
   const mpill = (k) => S.mode[k] === "suggest" && agStats(k).ready ? `<span class="ap-status blue mpill">Ready for Auto</span>` : `<span class="ap-status ${S.mode[k] === "auto" ? "green" : "grey"} mpill">${MODES[S.mode[k]][0]}</span>`;
   // reviews done before this week's log (fake), so the Auto rule has a real base
   const PAST = { lead: [21, 20], support: [16, 10], partnerships: [10, 10], engagement: [30, 29], moderation: [40, 38] };
+  const autoReady = (k) => S.mode[k] === "suggest" && !S.paused[k] && agStats(k).ready;
   const AUTO_MIN = 10, AUTO_RATE = 80; // rule: at least 10 reviews and 80% of its suggestions accepted as is
   function agStats(k) {
     const mine = S.log.filter((e) => e.ag === k), you = mine.filter((e) => e.by === "you");
@@ -1411,8 +1448,7 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
     return `
           <section class="pnl" aria-label="Mode">
             <h3 class="mh">Mode${m === "suggest" && st.ready ? `<span class="ap-status blue">Ready for Auto</span>` : ""}</h3>
-            <div class="mrad" role="radiogroup" aria-label="${a.name} mode">${["off", "suggest", "auto"].map((v) => `<label class="ap-radio-card card mrad-c ${m === v ? "on" : ""}"><input type="radio" name="mode-${k}" value="${v}" ${m === v ? "checked" : ""} data-modeset="${k}:${v}"><div><div class="ap-radio-card-header"><span class="ap-radio-card-title">${MODES[v][0]}</span>${v === "auto" && m === "suggest" && st.ready ? `<span class="ap-status blue">Recommended</span>` : ""}</div><span class="mrad-d">${MODES[v][1]}</span></div></label>`).join("")}</div>
-            ${m === "suggest" && st.ready ? `<p class="mrad-n"><i class="ap-icon-info"></i><span>You accepted ${st.acc} of its last ${st.rev} suggestions as they were (${st.rate}%). It's ready for Auto.</span><button class="ap-link standalone" data-wa="${k}">See what it would have done<i class="ap-icon-arrow-right"></i></button></p>` : ""}
+            <div class="mrad" role="radiogroup" aria-label="${a.name} mode">${["off", "suggest", "auto"].map((v) => `<label class="ap-radio-card card mrad-c ${m === v ? "on" : ""}"><input type="radio" name="mode-${k}" value="${v}" ${m === v ? "checked" : ""} data-modeset="${k}:${v}"><div><div class="ap-radio-card-header"><span class="ap-radio-card-title">${MODES[v][0]}</span>${v === "auto" && m === "suggest" && st.ready ? `<span class="ap-status blue">Recommended</span>` : ""}</div><span class="mrad-d">${MODES[v][1]}</span>${v === "auto" && m === "suggest" && st.ready ? `<span class="mrad-p"><i class="ap-icon-sparkles"></i>You approved ${st.rate}% of its suggestions as is (${st.acc} of ${st.rev}).</span><span class="mrad-a"><button class="ap-button primary blue small" data-setmode="${k}:auto">Turn on Auto</button><button class="ap-link standalone" data-wa="${k}">See what it would have done</button></span>` : ""}</div></label>`).join("")}</div>
           </section>
           <section class="pnl gl ${m === "off" ? "dim" : ""}" aria-label="Guidelines">
             <h3>Guidelines <small>${a.name} follows these on every item</small></h3>
@@ -1523,7 +1559,7 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
     if (d.selnone) { S.sel.clear(); S.bulkRf = null; render(); return; }
     if (d.bulk) { if (["refuse", "keep"].includes(d.bulk)) { S.bulkRf = d.bulk; S.rr = { chip: null, text: "" }; render(); return; } bulkAct(d.bulk); return; }
     if (d.bcancel) { S.bulkRf = null; render(); return; }
-    if (d.wa) { S.wa = d.wa; S.f = { ag: new Set(), prof: new Set(), kind: new Set() }; S.post = null; S.page = "agent"; S.agSel = d.wa; S.tab = "feed"; S.logN = 12; S.cur = null; render(); $("#logsec").scrollIntoView({ block: "start" }); return; }
+    if (d.wa) { S.wa = d.wa; S.f = { ag: new Set(), prof: new Set(), kind: new Set() }; S.post = null; S.page = "agent"; S.agSel = d.wa; S.tab = "activity"; S.logN = 12; S.cur = null; render(); return; }
     if (d.waclear) { S.wa = null; render(); return; }
     if (d.prsn) { S.prsn = !S.prsn; drawPanel(); return; }
     if (d.pmore) { S.pmore = !S.pmore; drawPanel(); return; }
