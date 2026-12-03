@@ -1329,10 +1329,9 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
   // one card component for the overview (compact) and the agent page (wide)
   function agCard(k, wide) {
     const a = AG[k], st = agStats(k), m = S.mode[k], rdy = m === "suggest" && st.ready;
-    const big = m === "off" ? "–" : st.todo, lbl = S.paused[k] ? "paused" : m === "off" ? "not running" : m === "auto" ? "need you" : "to review";
+    const big = m === "off" ? "–" : st.todo, lbl = S.paused[k] ? "paused" : m === "off" ? "not running" : "to review";
     const refused = S.log.filter((e) => e.ag === k && e.by === "you" && ["refuse", "keep"].includes(e.act)).length;
-    const rows = m === "auto" ? [["Accepted as is", st.rate + "%"], ["Handled on its own", st.auto], ["Refused by you", refused]]
-      : [["Accepted as is", st.rate + "%"], ["Handled since Sunday", st.handled], ["Refused by you", refused]];
+    const rows = [["Accepted as is", st.rate + "%"], ["Handled since Sunday", st.handled], ["Refused by you", refused]]; // same rows in every mode
     // autonomy row: status + the one action that makes sense now + chevron to the settings
     const [ml, mc] = modeL(k);
     const act = S.paused[k] && !wide ? `<button class="ap-button stroked grey small" data-resume="${k}"><i class="ap-icon-play"></i>Resume</button>`
@@ -1340,7 +1339,7 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
     const aut = `<div class="aut" data-stay="1"><dt>Autonomy</dt><dd>${act || `<span class="ap-status ${mc}">${ml}</span>`}<button class="ap-icon-button aut-go" data-nav="agent:${k}:config" aria-label="${a.name} autonomy settings" title="Autonomy settings"><i class="ap-icon-chevron-right"></i></button></dd></div>`;
     const n = `<div class="agx-n"><b>${big}</b><span>${lbl}</span></div>`, dl = `<dl class="agx-r">${rows.map(([l, v]) => `<div><dt>${l}</dt><dd>${v}</dd></div>`).join("")}${aut}</dl>`;
     if (wide) {
-      const cap = m === "auto" ? "Need you" : "To review";
+      const cap = "To review";
       const tog = S.paused[k] ? `<button class="ap-button stroked grey small" data-resume="${k}"><i class="ap-icon-play"></i>Resume</button>`
         : m === "off" ? "" : `<button class="ap-button stroked grey small" data-pause="${k}"><i class="ap-icon-pause"></i>Pause</button>`;
       return `<section class="agx wide ${m === "off" ? "off" : ""}" aria-label="${a.name} stats"><dl class="agx-r"><div><dt>${cap}</dt><dd>${big}</dd></div>${rows.map(([l, v]) => `<div><dt>${l}</dt><dd>${v}</dd></div>`).join("")}${aut}</dl>${tog ? `<div class="agx-tog">${tog}</div>` : ""}</section>`;
