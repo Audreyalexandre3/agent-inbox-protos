@@ -51,6 +51,8 @@ iframe { position:fixed; inset:0; width:100%; height:100%; border:0; background:
 </div>
 <script>
 const V = [
+  { k: "v21o", g: "V13", label: "V21 · Escalate", d: "Escalate: items an agent stops on (legal threat, health or safety, negative spike, large audience, unhappy customer, personal data in public, agent doesn't know, repeat contact) go to a person and are never handled in Auto. Overview: Escalations card first in the agents grid. Nav entry with a red badge. Escalations page built like an agent page: stats, Feed / Configuration, stack or list, activity. Escalation cards = same item card + a red strip with the case, the reason, what the agent did and the owner", src: "v21/" },
+  { k: "v21a", g: "V13", label: "V21 · Escalate page", d: "Escalations page: feed of escalated items, Assign, Mark as resolved, Configuration tab (owner, notifications, cases)", src: "v21/?page=esc" },
   { k: "v20o", g: "V13", label: "V20 · Lighter cards + autonomy", d: "Agent icons and colors everywhere. Overview: equal agent cards with an Autonomy line (status, Switch to Auto link with a tooltip, chevron to settings). Agent page: agent block above tabs Feed / Activity / Configuration, one toolbar, centered stack, Turn on Auto banner above the items (green once in Auto). Item cards in two columns, actions in a tray, Why this reply as an info popover", src: "v20/" },
   { k: "v20a", g: "V13", label: "V20 · Agent feed (Lead)", d: "Agent block, tabs Feed / Activity / Configuration, Auto banner, centered stack", src: "v20/?page=agent&ag=lead" },
   { k: "v19o", g: "V13", label: "V19 · Overview + agent feeds", d: "Nav per agent again. Overview: one recap card per agent (stats, shortcut to its feed) + activity log filtered with agent chips. Agent page: feed with bulk multi-select, stack or list, activity log, Configuration tab, Auto banner at 80% accepted", src: "v19/" },
@@ -96,7 +98,7 @@ const V = [
   { k: "eb", label: "Exploration · B", d: "First take: navigation by agent", src: "exploration/b.html" }
 ];
 const f = document.getElementById("f"), vs = document.getElementById("vs");
-let cur = (location.hash.slice(1) && V.find((v) => v.k === location.hash.slice(1))) || V.find((v) => v.k === "v20o");
+let cur = (location.hash.slice(1) && V.find((v) => v.k === location.hash.slice(1))) || V.find((v) => v.k === "v21o");
 const HIDE = `.pb .grp:has([data-variant]){display:none!important}.protobar{display:none!important}.shell,.app{height:100vh!important}.drawer,.panel{top:0!important}.scrim,.pscrim{top:0!important}`;
 f.addEventListener("load", () => {
   try { const st = f.contentDocument.createElement("style"); st.textContent = HIDE; f.contentDocument.head.appendChild(st); } catch (e) {}
