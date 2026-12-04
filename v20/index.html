@@ -679,6 +679,10 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
 .mrad-p { display:flex; align-items:center; gap:6px; margin-top:10px; font-size:var(--sys-text-style-caption-size); color:var(--fg); }
 .mrad-p i { color:var(--ref-color-electric-blue-100); font-size:16px; }
 .mrad-a { display:flex; align-items:center; gap:12px; margin-top:10px; flex-wrap:wrap; }
+.aglog { margin-top:48px; }
+.aglog .sech { display:flex; align-items:baseline; gap:12px; }
+.aglog .sech h2 { margin:0; font-size:18px; line-height:24px; color:var(--fg); }
+.aglog .sech span { color:var(--muted); font-size:var(--sys-text-style-caption-size); }
 .seeall { display:flex; justify-content:center; margin:32px 0; }
 #logsec .sech { margin-top:0; }
 
@@ -932,7 +936,7 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
     f: { ag: new Set(), prof: new Set(), kind: new Set() }, openSel: null,
     cur: null, ed: {}, editing: null, pv: ["panel", "strip", "inline", "popover", "grouped"].includes(QP.get("postview")) ? QP.get("postview") : "panel", pexp: new Set(), ppop: null, panel: null, prsn: false, pmore: false, logN: 12, menu: null, enter: null, refusing: null, rr: { chip: null, text: "" }, flash: null, drawer: false,
     mode: { lead: "suggest", support: "suggest", partnerships: "suggest", engagement: "auto", moderation: "auto" },
-    page: QP.get("page") === "agent" ? "agent" : "overview", agSel: AG[QP.get("ag")] ? QP.get("ag") : "lead", tab: ["config", "activity"].includes(QP.get("tab")) ? QP.get("tab") : "feed", gEdit: {},
+    page: QP.get("page") === "agent" ? "agent" : "overview", agSel: AG[QP.get("ag")] ? QP.get("ag") : "lead", tab: QP.get("tab") === "config" ? "config" : "feed", gEdit: {},
     logAg: new Set(), sel: new Set(), bulkRf: null, autoHide: new Set(),
     log: [],
     post: QP.get("post") || null, rsn: new Set(), why: null, ovConf: null, paused: {}, agMenu: null, wa: null, pvOpen: false, pvQ: "", pvRev: false
@@ -1413,7 +1417,6 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
     const k = S.agSel, a = AG[k], st = agStats(k), m = S.mode[k], q = queue();
     const tabs = `<div class="ap-tabs agtabs"><div class="ap-tabs-nav" role="tablist">
       <button class="ap-tabs-tab ${S.tab === "feed" ? "active" : ""}" role="tab" aria-selected="${S.tab === "feed"}" data-tab="feed"><i class="ap-icon-feature-inbox"></i>Feed<span class="cnt">${m === "off" ? 0 : st.todo}</span></button>
-      <button class="ap-tabs-tab ${S.tab === "activity" ? "active" : ""}" role="tab" aria-selected="${S.tab === "activity"}" data-tab="activity"><i class="ap-icon-history"></i>Activity</button>
       <button class="ap-tabs-tab ${S.tab === "config" ? "active" : ""}" role="tab" aria-selected="${S.tab === "config"}" data-tab="config"><i class="ap-icon-cog"></i>Configuration</button>
     </div></div>`;
     const head = `<div class="agh"><div><button class="ap-link standalone back-l" data-nav="overview"><i class="ap-icon-arrow-left"></i>Overview</button>
@@ -1422,13 +1425,12 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
     const kpis = agCard(k, true);
     const top = `<section class="agtop" aria-label="${a.name}">${head}${kpis}</section>`;
     if (S.tab === "config") return top + tabs + `<div class="cfg">${agentConfig(k)}</div>`;
-    if (S.tab === "activity") return top + tabs + `<section class="sec" aria-label="Activity log" id="logsec"><div class="sech"><span>Everything ${a.name} did, on its own or with you</span></div>${logView()}</section>`;
     const banner = "";
     const nudge = q.length && autoReady(k) && !S.autoHide.has(k) ? `<div class="anudge" role="note"><i class="ap-icon-sparkles"></i><span><b>${a.name} is ready for Auto.</b> You approved ${st.rate}% of its suggestions as is (${st.acc} of ${st.rev}).</span><span class="sp"></span><button class="ap-button stroked grey small" data-setmode="${k}:auto" data-ovauto="1">Turn on Auto</button><button class="ap-icon-button small" data-autohide="${k}" aria-label="Dismiss" data-tip="Dismiss"><i class="ap-icon-close"></i></button></div>`
-      : q.length && m === "auto" && !S.autoHide.has(k + ":auto") ? `<div class="anudge on" role="note"><i class="ap-icon-rounded-check"></i><span><b>${a.name} is in Auto.</b> Only the items it couldn't handle on its own land here.</span><span class="sp"></span><button class="ap-link standalone" data-tab="activity">See what it handled</button><button class="ap-icon-button small" data-autohide="${k}:auto" aria-label="Dismiss" data-tip="Dismiss"><i class="ap-icon-close"></i></button></div>` : "";
+      : q.length && m === "auto" && !S.autoHide.has(k + ":auto") ? `<div class="anudge on" role="note"><i class="ap-icon-rounded-check"></i><span><b>${a.name} is in Auto.</b> Only the items it couldn't handle on its own land here.</span><span class="sp"></span><button class="ap-link standalone" data-tolog="1">See what it handled</button><button class="ap-icon-button small" data-autohide="${k}:auto" aria-label="Dismiss" data-tip="Dismiss"><i class="ap-icon-close"></i></button></div>` : "";
     return top + tabs + banner + (m === "off" ? emptyQ() : `${filterBar(q)}${S.bulkRf ? bulkPanel() : ""}
       <section class="feedw" aria-label="To review">${nudge}${postBanner()}${S.view === "stack" ? stackView(q) : listView(q)}</section>`)
-      + `<div class="seeall"><button class="ap-link standalone" data-tab="activity">See all activity log</button></div>`;
+      + `<section class="sec aglog" aria-label="Activity log" id="logsec"><div class="sech"><h2>Activity</h2><span>Everything ${a.name} did, on its own or with you</span></div>${logView()}</section>`;
   }
 
   // ---------- agents hub
@@ -1558,11 +1560,12 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
     if (d.tab) { S.tab = d.tab; S.sel.clear(); S.bulkRf = null; render(); return; }
     if (d.logall) { S.logAg = new Set(); S.logN = 12; S.flash = null; render(); return; }
     if (d.logag) { S.logAg.has(d.logag) ? S.logAg.delete(d.logag) : S.logAg.add(d.logag); S.logN = 12; S.flash = null; render(); return; }
+    if (d.tolog) { $("#logsec")?.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
     if (d.autohide) { S.autoHide.add(d.autohide); render(); return; }
     if (d.selnone) { S.sel.clear(); S.bulkRf = null; render(); return; }
     if (d.bulk) { if (["refuse", "keep"].includes(d.bulk)) { S.bulkRf = d.bulk; S.rr = { chip: null, text: "" }; render(); return; } bulkAct(d.bulk); return; }
     if (d.bcancel) { S.bulkRf = null; render(); return; }
-    if (d.wa) { S.wa = d.wa; S.f = { ag: new Set(), prof: new Set(), kind: new Set() }; S.post = null; S.page = "agent"; S.agSel = d.wa; S.tab = "activity"; S.logN = 12; S.cur = null; render(); return; }
+    if (d.wa) { S.wa = d.wa; S.f = { ag: new Set(), prof: new Set(), kind: new Set() }; S.post = null; S.page = "agent"; S.agSel = d.wa; S.tab = "feed"; S.logN = 12; S.cur = null; render(); $("#logsec")?.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
     if (d.waclear) { S.wa = null; render(); return; }
     if (d.prsn) { S.prsn = !S.prsn; drawPanel(); return; }
     if (d.pmore) { S.pmore = !S.pmore; drawPanel(); return; }
