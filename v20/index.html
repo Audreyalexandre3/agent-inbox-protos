@@ -517,14 +517,14 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
 .stk-top { position:relative; isolation:isolate; margin-bottom:36px; }
 .stk-top > .it { z-index:3; }
 .layer { position:absolute; top:0; bottom:0; left:0; right:0; border:1px solid var(--line); border-radius:12px; background:var(--white); box-shadow:0 4px 12px rgba(52,69,99,.08); transition:transform .28s cubic-bezier(.2,.8,.2,1), opacity .28s; }
-.layer.l1 { z-index:2; transform:translateY(14px) scaleX(.95); transform-origin:50% 100%; }
-.layer.l2 { z-index:1; transform:translateY(28px) scaleX(.9); transform-origin:50% 100%; background:var(--ref-color-grey-05); }
+.layer.l1 { z-index:2; transform:translateY(14px) scaleX(.95); transform-origin:50% 100%; background:var(--ref-color-grey-05); }
+.layer.l2 { z-index:1; transform:translateY(28px) scaleX(.9); transform-origin:50% 100%; background:var(--ref-color-grey-10); }
 /* handled: the top card leaves, the stack moves up one step */
 .it.leave { transform:translateY(-12px); opacity:0; transition:transform .22s ease-in, opacity .22s ease-in; pointer-events:none; }
 .it.leave.l { transform:translateX(-24px); }
 .it.leave.r { transform:translateX(24px); }
 .stk-top.shift .layer.l1 { transform:translateY(0) scaleX(1); }
-.stk-top.shift .layer.l2 { transform:translateY(14px) scaleX(.95); background:var(--white); }
+.stk-top.shift .layer.l2 { transform:translateY(14px) scaleX(.95); background:var(--ref-color-grey-05); }
 .it.enter { animation:enter .26s cubic-bezier(.2,.8,.2,1); }
 @keyframes enter { from { transform:translateY(6px); opacity:.4; } to { transform:none; opacity:1; } }
 /* list: handled card folds away */
@@ -659,6 +659,7 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
 .agtop .agh { padding:0; }
 .agtop .agx.wide.wide { margin:0; }
 .agh .t { gap:12px; }
+.agtg { margin-left:4px; }
 .agh-st { display:inline-flex; align-items:center; gap:4px; margin-left:4px; }
 .agtabs { margin:24px 0 0; }
 .agtabs + .fbar, .agtabs + .sec, .agtabs + .cfg, .agtabs + .empty { margin-top:16px; }
@@ -790,11 +791,21 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
 .brow > .bwhy[aria-expanded="true"] { background:var(--ref-color-grey-10); }
 .ib-sug .brow > .bwhy { margin-top:4px; }
 .bub2.act { padding:8px 6px 8px 12px; gap:8px; }
+/* agent suggestion = tinted with the agent colour, solid border */
+.bub2.tint { background:color-mix(in srgb, var(--c) 12%, white); border:1px solid color-mix(in srgb, var(--c) 40%, white); color:var(--ref-color-grey-150, var(--fg)); box-shadow:0 1px 2px color-mix(in srgb, var(--c) 18%, transparent); }
+.bub2.tint[data-bubedit]:hover { background:color-mix(in srgb, var(--c) 18%, white); border-color:color-mix(in srgb, var(--c) 60%, white); }
+.bub2.tint.act > i { color:var(--c); }
+.bub2.tint .ap-icon-button:hover { background:color-mix(in srgb, var(--c) 22%, white); }
 .tray { display:flex; align-items:center; gap:8px; padding:8px 16px; border-top:1px solid var(--line); background:var(--ref-color-grey-05); border-radius:0 0 12px 12px; }
 .tray .ap-button { white-space:nowrap; }
 .tray .hint { color:var(--muted); font-size:var(--sys-text-style-caption-size); }
 .stk-acts { display:flex; align-items:center; justify-content:flex-end; gap:8px; margin-top:-12px; }
 .stk-acts .ap-button { white-space:nowrap; }
+/* footer stays at the bottom of the (height-locked) stacked card */
+.it.v5 > .c5 { flex:1 0 auto; }
+/* list: more air between cards */
+.feedw .lst { gap:24px; }
+.grp-i { gap:16px; }
 @media (max-width:900px) { .g5 { grid-template-columns:minmax(0,1fr); padding-left:0; } }
 
 .whypop { position:fixed; z-index:80; width:380px; max-width:calc(100vw - 32px); max-height:min(70vh, 520px); overflow:auto; display:flex; flex-direction:column; gap:12px; padding:14px 16px 16px; background:var(--white); border:1px solid var(--line); border-radius:12px; box-shadow:0 8px 24px rgba(52,69,99,.16); font-size:var(--sys-text-style-caption-size); }
@@ -980,7 +991,7 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
         <button class="ni"><i class="ap-icon-feature-publishing"></i><span class="l">Publishing</span></button>
         <button class="ni grp"><i class="ap-icon-feature-inbox"></i><span class="l">Agentic Inbox</span><i class="ap-icon-chevron-right chev"></i></button>
         <button class="ni sub ${S.page === "overview" ? "on" : ""}" data-nav="overview"><span class="l">Overview</span><span class="n">${allPending().length}</span></button>
-        ${Object.entries(AG).map(([k, a]) => `<button class="ni sub ${S.page === "agent" && S.agSel === k ? "on" : ""}" data-nav="agent:${k}">${agG(k)}<span class="l">${a.name}</span>${S.mode[k] === "off" ? `<span class="n t">${S.paused[k] ? "Paused" : "Off"}</span>` : `<span class="n ${S.mode[k] === "auto" ? "g" : ""}">${cnt(k)}</span>`}</button>`).join("")}
+        ${Object.entries(AG).map(([k, a]) => `<button class="ni sub ${S.page === "agent" && S.agSel === k ? "on" : ""}" data-nav="agent:${k}">${agG(k)}<span class="l">${a.name}</span>${S.mode[k] === "off" ? `<span class="n t">Off</span>` : `<span class="n ${S.mode[k] === "auto" ? "g" : ""}">${cnt(k)}</span>`}</button>`).join("")}
         <button class="ni"><i class="ap-icon-feature-listening"></i><span class="l">Listening</span></button>
         <button class="ni"><i class="ap-icon-feature-analytics"></i><span class="l">Reports</span></button>
       </div>
@@ -1138,12 +1149,12 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
         bub = `<textarea id="d-${x.id}" class="ta ed2" rows="2" data-draft="${x.id}" aria-label="Your reply" placeholder="${empty ? `${a.name} has no suggestion for this one. Write your reply…` : "Write your reply…"}">${esc(draft)}</textarea>`;
         acts = `${empty ? "" : `<button class="ap-button ghost grey" data-ecancel="${x.id}">Cancel</button>`}<button class="ap-button primary blue" data-do="${x.id}:${empty ? "reply" : "edit"}" data-acc="${x.id}" ${String(draft).trim() ? "" : "disabled"}><i class="ap-icon-paper-plane"></i>Send</button>`;
       } else {
-        bub = `<div class="bub2" data-bubedit="${x.id}" title="Click to edit"><span class="bt">${esc(draft)}</span><span class="bic"><button class="ap-icon-button bedit" data-edit="${x.id}" aria-label="Edit the suggestion" title="Edit"><i class="ap-icon-pen"></i></button></span></div>`;
+        bub = `<div class="bub2 tint" style="--c:${a.c}" data-bubedit="${x.id}" title="Click to edit"><span class="bt">${esc(draft)}</span><span class="bic"><button class="ap-icon-button bedit" data-edit="${x.id}" aria-label="Edit the suggestion" title="Edit"><i class="ap-icon-pen"></i></button></span></div>`;
         acts = `${like ? `<button class="ap-button ghost grey" data-do="${x.id}:like"><i class="ap-icon-heart"></i>Like only</button>` : ""}<button class="ap-button stroked grey" data-do="${x.id}:refuse"><i class="ap-icon-close"></i>Refuse</button><button class="ap-button primary blue" data-do="${x.id}:${like ? "likerep" : "reply"}"><i class="ap-icon-check"></i>${like ? "Approve" : "Approve and send"}</button>`;
       }
     } else {
       const alt = t.act === "hide" ? "delete" : "hide", ic = t.act === "hide" ? "eye-off" : "trash";
-      bub = `<div class="bub2 act"><i class="ap-icon-${ic}"></i><span class="bt">${t.act === "hide" ? "Hide" : "Delete"} this ${x.k === "dm" ? "message" : "comment"} · ${t.tag}</span></div>`;
+      bub = `<div class="bub2 act tint" style="--c:${a.c}"><i class="ap-icon-${ic}"></i><span class="bt">${t.act === "hide" ? "Hide" : "Delete"} this ${x.k === "dm" ? "message" : "comment"} · ${t.tag}</span></div>`;
       acts = `<button class="ap-button stroked grey" data-do="${x.id}:keep"><i class="ap-icon-eye-on"></i>Keep visible</button><button class="ap-button stroked grey" data-do="${x.id}:${alt}"><i class="ap-icon-${alt === "hide" ? "eye-off" : "trash"}"></i>${alt === "hide" ? "Hide" : "Delete"}</button><button class="ap-button primary blue" data-do="${x.id}:${t.act}"><i class="ap-icon-${ic}"></i>${t.act === "hide" ? "Hide" : "Delete"}</button>`;
     }
     const sug = `<div class="brow">${whyBtn(x)}${bub}${agAv}</div>`;
@@ -1191,7 +1202,7 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
     const pt = parts(x), ty = TYI[x.k];
     const chk = S.page === "agent" ? `<span class="avsel"><label class="ap-checkbox-container bulk" title="Select"><input type="checkbox" data-sel="${x.id}" ${S.sel.has(x.id) ? "checked" : ""} aria-label="Select ${esc(x.a)}"><i></i></label><span class="avw">${avatar(x.a, x.net, 24)}</span></span>` : `<span class="avsel"><span class="avw">${avatar(x.a, x.net, 24)}</span></span>`;
     const refusing = S.refusing === x.id;
-    return `<article class="it v2 v4 v5 ${S.enter === x.id ? "enter" : ""} ${S.sel.has(x.id) ? "sel" : ""} ${S.sel.size ? "selmode" : ""}" id="it-${x.id}" data-item="${x.id}">
+    const art5 = `<article class="it v2 v4 v5 ${S.enter === x.id ? "enter" : ""} ${S.sel.has(x.id) ? "sel" : ""} ${S.sel.size ? "selmode" : ""}" id="it-${x.id}" data-item="${x.id}">
       <div class="c5">
       <div class="hd4">${chk}<div class="id2"><b>${esc(x.a)}</b><span class="m2"><span class="mt"><i class="ap-icon-${ty[0]}" aria-hidden="true"></i>${ty[1]}</span><span class="sepd">·</span><span>${kf(x.f)} followers</span><span class="sepd">·</span><span>${rel(x.at)} ago</span></span></div><span class="sp"></span>${pvLink(x)}${S.page === "agent" ? "" : agb(aid)}<div class="ovf"><button class="ap-button ghost grey" data-menu="${x.id}" aria-haspopup="menu" aria-expanded="${S.menu === x.id}" aria-label="More actions"><i class="ap-icon-more"></i></button>${S.menu === x.id ? `<div class="ap-action-dropdown" role="menu"><button class="ap-action-dropdown-item" role="menuitem" data-agset="${aid}"><i class="ap-icon-cog"></i><span class="ap-action-dropdown-item-label">Go to ${a.name} configuration</span></button></div>` : ""}</div></div>
       <div class="g5">
@@ -1204,22 +1215,16 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
         </div>
       </div>
       </div>
-      ${o.stack ? "" : refusing ? `<div class="tray rfm">${refusePanel(x, mod ? "mod" : like ? "like" : "reply")}</div>` : `<div class="tray"><span class="sp"></span>${pt.acts}</div>`}
+      ${refusing ? `<div class="tray rfm">${refusePanel(x, mod ? "mod" : like ? "like" : "reply")}</div>` : `<div class="tray"><span class="sp"></span>${pt.acts}</div>`}
     </article>`;
-  }
-  function stackActs(x) {
-    if (!x) return "";
-    if (S.refusing === x.id) { const t = TH[x.th]; return `<div class="stk-acts rfm">${refusePanel(x, t.ag === "moderation" ? "mod" : t.act === "like" ? "like" : "reply")}</div>`; }
-    const pt = parts(x);
-    return `<div class="stk-acts">${pt.acts}</div>`;
+    return art5;
   }
 
   function refusePanel(x, set) {
     const a = AG[agOf(x)], keep = set === "mod", ok = S.rr.chip || S.rr.text.trim();
     return `<div class="rf" role="group" aria-label="Why refuse">
       <div class="rf-h">${keep ? "Why keep it visible?" : "Why refuse this suggestion?"}<span>${a.name} learns from it</span></div>
-      <div class="rf-c">${REASONS[set].map((r) => `<button type="button" data-rchip="${esc(r)}" aria-pressed="${S.rr.chip === r}">${esc(r)}</button>`).join("")}</div>
-      <div class="ap-textarea-field"><textarea rows="2" data-rwhy="${x.id}" aria-label="Add details" placeholder="Add details (optional). Ex: we never share prices in public">${esc(S.rr.text)}</textarea></div>
+      <div class="ap-textarea-field"><textarea rows="2" data-rwhy="${x.id}" aria-label="Your feedback" placeholder="${keep ? `Tell ${a.name} why it should stay visible` : `Tell ${a.name} what was wrong. Ex: we never share prices in public`}">${esc(S.rr.text)}</textarea></div>
       <div class="rf-f"><small>Saved in the activity log</small><span class="sp"></span><button class="ap-button ghost grey" data-rcancel="1">Cancel</button><button class="ap-button primary blue" data-rsend="${x.id}:${keep ? "keep" : "refuse"}" ${ok ? "" : "disabled"}>${keep ? "Keep visible" : "Refuse suggestion"}</button></div>
     </div>`;
   }
@@ -1237,11 +1242,10 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
     const layers = Math.min(2, q.length - 1);
     return `<div class="stk">
       <div class="stk-top" id="stk-top">${[1, 2].slice(0, layers).map((k) => `<span class="layer l${k}" aria-hidden="true"></span>`).join("")}${card(top, { stack: true })}</div>
-      ${stackActs(top)}
     </div>`;
   }
   const listView = (q) => !q.length ? emptyQ() : S.pv === "grouped" ? groupedList(q) : `<div class="lst">${q.map((x) => card(x)).join("")}</div>`;
-  const emptyQ = () => S.mode[S.agSel] === "off" ? `<div class="empty"><i class="ap-icon-close" style="color:var(--muted)"></i><b>${AG[S.agSel].name} is off</b><span>It doesn't read new items. Turn it on in Configuration.</span><button class="ap-button stroked grey" data-tab="config">Open configuration</button></div>`
+  const emptyQ = () => S.mode[S.agSel] === "off" ? `<div class="empty"><i class="ap-icon-close" style="color:var(--muted)"></i><b>${AG[S.agSel].name} is off</b><span>It doesn't read new items. They stay in your regular inbox. Turn it on with the toggle next to its name.</span></div>`
     : isOverview() && autoReady(S.agSel) ? (() => { const st = agStats(S.agSel); return `<div class="empty"><i class="ap-icon-rounded-check"></i><b>All caught up</b><span>You approved ${st.rate}% of ${AG[S.agSel].name}'s suggestions as is. Let it handle the next ones on its own.</span><div class="empty-a"><button class="ap-button primary blue" data-setmode="${S.agSel}:auto" data-ovauto="1">Turn on Auto</button><button class="ap-link standalone" data-wa="${S.agSel}">See what it would have done</button></div></div>`; })()
     : `<div class="empty"><i class="ap-icon-rounded-check"></i><b>All caught up</b><span>${isOverview() ? (S.mode[S.agSel] === "auto" ? `${AG[S.agSel].name} handles new items on its own. What it isn't sure about lands here.` : "New items land here as they come in.") : "Nothing to review with these filters."}</span>${isOverview() ? "" : `<button class="ap-button stroked grey" data-ov="1">Clear filters</button>`}</div>`;
 
@@ -1349,13 +1353,12 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
     const set = bulkSet(S.agSel), keep = S.bulkRf === "keep", ok = S.rr.chip || S.rr.text.trim(), n = S.sel.size;
     return `<div class="rf bulk-rf" role="group" aria-label="Why">
       <div class="rf-h">${keep ? `Why keep these ${n} visible?` : `Why refuse these ${n} suggestions?`}<span>${AG[S.agSel].name} learns from it</span></div>
-      <div class="rf-c">${REASONS[set].map((r) => `<button type="button" data-rchip="${esc(r)}" aria-pressed="${S.rr.chip === r}">${esc(r)}</button>`).join("")}</div>
-      <div class="ap-textarea-field"><textarea rows="2" data-rwhy="bulk" aria-label="Add details" placeholder="Add details (optional)">${esc(S.rr.text)}</textarea></div>
+      <div class="ap-textarea-field"><textarea rows="2" data-rwhy="bulk" aria-label="Your feedback" placeholder="Tell ${AG[S.agSel].name} what was wrong">${esc(S.rr.text)}</textarea></div>
       <div class="rf-f"><small>Saved in the activity log</small><span class="sp"></span><button class="ap-button ghost grey" data-bcancel="1">Cancel</button><button class="ap-button primary blue" data-rsend="bulk:${S.bulkRf}" ${ok ? "" : "disabled"}>${keep ? `Keep ${n} visible` : `Refuse ${n}`}</button></div>
     </div>`;
   }
 
-  const modeL = (k) => S.paused[k] ? ["Paused", "orange"] : [MODES[S.mode[k]][0], S.mode[k] === "auto" ? "green" : "grey"];
+  const modeL = (k) => S.mode[k] === "off" ? ["Off", "grey"] : [MODES[S.mode[k]][0], S.mode[k] === "auto" ? "green" : "grey"];
   const modePill = (k) => { const [l, c] = modeL(k); return `<span class="ap-status ${c} mpill">${l}</span>`; };
   function agMenu(k, where) {
     const open = S.agMenu === k + ":" + where, a = AG[k];
@@ -1367,14 +1370,14 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
   }
   // one card component for the overview (compact) and the agent page (wide)
   // pause / resume as an icon button with a DS tooltip
-  const pauseBtn = (k) => S.paused[k] ? `<button class="ap-icon-button" data-resume="${k}" aria-label="Resume ${AG[k].name}" data-tip="Resume ${AG[k].name}"><i class="ap-icon-play"></i></button>`
-    : S.mode[k] === "off" ? "" : `<button class="ap-icon-button" data-pause="${k}" aria-label="Pause ${AG[k].name}" data-tip="Pause ${AG[k].name}. New items stay in your regular inbox"><i class="ap-icon-pause"></i></button>`;
+  const pauseBtn = (k) => { const n = AG[k].name, isOn = S.mode[k] !== "off", back = MODES[S.paused[k] || "suggest"][0];
+    return `<label class="ap-toggle-container agtg" data-tip="${isOn ? `Turn off ${n}. New items stay in your regular inbox` : `Turn on ${n}. It goes back to ${back}`}"><input type="checkbox" role="switch" data-onoff="${k}" ${isOn ? "checked" : ""} aria-checked="${isOn}" aria-label="${n} on"><i></i></label>`; };
   const cogBtn = (k) => `<button class="ap-icon-button" data-nav="agent:${k}:config" aria-label="${AG[k].name} configuration" data-tip="Configuration"><i class="ap-icon-cog"></i></button>`;
   const switchAuto = (k, st) => `<span class="swa" data-stay="1"><button class="ap-link standalone" data-setmode="${k}:auto" data-ovauto="1">Switch to Auto</button><span class="aut-i" tabindex="0" role="img" aria-label="Why" data-tip="You approved ${st.rate}% of its suggestions as is (${st.acc} of ${st.rev}). It's ready to handle them on its own."><i class="ap-icon-info"></i></span></span>`;
   // one card component for the overview (compact) and the agent page (wide)
   function agCard(k, wide) {
     const a = AG[k], st = agStats(k), m = S.mode[k], rdy = m === "suggest" && st.ready && !S.paused[k];
-    const big = m === "off" ? "–" : st.todo, lbl = S.paused[k] ? "paused" : m === "off" ? "not running" : "to review";
+    const big = m === "off" ? "–" : st.todo, lbl = m === "off" ? "not running" : "to review";
     const refused = S.log.filter((e) => e.ag === k && e.by === "you" && ["refuse", "keep"].includes(e.act)).length;
     const rows = [["Accepted as is", st.rate + "%"], ["Handled since Sunday", st.handled], ["Refused by you", refused]]; // same rows in every mode
     const dt = (l, v) => `<div><dt>${l}</dt><dd>${v}</dd></div>`;
@@ -1442,13 +1445,13 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
     return { todo: items.filter((x) => x.status === "pending" && agOf(x) === k).length, handled: mine.length, auto: mine.filter((e) => e.by === "auto").length, rev, acc, rate, ready: rev >= AUTO_MIN && rate >= AUTO_RATE };
   }
   function agentConfig(k) {
-    const a = AG[k], st = agStats(k), m = S.mode[k];
+    const a = AG[k], st = agStats(k), m = S.mode[k], am = m === "off" ? (S.paused[k] || "suggest") : m;
     const g = S.gEdit[k] ?? a.guide, dirty = g !== a.guide;
     const learned = S.log.filter((e) => e.ag === k && e.why).sort((x, y) => y.t - x.t);
     return `
-          <section class="pnl" aria-label="Mode">
-            <h3 class="mh">Mode${m === "suggest" && st.ready ? `<span class="ap-status blue">Ready for Auto</span>` : ""}</h3>
-            <div class="mrad" role="radiogroup" aria-label="${a.name} mode">${["off", "suggest", "auto"].map((v) => `<label class="ap-radio-card card mrad-c ${m === v ? "on" : ""}"><input type="radio" name="mode-${k}" value="${v}" ${m === v ? "checked" : ""} data-modeset="${k}:${v}"><div><div class="ap-radio-card-header"><span class="ap-radio-card-title">${MODES[v][0]}</span>${v === "auto" && m === "suggest" && st.ready ? `<span class="ap-status blue">Recommended</span>` : ""}</div><span class="mrad-d">${MODES[v][1]}</span>${v === "auto" && m === "suggest" && st.ready ? `<span class="mrad-p"><i class="ap-icon-sparkles"></i>You approved ${st.rate}% of its suggestions as is (${st.acc} of ${st.rev}).</span><span class="mrad-a"><button class="ap-button primary blue small" data-setmode="${k}:auto">Turn on Auto</button><button class="ap-link standalone" data-wa="${k}">See what it would have done</button></span>` : ""}</div></label>`).join("")}</div>
+          <section class="pnl" aria-label="Autonomy">
+            <h3 class="mh">Autonomy${m === "suggest" && st.ready ? `<span class="ap-status blue">Ready for Auto</span>` : ""}</h3>
+            <div class="mrad" role="radiogroup" aria-label="${a.name} autonomy">${["suggest", "auto"].map((v) => `<label class="ap-radio-card card mrad-c ${am === v ? "on" : ""}"><input type="radio" name="mode-${k}" value="${v}" ${am === v ? "checked" : ""} data-modeset="${k}:${v}"><div><div class="ap-radio-card-header"><span class="ap-radio-card-title">${MODES[v][0]}</span>${v === "auto" && m === "suggest" && st.ready ? `<span class="ap-status blue">Recommended</span>` : ""}</div><span class="mrad-d">${MODES[v][1]}</span>${v === "auto" && m === "suggest" && st.ready ? `<span class="mrad-p"><i class="ap-icon-sparkles"></i>You approved ${st.rate}% of its suggestions as is (${st.acc} of ${st.rev}).</span><span class="mrad-a"><button class="ap-button primary blue small" data-setmode="${k}:auto">Turn on Auto</button><button class="ap-link standalone" data-wa="${k}">See what it would have done</button></span>` : ""}</div></label>`).join("")}</div>
           </section>
           <section class="pnl gl ${m === "off" ? "dim" : ""}" aria-label="Guidelines">
             <h3>Guidelines <small>${a.name} follows these on every item</small></h3>
@@ -1522,7 +1525,7 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
       setTimeout(go, 220);
     } else {
       el.style.height = el.offsetHeight + "px"; el.offsetHeight;
-      el.classList.add("fold"); el.style.height = "0px"; el.style.paddingTop = el.style.paddingBottom = "0px"; el.style.marginBottom = "-12px"; el.style.borderWidth = "0px";
+      el.classList.add("fold"); el.style.height = "0px"; el.style.paddingTop = el.style.paddingBottom = "0px"; el.style.marginBottom = "-24px"; el.style.borderWidth = "0px";
       setTimeout(go, 240);
     }
   }
@@ -1618,7 +1621,7 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
     const q = queue(), ids = q.filter((x) => S.sel.has(x.id)).map((x) => x.id);
     const ok = ids.filter((id) => { const x = items.find((i) => i.id === id); return !(["reply", "likerep"].includes(kind) && !String(S.ed[id] ?? x.d ?? "").trim()); });
     const skipped = ids.length - ok.length;
-    ok.forEach((id) => { const el = $("#it-" + id); if (el) { el.style.height = el.offsetHeight + "px"; el.offsetHeight; el.classList.add("fold"); el.style.height = "0px"; el.style.paddingTop = el.style.paddingBottom = "0px"; el.style.marginBottom = "-12px"; el.style.borderWidth = "0px"; } });
+    ok.forEach((id) => { const el = $("#it-" + id); if (el) { el.style.height = el.offsetHeight + "px"; el.offsetHeight; el.classList.add("fold"); el.style.height = "0px"; el.style.paddingTop = el.style.paddingBottom = "0px"; el.style.marginBottom = "-24px"; el.style.borderWidth = "0px"; } });
     setTimeout(() => {
       const lids = ok.map((id) => { const x = items.find((i) => i.id === id); x.status = "done"; const e = { lid: ++LID, ag: agOf(x), prof: x.prof, net: x.net, kind: x.k, a: x.a, txt: x.t, act: kind, by: "you", t: Date.now(), id, why, post: x.post || null }; S.log.push(e); return e.lid; });
       S.flash = lids[lids.length - 1]; S.sel.clear(); S.cur = null; render();
@@ -1628,6 +1631,11 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
   function undo1(lid) { const e = S.log.find((l) => l.lid === lid); if (!e) return; items.find((i) => i.id === e.id).status = "pending"; S.log = S.log.filter((l) => l.lid !== lid); }
   document.addEventListener("change", (ev) => {
     const t = ev.target;
+    if (t.dataset.onoff) { const k = t.dataset.onoff, n = AG[k].name; tipHide(); S.agMenu = null; S.cur = null;
+      if (t.checked) { S.mode[k] = S.paused[k] || "suggest"; delete S.paused[k]; render(); toast(`${n} is on, in ${MODES[S.mode[k]][0]}`); }
+      else { S.paused[k] = S.mode[k]; S.mode[k] = "off"; render(); toast(`${n} is off. New items stay in your regular inbox`, () => { S.mode[k] = S.paused[k]; delete S.paused[k]; render(); }); }
+      return; }
+    if (t.dataset.modeset && S.mode[t.dataset.modeset.split(":")[0]] === "off") { const [k, v] = t.dataset.modeset.split(":"); S.paused[k] = v; render(); toast(`${AG[k].name} will run in ${MODES[v][0]} when you turn it on`); return; }
     if (t.dataset.modeset) { const [k, v] = t.dataset.modeset.split(":"); S.mode[k] = v; delete S.paused[k]; if (v === "off") S.logAg.delete(k); S.cur = null; render(); toast(`${AG[k].name} is ${v === "off" ? "off" : "now in " + MODES[v][0]}`); return; }
     if (t.dataset.sel) { t.checked ? S.sel.add(t.dataset.sel) : S.sel.delete(t.dataset.sel); render(); return; }
     if (t.dataset.selall) { S.sel = t.checked ? new Set(queue().map((x) => x.id)) : new Set(); render(); return; }
