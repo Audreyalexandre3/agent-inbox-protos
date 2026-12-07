@@ -1049,9 +1049,9 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
   // ---------- escalations: items an agent stopped on and sent to a person. Never handled in Auto
   const TEAM = { sarah: { n: "Sarah Martin", r: "Customer care lead", i: "SM" }, julien: { n: "Julien Petit", r: "Head of marketing", i: "JP" }, me: { n: "Audrey Alexandre", r: "You", i: "AA" } };
   const ECASE = {
-    legal: { i: "flag", l: "Legal threat", d: "Mentions a lawyer, a lawsuit, a formal complaint or a consumer authority.", urg: true },
-    safety: { i: "warning", l: "Health or safety", d: "Injury, allergic reaction, a product that may be dangerous, or someone in distress.", urg: true },
-    crisis: { i: "line-graph", l: "Negative spike", d: "Many negative comments on the same post in a short time.", urg: true },
+    legal: { i: "flag", l: "Legal threat", d: "Mentions a lawyer, a lawsuit, a formal complaint or a consumer authority." },
+    safety: { i: "warning", l: "Health or safety", d: "Injury, allergic reaction, a product that may be dangerous, or someone in distress." },
+    crisis: { i: "line-graph", l: "Negative spike", d: "Many negative comments on the same post in a short time." },
     press: { i: "megaphone", l: "Large audience", d: "Journalist, verified account or an account with a large following." },
     churn: { i: "sentiment-negative", l: "Unhappy customer", d: "Anger plus a wish to cancel, a 1-star review or a refund request." },
     data: { i: "lock-on", l: "Personal data in public", d: "Order number, email or phone number posted in a public comment." },
@@ -1070,7 +1070,7 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
   Object.assign(S, { escAs: null, escEd: null, ed2: {},
     escCfg: { on: Object.fromEntries(Object.keys(ECASE).map((c) => [c, true])), owner: "sarah", email: true, slack: true, spike: 10 } });
   DONE.resolved = "Escalation resolved"; DONEC.resolved = "green"; KIND.spike = "Comments";
-  const escOpen = () => ESC.filter((e) => e.st !== "done" && S.escCfg.on[e.c]).sort((a, b) => (ECASE[b.c].urg ? 1 : 0) - (ECASE[a.c].urg ? 1 : 0) || a.at - b.at);
+  const escOpen = () => ESC.filter((e) => e.st !== "done" && S.escCfg.on[e.c]).sort((a, b) => a.at - b.at);
   const tmAv = (k, sz = 24) => `<span class="tmav s${sz}" title="${TEAM[k].n}">${TEAM[k].i}</span>`;
   const tmN = (k) => k === "me" ? "You" : TEAM[k].n;
 
@@ -1082,7 +1082,7 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
     const av = spike ? `<span class="avsel"><span class="avw"><span class="esc-th">${art(e.post)}</span></span></span>` : `<span class="avsel"><span class="avw">${avatar(e.a, e.net, 24)}</span></span>`;
     const meta = spike ? `<span class="mt"><i class="ap-icon-${ty[0]}" aria-hidden="true"></i>${ty[1]}</span><span class="sepd">·</span><span>“${esc(POSTS[e.post].cap)}”</span>`
       : `<span class="mt"><i class="ap-icon-${ty[0]}" aria-hidden="true"></i>${ty[1]}</span><span class="sepd">·</span><span>${kf(e.f)} followers</span><span class="sepd">·</span><span>${rel(e.at)} ago</span>`;
-    const strip = `<div class="esc-why"><span class="esc-ci"><i class="ap-icon-${c.i}"></i></span><div class="tx"><b>Escalated · ${c.l}</b>${c.urg ? `<span class="ap-status red">Urgent</span>` : ""}<span class="d">${esc(e.why)} ${esc(e.did)}</span></div><span class="sp"></span><span class="own">${tmAv(e.owner)}<span>${tmN(e.owner)} ${e.owner === "me" ? "are" : "is"} on it</span></span></div>`;
+    const strip = `<div class="esc-why"><span class="esc-ci"><i class="ap-icon-${c.i}"></i></span><div class="tx"><b>Escalated · ${c.l}</b><span class="d">${esc(e.why)} ${esc(e.did)}</span></div><span class="sp"></span>${agb(e.ag)}</div>`;
     const inn = spike
       ? `<div class="esc-smp">${e.samples.map(([n, tx]) => `<div>${avatar(n, e.net, 24)}<b>${esc(n)}</b><span>${esc(tx)}</span></div>`).join("")}<button class="ap-link standalone" data-srcopen="the ${e.n} comments">See all ${e.n} comments</button></div>`
       : `${e.stars ? `<span class="stars">${"★".repeat(e.stars)}<span>${"★".repeat(5 - e.stars)}</span></span>` : ""}<p class="msg">${esc(e.t)}</p>`;
@@ -1092,13 +1092,12 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
     if (e.msgs.length) out = e.msgs.map((m) => `<div class="brow"><div class="bub2 sent"><span class="bt">${esc(m.t)}</span></div><span class="aga you" title="You">AA</span></div>`).join("") + `<span class="esc-sentl">Sent ${rel(e.msgs[e.msgs.length - 1].at)} ago</span>`;
     else if (editing) out = `<div class="brow"><textarea class="ta ed2" rows="2" data-escdraft="${e.id}" aria-label="Your reply" placeholder="${a.name} didn't write a reply for this one. Write yours…">${esc(draft)}</textarea><span class="aga you" title="You">AA</span></div>`;
     else if (!spike) out = `<div class="brow"><div class="bub2 tint" style="--c:${a.c}" data-escbub="${e.id}" title="Click to edit"><span class="bt">${esc(draft)}</span><span class="bic"><button class="ap-icon-button bedit" data-escedit="${e.id}" aria-label="Edit the reply" title="Edit"><i class="ap-icon-pen"></i></button></span></div><span class="aga ico" style="--c:${a.c}" title="${a.name} agent"><i class="ap-icon-${AGICON[e.ag]}"></i></span></div>`;
-    const asBtn = `<div class="ovf esc-asw"><button class="ap-button ghost grey" data-escas="${e.id}" aria-haspopup="menu" aria-expanded="${S.escAs === e.id}"><i class="ap-icon-user--arrow-right"></i>Assign</button>${S.escAs === e.id ? `<div class="ap-action-dropdown" role="menu">${Object.entries(TEAM).map(([k, m]) => `<button class="ap-action-dropdown-item" role="menuitem" data-escto="${e.id}:${k}">${tmAv(k)}<span class="ap-action-dropdown-item-label">${m.n}</span>${e.owner === k ? `<i class="ap-icon-check"></i>` : ""}</button>`).join("")}</div>` : ""}</div>`;
     const canSend = !spike && !e.msgs.length;
-    const acts = `${asBtn}<span class="sp"></span>${spike ? `<button class="ap-button stroked grey" data-srcopen="the post">Open post<i class="ap-icon-external-link"></i></button>` : ""}<button class="ap-button ${canSend ? "stroked grey" : "primary blue"}" data-escres="${e.id}"><i class="ap-icon-check"></i>Mark as resolved</button>${canSend ? `<button class="ap-button primary blue" data-escsend="${e.id}" ${draft.trim() ? "" : "disabled"}><i class="ap-icon-paper-plane"></i>Send reply</button>` : ""}`;
+    const acts = `<span class="sp"></span>${spike ? `<button class="ap-button stroked grey" data-srcopen="the post">Open post<i class="ap-icon-external-link"></i></button>` : ""}<button class="ap-button ${canSend ? "stroked grey" : "primary blue"}" data-escres="${e.id}"><i class="ap-icon-check"></i>Mark as resolved</button>${canSend ? `<button class="ap-button primary blue" data-escsend="${e.id}" ${draft.trim() ? "" : "disabled"}><i class="ap-icon-paper-plane"></i>Send reply</button>` : ""}`;
     return `<article class="it v2 v4 v5 esc-it" id="esc-${e.id}">
       ${strip}
       <div class="c5">
-        <div class="hd4">${av}<div class="id2"><b>${who}</b><span class="m2">${meta}</span></div><span class="sp"></span>${agb(e.ag)}</div>
+        <div class="hd4">${av}<div class="id2"><b>${who}</b><span class="m2">${meta}</span></div></div>
         <div class="g5 ${spike ? "one" : ""}"><div class="in5">${inn}</div>${spike ? "" : `<div class="out5">${out}</div>`}</div>
       </div>
       <div class="tray">${acts}</div>
@@ -1111,7 +1110,7 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
     const C = S.escCfg, sec = (l, h, body) => `<section class="${pnl ? "pnl" : ""}" aria-label="${l}"><h3>${l}${pnl && h ? ` <small>${h}</small>` : ""}</h3>${!pnl && h ? `<p class="hint">${h}</p>` : ""}${body}</section>`;
     return sec("Who gets escalations", "One person for every case. They can assign each item to someone else.", `<div class="esc-pick">${Object.entries(TEAM).map(([k, m]) => `<label class="ap-radio-card card esc-pc ${C.owner === k ? "on" : ""}"><input type="radio" name="escown" data-escown="${k}" ${C.owner === k ? "checked" : ""}><div>${tmAv(k)}<span><b>${m.n}</b><small>${m.r}</small></span></div></label>`).join("")}</div>`)
       + sec("Notify them by", "", `<div class="esc-nt"><label class="ap-checkbox-container"><input type="checkbox" data-escnt="email" ${C.email ? "checked" : ""}><i></i><span>Email</span></label><label class="ap-checkbox-container"><input type="checkbox" data-escnt="slack" ${C.slack ? "checked" : ""}><i></i><span>Slack · #customer-care</span></label></div>`)
-      + sec("When to escalate", pnl ? "What makes an agent stop and send an item to a person" : "", `<div class="esc-cs">${Object.entries(ECASE).map(([k, c]) => `<div class="esc-cr ${C.on[k] ? "" : "off"}"><span class="esc-ci s"><i class="ap-icon-${c.i}"></i></span><div class="m"><b>${c.l}${c.urg ? ` <span class="ap-status red">Urgent</span>` : ""}</b><span>${c.d}</span>${k === "crisis" ? `<span class="esc-thr">From <span class="ap-input-group"><input type="number" min="3" max="99" data-escspike="1" value="${C.spike}" aria-label="Number of negative comments"></span> negative comments in 1 h</span>` : ""}</div><label class="ap-toggle-container"><input type="checkbox" role="switch" data-esccase="${k}" ${C.on[k] ? "checked" : ""} aria-label="${c.l}"><i></i></label></div>`).join("")}</div>`);
+      + sec("When to escalate", pnl ? "What makes an agent stop and send an item to a person" : "", `<div class="esc-cs">${Object.entries(ECASE).map(([k, c]) => `<div class="esc-cr ${C.on[k] ? "" : "off"}"><span class="esc-ci s"><i class="ap-icon-${c.i}"></i></span><div class="m"><b>${c.l}</b><span>${c.d}</span>${k === "crisis" ? `<span class="esc-thr">From <span class="ap-input-group"><input type="number" min="3" max="99" data-escspike="1" value="${C.spike}" aria-label="Number of negative comments"></span> negative comments in 1 h</span>` : ""}</div><label class="ap-toggle-container"><input type="checkbox" role="switch" data-esccase="${k}" ${C.on[k] ? "checked" : ""} aria-label="${c.l}"><i></i></label></div>`).join("")}</div>`);
   }
 
   // Escalations = one recap card in the agents grid + a page built like an agent page
@@ -1128,22 +1127,22 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
   }
   // one more card in the agents grid, same format
   function escRecap() {
-    const o = escOpen(), urg = o.filter((e) => ECASE[e.c].urg).length;
-    const rows = o.slice(0, 3).map((e) => `<div><dt><span class="udot ${ECASE[e.c].urg ? "r" : ""}" aria-hidden="true"></span>${ECASE[e.c].l}</dt><dd>${rel(e.at)}</dd></div>`).join("");
+    const o = escOpen();
+    const rows = o.slice(0, 3).map((e) => `<div><dt><span class="udot r" aria-hidden="true"></span>${ECASE[e.c].l}</dt><dd>${rel(e.at)}</dd></div>`).join("");
     return `<article class="agc agx esc-rc ${o.length ? "" : "calm"}" data-nav="esc" role="link" tabindex="0" aria-label="Open escalations">
       <div class="agx-h"><span class="aga ico escav" aria-hidden="true"><i class="ap-icon-flag"></i></span><h3>Escalations</h3><span class="sp"></span><span class="agx-st" data-stay="1"><button class="ap-icon-button" data-nav="esc::config" aria-label="Escalation settings" data-tip="Configuration"><i class="ap-icon-cog"></i></button></span></div>
-      <div class="agx-n"><b>${o.length}</b><span>${o.length ? `to handle${urg ? ` · <em>${urg} urgent</em>` : ""}` : "nothing to handle"}</span></div>
+      <div class="agx-n"><b>${o.length}</b><span>${o.length ? "to handle" : "nothing to handle"}</span></div>
       <dl class="agx-r">${rows || `<div><dt>Last resolved</dt><dd>2 d ago</dd></div>`}</dl>
       <div class="agx-f"><button class="ap-button stroked grey small" data-nav="esc">Open<i class="ap-icon-arrow-right"></i></button><span class="sp"></span>${o.length > 3 ? `<span class="esc-rc-m">+${o.length - 3} more</span>` : ""}</div>
     </article>`;
   }
   // the page has the agent page template: header, stats, Feed / Configuration, stack or list, activity
   function escPage() {
-    const o = escOpen(), urg = o.filter((e) => ECASE[e.c].urg).length, done = S.log.filter((e) => e.act === "resolved").length;
+    const o = escOpen(), done = S.log.filter((e) => e.act === "resolved").length;
     const dt = (l, v) => `<div><dt>${l}</dt><dd>${v}</dd></div>`;
     const top = `<section class="agtop" aria-label="Escalations"><div class="agh"><div><button class="ap-link standalone back-l" data-nav="overview"><i class="ap-icon-arrow-left"></i>Overview</button>
         <div class="t"><span class="aga ico s40 escav" aria-hidden="true"><i class="ap-icon-flag"></i></span><h1>Escalations</h1></div><p>Items your agents stopped on and sent to a person. They never handle these on their own.</p></div></div>
-      <section class="agx wide" aria-label="Escalation stats"><dl class="agx-r">${dt("To handle", o.length)}${dt("Urgent", urg)}${dt("Resolved this week", done)}${dt("Median time to resolve", "3 h")}</dl></section></section>`;
+      <section class="agx wide" aria-label="Escalation stats"><dl class="agx-r">${dt("To handle", o.length)}${dt("Resolved this week", done)}${dt("Median time to resolve", "3 h")}</dl></section></section>`;
     const tabs = `<div class="ap-tabs agtabs"><div class="ap-tabs-nav" role="tablist">
       <button class="ap-tabs-tab ${S.tab === "feed" ? "active" : ""}" role="tab" aria-selected="${S.tab === "feed"}" data-tab="feed"><i class="ap-icon-feature-inbox"></i>Feed<span class="cnt">${o.length}</span></button>
       <button class="ap-tabs-tab ${S.tab === "config" ? "active" : ""}" role="tab" aria-selected="${S.tab === "config"}" data-tab="config"><i class="ap-icon-cog"></i>Configuration</button>
