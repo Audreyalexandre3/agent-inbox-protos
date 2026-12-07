@@ -888,6 +888,12 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
 .udot { width:8px; height:8px; flex:none; border-radius:50%; background:var(--ref-color-orange-100); }
 .udot.r { background:var(--ref-color-red-100); }
 .esc-rc-m { color:var(--muted); font-size:var(--sys-text-style-caption-size); }
+/* first run: sync banner on the overview */
+.anudge.fr { margin:0 0 16px; }
+.frspin { width:16px; height:16px; flex:none; border-radius:50%; border:2px solid var(--ref-color-electric-blue-30, #b9cdfb); border-top-color:var(--ref-color-electric-blue-100); animation:frs .8s linear infinite; }
+@keyframes frs { to { transform:rotate(360deg); } }
+.frbar { width:160px; height:6px; flex:none; border-radius:99px; background:var(--white); overflow:hidden; }
+.frbar i { display:block; height:100%; background:var(--ref-color-electric-blue-100); border-radius:99px; transition:width .4s linear; }
 </style>
 </head>
 <body>
@@ -1152,6 +1158,16 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
       <section class="feedw" aria-label="To handle">${S.view === "stack" ? escStack(o) : o.length ? `<div class="lst">${o.map(escCard).join("")}</div>` : escEmpty()}</section>
       <section class="sec aglog" aria-label="Activity log" id="logsec"><div class="sech"><h2>Activity</h2><span>Escalations resolved by your team</span></div>${logView()}</section>`;
   }
+  // first run, coming from the onboarding: the inbox keeps syncing in the background
+  const FR = (() => { if (QP.get("first") !== "1") return null; let o = null; try { o = JSON.parse(sessionStorage.getItem("v21_first")); } catch (e) {} return o || { start: Date.now() - 20000, sec: 60, total: 2980 }; })();
+  const frPct = () => FR ? Math.min(1, (Date.now() - FR.start) / (FR.sec * 1000)) : 1;
+  function frBanner() {
+    if (!FR || S.frHide) return "";
+    const p = frPct();
+    if (p >= 1) return `<div class="anudge on fr" role="status"><i class="ap-icon-rounded-check"></i><span><b>Your inbox is synced.</b> Your agents went through ${FR.total.toLocaleString("en-US")} messages. Start with what needs you.</span><span class="sp"></span><button class="ap-icon-button small" data-frhide="1" aria-label="Dismiss" data-tip="Dismiss"><i class="ap-icon-close"></i></button></div>`;
+    return `<div class="anudge fr" role="status"><span class="frspin" aria-hidden="true"></span><span><b>Your inbox is syncing.</b> <span id="frc">${Math.round(FR.total * p).toLocaleString("en-US")} of ${FR.total.toLocaleString("en-US")}</span> messages. Your agents suggest as new items come in.</span><span class="sp"></span><span class="frbar"><i id="frb" style="width:${Math.round(p * 100)}%"></i></span></div>`;
+  }
+  if (FR) { const t = setInterval(() => { const p = frPct(), c = $("#frc"), b = $("#frb"); if (c) c.textContent = `${Math.round(FR.total * p).toLocaleString("en-US")} of ${FR.total.toLocaleString("en-US")}`; if (b) b.style.width = Math.round(p * 100) + "%"; if (p >= 1) { clearInterval(t); if (S.page === "overview") render(); } }, 500); setTimeout(() => toast("Your brand is saved. Your agents use it from now on"), 400); }
   const escLn = (k) => { const n = escOpen().filter((e) => e.ag === k).length; return n ? `<div class="esc-ln"><i class="ap-icon-flag"></i><span><b>${n} item${n > 1 ? "s" : ""} escalated by ${AG[k].name}.</b> ${n > 1 ? "They're" : "It's"} with a person, not in this feed.</span><span class="sp"></span><button class="ap-link standalone" data-nav="esc">See escalations</button></div>` : ""; };
 
   // ---------- nav
@@ -1572,7 +1588,7 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
     const lc = (k) => S.log.filter((e) => e.ag === k).length;
     return `
       <div class="hd"><div><h1>Agentic Inbox</h1><p>${tot} to review across your agents · ${autoN} handled on their own since Sunday</p></div></div>
-      <section class="agcs agx-g" aria-label="Agents">${escRecap()}${cards}</section>
+      ${frBanner()}<section class="agcs agx-g" aria-label="Agents">${escRecap()}${cards}</section>
       <section class="sec" aria-label="Activity log" id="logsec">
         <div class="fbar" id="fbar"><h2 style="font-size:16px;margin-right:8px">Activity log</h2><div class="chips" role="group" aria-label="Filter by agent">
           <button class="chip" data-logall="1" aria-pressed="${!S.logAg.size}">All agents <span class="c">${S.log.length}</span></button>
@@ -1741,6 +1757,7 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
     if (d.logall) { S.logAg = new Set(); S.logN = 12; S.flash = null; render(); return; }
     if (d.logag) { S.logAg.has(d.logag) ? S.logAg.delete(d.logag) : S.logAg.add(d.logag); S.logN = 12; S.flash = null; render(); return; }
     if (d.tolog) { $("#logsec")?.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+    if (d.frhide) { S.frHide = true; render(); return; }
     if (d.autohide) { S.autoHide.add(d.autohide); render(); return; }
     if (d.selnone) { S.sel.clear(); S.bulkRf = null; render(); return; }
     if (d.bulk) { if (["refuse", "keep"].includes(d.bulk)) { S.bulkRf = d.bulk; S.rr = { chip: null, text: "" }; render(); return; } bulkAct(d.bulk); return; }
