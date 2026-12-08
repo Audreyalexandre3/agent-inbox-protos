@@ -919,9 +919,8 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
 .rsn.tkn { display:inline-flex; align-items:center; gap:4px; font-style:normal; }
 /* V22 · several actions in one suggestion + take over */
 .sgl { flex:1; min-width:0; display:flex; flex-direction:column; gap:8px; }
-.pgr { display:flex; align-items:center; gap:4px; margin-top:16px; }
+.pgr { display:flex; flex-direction:column; align-items:center; gap:4px; margin-top:16px; }
 .pgr-c { font-size:13px; color:var(--muted); }
-.pgr .pgr-n { min-width:32px; padding:0 8px; justify-content:center; }
 .sa-n { display:flex; align-items:center; gap:8px; font-size:11px; line-height:16px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:var(--muted); }
 .sa-n::after { content:""; flex:1; height:1px; background:var(--ref-color-grey-20, #e6e8eb); }
 .sa-b { align-self:flex-start; display:inline-flex; align-items:center; flex-wrap:wrap; gap:8px; padding:6px 12px; border-radius:12px 12px 4px 12px; background:var(--soft); font-size:14px; line-height:20px; }
@@ -1099,6 +1098,31 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
   I({ th: "question", a: "Clara V.", net: "FB", k: "comment", post: "p3", ago: 1800, t: "do you ship to Switzerland?", d: "We do, in 5 to 8 working days. Duties are included.", why: "Answer found on your shipping page." });
   I({ th: "positive", a: "Hannah", net: "IG", k: "reply", post: "p1", par: { a: "Maya Lin", t: "where can I buy the amber one?? 😍" }, ago: 2100, t: "trust me get it, I'm on my 4th one", d: "4th one! You're the best Hannah 🕯️", why: "Happy customer helping another one." });
   I({ th: "spam", a: "f4f.club_77", net: "IG", k: "comment", post: "p1", ago: 2600, t: "💯💯💯 follow back", why: "Follow-for-follow spam." });
+  // volume test: 44 more Moderation items (50 in total)
+  (() => {
+    const POOL = [
+      ["spam", "Follow me for daily giveaways 🎁🎁", "Giveaway bait unrelated to the post."],
+      ["spam", "Check my profile for cheap followers", "Selling followers, link in bio."],
+      ["spam", "🔥🔥🔥 visit my page", "Self-promotion with no link to the post."],
+      ["spam", "We can get you 10k likes, DM now", "Unrelated growth offer."],
+      ["spam", "Earn $500/day from home, link in bio", "Money offer with a link in bio."],
+      ["spam", "Promo code in my bio, 90% off all brands", "Fake promo pointing to another account."],
+      ["scam", "You won our monthly raffle! Claim at gift-claim.shop", "Fake prize with an outside link. Deleting removes it for everyone."],
+      ["scam", "Invest $200, get $2,000 in 48h. DM me", "Investment scam."],
+      ["scam", "Your account is flagged, verify at meta-safety-center.co", "Phishing link pretending to be Meta."],
+      ["scam", "Free candles for the first 100, enter your card here: bit.ly/xx", "Asks for card details through a short link."],
+      ["insult", "this brand is a joke", "Insult with no question or feedback to answer."],
+      ["insult", "who pays $38 for wax, idiots", "Insults other customers."],
+      ["insult", "ugliest packaging I've ever seen lol", "Mocking comment, nothing to answer."],
+      ["insult", "shut up and stop posting", "Hostile comment, nothing to answer."],
+    ];
+    const NAMES = ["glow.up_", "promo.daily_", "win.now_", "fan.page_", "deals4u_", "x.trader_", "lucky.draw_", "real.talk_", "anon_user_", "boost.me_", "crypto.queen_", "free.stuff_"];
+    const NP = [["IG", "p1"], ["FB", "p2"], ["TT", "p6"], ["IG", "p1"], ["FB", "p5"], ["TT", "p4"]];
+    for (let i = 0; i < 44; i++) {
+      const [th, t, why] = POOL[(i * 5) % POOL.length], [net, post] = NP[i % NP.length], dm = i % 9 === 4;
+      I({ th, a: NAMES[i % NAMES.length] + (10 + (i * 7) % 89), net, k: dm ? "dm" : "comment", ...(dm ? { thread: [] } : { post }), ago: 40 + i * 37, t, why });
+    }
+  })();
   I({ th: "buy", a: "Emma Rossi", net: "TT", k: "comment", post: "p6", ago: 3200, t: "do you have a gift box option?", d: "We do! Every order can be gift wrapped at checkout. Link in your DMs 🎁", dm: "Gift box · $8", why: "Gift intent, gift box found on your website." });
 
   // free combinations: agents aren't limited to a fixed set of actions
@@ -1122,7 +1146,7 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
     view: QP.get("view") === "list" ? "list" : "stack",
     f: { ag: new Set(), prof: new Set(), kind: new Set() }, openSel: null,
     cur: null, ed: {}, editing: null, pv: ["panel", "strip", "inline", "popover", "grouped"].includes(QP.get("postview")) ? QP.get("postview") : "panel", pexp: new Set(), ppop: null, panel: null, prsn: false, pmore: false, logN: 12, menu: null, enter: null, refusing: null, rr: { chip: null, text: "" }, flash: null, drawer: false,
-    mode: { lead: "suggest", support: "suggest", partnerships: "suggest", engagement: "auto", moderation: "auto" },
+    mode: { lead: "suggest", support: "suggest", partnerships: "suggest", engagement: "auto", moderation: "suggest" },
     page: QP.get("page") === "agent" ? "agent" : "overview", agSel: AG[QP.get("ag")] ? QP.get("ag") : "lead", tab: QP.get("tab") === "config" ? "config" : "feed", gEdit: {},
     logAg: new Set(), sel: new Set(), bulkRf: null, autoHide: new Set(),
     log: [],
@@ -1626,17 +1650,12 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
   // List view pagination: 10 items per page
   const PER = 10;
   const pgSlice = (q, key) => {
-    if (S.pgKey !== key) { S.pgKey = key; S.pg = 0; }
-    const n = Math.max(1, Math.ceil(q.length / PER)); S.pg = Math.min(S.pg || 0, n - 1);
-    return q.slice(S.pg * PER, S.pg * PER + PER);
+    if (S.pgKey !== key) { S.pgKey = key; S.pg = PER; }
+    return q.slice(0, S.pg || PER);
   };
   const pager = (total) => {
-    const n = Math.ceil(total / PER); if (n <= 1) return "";
-    const p = S.pg, a = p * PER + 1, b = Math.min(total, a + PER - 1);
-    return `<nav class="pgr" aria-label="Pagination"><span class="pgr-c">${a}–${b} of ${total}</span><span class="sp"></span>
-      <button class="ap-icon-button" data-pg="${p - 1}" ${p ? "" : "disabled"} aria-label="Previous page"><i class="ap-icon-chevron-left"></i></button>
-      ${Array.from({ length: n }, (_, i) => `<button class="ap-button ${i === p ? "stroked blue" : "ghost grey"} pgr-n" data-pg="${i}" ${i === p ? 'aria-current="page"' : ""}>${i + 1}</button>`).join("")}
-      <button class="ap-icon-button" data-pg="${p + 1}" ${p < n - 1 ? "" : "disabled"} aria-label="Next page"><i class="ap-icon-chevron-right"></i></button></nav>`;
+    const shown = Math.min(total, S.pg || PER), left = total - shown; if (left <= 0) return "";
+    return `<div class="pgr"><button class="ap-button ghost grey" data-pgmore="1">Show ${Math.min(PER, left)} more</button><span class="pgr-c">${shown} of ${total}</span></div>`;
   };
   const listView = (q) => !q.length ? emptyQ() : S.pv === "grouped" ? groupedList(q) : `<div class="lst">${pgSlice(q, "ag:" + S.agSel + S.post + S.tab).map((x) => card(x)).join("")}</div>${pager(q.length)}`;
   const emptyQ = () => S.mode[S.agSel] === "off" ? `<div class="empty"><i class="ap-icon-close" style="color:var(--muted)"></i><b>${AG[S.agSel].name} is off</b><span>It doesn't read new items. They stay in your regular inbox. Turn it on with the toggle next to its name.</span></div>`
@@ -2032,7 +2051,7 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
     if (d.do) { const [id, k] = d.do.split(":"); if (["reply", "likerep", "edit"].includes(k)) { if (S.ed[id] !== undefined) items.find((i) => i.id === id).d = S.ed[id]; } if (S.editing === id) S.editing = null; act(id, k); }
     else if (d.skip) { S.refusing = null; const q = queue(); if (q.length < 2) return; const i = q.findIndex((x) => x.id === S.cur); S.cur = q[(i + +d.skip + q.length) % q.length].id; S.flash = null; render(); }
     else if (d.pick) { S.cur = d.pick; S.flash = null; render(); }
-    else if (d.pg != null && d.pg !== "") { S.pg = +d.pg; render(); $(".feedw")?.scrollIntoView({ block: "start" }); }
+    else if (d.pgmore) { S.pg = (S.pg || PER) + PER; render(); }
     else if (d.view) { S.view = d.view; S.flash = null; render(); }
     else if (d.ov) { S.f = { ag: new Set(), prof: new Set(), kind: new Set() }; S.post = null; S.wa = null; S.openSel = null; S.logN = 12; S.flash = null; render(); }
     else if (d.undo) undo(+d.undo);
@@ -2045,7 +2064,7 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
   }
   function go(pg, k, tab) {
     S.page = pg; if (k) S.agSel = k; S.tab = tab || "feed";
-    S.f = { ag: new Set(), prof: new Set(), kind: new Set() }; S.post = null; S.wa = null; S.sel.clear(); S.bulkRf = null; S.refusing = null; S.cur = null; S.logN = 12; S.flash = null; S.menu = null; S.openSel = null; S.pvOpen = false;
+    S.f = { ag: new Set(), prof: new Set(), kind: new Set() }; S.post = null; S.wa = null; S.sel.clear(); S.bulkRf = null; S.refusing = null; S.cur = null; S.logN = 12; S.flash = null; S.menu = null; S.openSel = null; S.pvOpen = false; S.pgKey = null;
     render(); $("#main").scrollTop = 0;
   }
   function bulkAct(kind, why) {
