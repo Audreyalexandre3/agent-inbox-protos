@@ -36,7 +36,7 @@ h1, h2, h3, p { margin:0; }
 .protobar .on { color:var(--white); text-decoration:underline; }
 
 /* shell */
-.shell { display:grid; grid-template-columns:240px 248px minmax(0,1fr); height:calc(100vh - 36px); }
+.shell { display:grid; grid-template-columns:232px 260px minmax(0,1fr); height:calc(100vh - 36px); }
 .snav2 { background:var(--white); border-right:1px solid var(--line); display:flex; flex-direction:column; min-height:0; }
 .snav2 .sn-h { padding:18px 16px 14px; font-size:16px; line-height:24px; font-weight:700; border-bottom:1px solid var(--line); }
 .snav2 .sn-b { flex:1; overflow:auto; padding:12px 12px; display:flex; flex-direction:column; gap:2px; }
@@ -847,7 +847,7 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
 .toast.on { transform:translate(-50%, 0); opacity:1; pointer-events:auto; }
 .toast button { color:var(--white); text-decoration:underline; font-weight:600; }
 
-@media (max-width:1100px) { .shell { grid-template-columns:72px 220px minmax(0,1fr); } .nav .brand, .nav .org, .nav .ni span.l, .nav .ni .n { display:none; } .logt .hide-s { display:none; } }
+@media (max-width:1100px) { .shell { grid-template-columns:72px 220px minmax(0,1fr); } .nav .ni span.l, .nav .ni .n { display:none; } .logt .hide-s { display:none; } }
 .ni.sub .n.r { background:var(--ref-color-red-100); color:var(--white); }
 /* escalations: same card as the items + one strip on top that says why */
 .esc-it { border-color:color-mix(in srgb, var(--ref-color-red-100) 35%, white); }
@@ -967,6 +967,30 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
 .rbx-dd .ap-action-dropdown-item { display:flex; align-items:center; gap:10px; }
 .rbx-dd .ap-action-dropdown-item-label { display:flex; flex-direction:column; flex:1; text-align:left; }
 .rbx-dd small { color:var(--muted); font-size:var(--sys-text-style-caption-size); font-weight:400; }
+
+/* Archie-style navs (V23) */
+.nav .brand { height:64px; padding:0 16px; display:flex; align-items:center; }
+.nav .brand .mono { display:none; }
+.nav .nb { padding:6px 10px; gap:4px; }
+.nav .ni, .snav2 .ni { font-size:16px; line-height:24px; padding:8px 10px; font-weight:400; }
+.nav .ni > i, .snav2 .ni > i { font-size:18px; color:var(--fg); }
+.nav .ni.on, .snav2 .ni.on { font-weight:600; }
+.nav .ni.on > i, .snav2 .ni.on > i { color:var(--ref-color-electric-blue-100); }
+.nav .ni .chev { margin-left:auto; font-size:16px; color:var(--fg); }
+.nav .ni.sub2 { padding-left:38px; color:var(--muted); }
+.nav .nf { border-top:1px solid var(--line); padding:12px 10px; gap:4px; }
+.nav .me { display:flex; align-items:center; gap:10px; margin-top:6px; padding:8px 10px; border-radius:var(--sys-border-radius-lg); box-shadow:inset 0 0 0 1px var(--line); font-size:var(--sys-text-style-body-size); text-align:left; }
+.nav .me:hover { background:var(--ref-color-grey-10); }
+.nav .me .av { width:24px; height:24px; border-radius:50%; background:var(--ref-color-grey-40); color:var(--white); display:grid; place-items:center; font-size:12px; font-weight:600; }
+.snav2 .sn-h { height:64px; padding:0 10px 0 20px; display:flex; align-items:center; gap:8px; font-size:18px; border-bottom:1px solid var(--line); }
+.snav2 .sn-h .beta { font-size:11px; font-weight:700; letter-spacing:.04em; color:var(--ref-color-electric-blue-100); }
+.snav2 .sn-b { padding:12px 10px; gap:4px; }
+.snav2 .sn-l { padding:16px 10px 6px; }
+.snav2 .sn-f { height:56px; padding:0 10px 0 20px; display:flex; align-items:center; border-top:1px solid var(--line); }
+.snav2 .sn-f .fb { display:flex; align-items:center; gap:8px; font-weight:600; color:var(--ref-color-electric-blue-100); }
+.snav2 .sn-f .fb i { font-size:18px; }
+.snav2 .sn-f .fb:hover { text-decoration:underline; }
+@media (max-width:1100px) { .nav .brand { justify-content:center; padding:0; } .nav .brand .full { display:none; } .nav .brand .mono { display:block; } .nav .ni.sub2, .nav .ni .chev, .nav .me .l { display:none; } .nav .me { justify-content:center; box-shadow:none; } }
 </style>
 </head>
 <body>
@@ -1273,29 +1297,31 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
   // ---------- nav
   function nav() {
     const cnt = (k) => items.filter((x) => x.status === "pending" && agOf(x) === k).length;
-    return `<div class="brand"><img src="assets/Full_Logo_principal_Archie_orange.svg" alt="Archie" width="150"></div>
-      <div class="org"><b>H</b>Halden &amp; Co<i class="ap-icon-chevron-down"></i></div>
+    return `<div class="brand"><img class="full" src="assets/Full_Logo_principal_Archie_bleunuit.svg" alt="Archie" width="112"><img class="mono" src="assets/Mono_Archie_bleunuit.svg" alt="Archie" width="28"></div>
       <div class="nb">
         <button class="ni"><i class="ap-icon-feature-archie"></i><span class="l">Archie</span></button>
-        <button class="ni"><i class="ap-icon-feature-publishing"></i><span class="l">Publishing</span></button>
+        <button class="ni grp2"><i class="ap-icon-feature-publishing"></i><span class="l">Publishing</span><i class="ap-icon-chevron-up chev"></i></button>
+        <button class="ni sub2"><span class="l">Calendar</span></button>
+        <button class="ni sub2"><span class="l">Drafts</span></button>
         <button class="ni on" data-nav="overview"><i class="ap-icon-feature-inbox"></i><span class="l">Agentic Inbox</span></button>
         <button class="ni"><i class="ap-icon-feature-listening"></i><span class="l">Listening</span></button>
         <button class="ni"><i class="ap-icon-feature-analytics"></i><span class="l">Reports</span></button>
       </div>
-      <div class="nf"><button class="ni"><i class="ap-icon-bell"></i><span class="l">Notifications</span></button><button class="ni"><i class="ap-icon-question"></i><span class="l">Help &amp; resources</span></button><button class="ni"><span class="av">AA</span><span class="l">Audrey Alexandre</span></button></div>`;
+      <div class="nf"><button class="ni"><i class="ap-icon-bell"></i><span class="l">Notifications</span></button><button class="ni"><i class="ap-icon-plus"></i><span class="l">Add user/profile</span></button><button class="ni"><i class="ap-icon-question"></i><span class="l">Help &amp; resources</span></button><button class="me"><span class="av">A</span><span class="l">Audrey Alexandre</span></button></div>`;
   }
 
   // ---------- secondary nav: Overview + agents (Escalations first)
   function snav() {
     const cnt = (k) => items.filter((x) => x.status === "pending" && agOf(x) === k).length;
     const e = escOpen().length;
-    return `<div class="sn-h">Agentic Inbox</div>
+    return `<div class="sn-h"><span>Agentic Inbox</span><span class="beta">BETA</span><span class="sp"></span><button class="ap-icon-button ghost grey small" aria-label="Collapse menu" data-tip="Collapse menu"><i class="ap-icon-chevron-left"></i></button></div>
       <div class="sn-b">
         <button class="ni ${S.page === "overview" ? "on" : ""}" data-nav="overview"><i class="ap-icon-sparkles"></i><span class="l">Overview</span><span class="n">${allPending().length}</span></button>
         <div class="sn-l">Agents</div>
         <button class="ni ${S.page === "esc" ? "on" : ""}" data-nav="esc"><i class="ap-icon-flag"></i><span class="l">Escalations</span>${e ? `<span class="n r">${e}</span>` : ""}</button>
         ${Object.entries(AG).map(([k, a]) => `<button class="ni ${S.page === "agent" && S.agSel === k ? "on" : ""}" data-nav="agent:${k}"><i class="ap-icon-${AGI[k]}" style="color:${a.c}"></i><span class="l">${a.name}</span>${S.mode[k] === "off" ? `<span class="n t">Off</span>` : S.mode[k] === "auto" ? `<span class="n t">Auto</span>` : `<span class="n">${cnt(k)}</span>`}</button>`).join("")}
-      </div>`;
+      </div>
+      <div class="sn-f"><button class="fb"><i class="ap-icon-single-chat-bubble"></i>Give feedback</button><span class="sp"></span><button class="ap-icon-button ghost grey small" aria-label="Report a bug" data-tip="Report a bug"><i class="ap-icon-bug"></i></button></div>`;
   }
 
   // ---------- item card
