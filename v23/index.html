@@ -553,7 +553,7 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
 .rf textarea { resize:none; }
 .rf-f { display:flex; align-items:center; gap:8px; }
 .rf-f small { color:var(--muted); font-size:var(--sys-text-style-caption-size); }
-.logt .rsn { display:block; margin-top:4px; max-width:200px; font-size:var(--sys-text-style-caption-size); color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.logt .rsn { display:block; width:auto; padding:0; border:0; border-radius:0; background:none; align-self:auto; margin-top:4px; max-width:220px; font-size:var(--sys-text-style-caption-size); color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 
 /* overflow menu (DS action dropdown) */
 .ovf { position:relative; }
@@ -577,13 +577,21 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
 .logt { width:100%; border-collapse:separate; border-spacing:0; }
 .logt th { position:sticky; top:var(--fbar-h); z-index:10; background:var(--ref-color-grey-05); text-align:left; font-size:var(--sys-text-style-caption-size); font-weight:700; color:var(--muted); padding:8px 12px; border-bottom:1px solid var(--line); white-space:nowrap; }
 .logt th:first-child { border-top-left-radius:12px; } .logt th:last-child { border-top-right-radius:12px; }
-.logt td:last-child { width:64px; white-space:nowrap; }
+.logt td:last-child { width:64px; white-space:nowrap; text-align:right; }
+.logt td.ud .ap-link { font-size:var(--sys-text-style-caption-size); }
+.logt .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
+.logt .by .av.avg { flex:none; height:20px; line-height:0; background:color-mix(in srgb, var(--c) 14%, white); }
+.logt .by .av.avg i { font-size:12px; color:var(--c); }
+.logw { overflow:clip; }
+.logt:not(.one) .itc span { max-width:240px; }
+.logt .pf { display:inline-flex; width:max-content; }
+.logt .pf .ap-avatar { flex:none; }
 .logt td { padding:10px 12px; border-bottom:1px solid var(--line); vertical-align:middle; }
 .logt tr:last-child td { border-bottom:0; }
 .logt .tm { color:var(--muted); white-space:nowrap; font-size:var(--sys-text-style-caption-size); width:72px; }
 .logt .itc { display:flex; align-items:center; gap:10px; min-width:0; }
 .logt .itc div { display:flex; flex-direction:column; min-width:0; line-height:1.3; }
-.logt .itc span { color:var(--muted); font-size:var(--sys-text-style-caption-size); max-width:300px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.logt .itc span { color:var(--muted); font-size:var(--sys-text-style-caption-size); max-width:240px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .logt .pf { display:flex; align-items:center; gap:6px; white-space:nowrap; color:var(--muted); font-size:var(--sys-text-style-caption-size); }
 .logt .pf i { font-size:14px; }
 .logt .by { white-space:nowrap; font-size:var(--sys-text-style-caption-size); color:var(--muted); display:flex; align-items:center; gap:6px; }
@@ -1610,18 +1618,19 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
     : `<div class="empty"><i class="ap-icon-rounded-check"></i><b>All caught up</b><span>${isOverview() ? (S.mode[S.agSel] === "auto" ? `${AG[S.agSel].name} handles new items on its own. What it isn't sure about goes to Escalations.` : "New items land here as they come in.") : "Nothing to review with these filters."}</span>${isOverview() ? "" : `<button class="ap-button stroked grey" data-ov="1">Clear filters</button>`}</div>`;
 
   function logView() {
-    const rows = logRows(), shown = rows.slice(0, S.logN);
-    return `<div class="logw"><table class="logt">
-      <thead><tr><th>When</th><th>Agent</th><th>Item</th><th class="hide-s">Profile</th><th>Action</th><th>By</th><th></th></tr></thead>
+    const rows = logRows(), shown = rows.slice(0, S.logN), one = S.page === "agent"; // one agent: no Agent column
+    const cols = one ? 6 : 7;
+    return `<div class="logw"><table class="logt ${one ? "one" : ""}">
+      <thead><tr><th>When</th>${one ? "" : "<th>Agent</th>"}<th>Item</th><th class="hide-s">Profile</th><th>Action</th><th>By</th><th><span class="sr">Undo</span></th></tr></thead>
       <tbody>${shown.length ? shown.map((e) => `<tr class="${S.flash === e.lid ? "new" : ""}">
         <td class="tm">${rel(e.t)}</td>
-        <td>${agb(e.ag)}</td>
+        ${one ? "" : `<td><span class="agb" style="--c:${AG[e.ag].c}">${agG(e.ag)}${AG[e.ag].name}</span></td>`}
         <td><div class="itc">${avatar(e.a, e.net, 24)}<div><b>${esc(e.a)}</b><span>${KIND[e.kind]} · “${esc(e.txt)}”</span></div></div></td>
-        <td class="hide-s"><span class="pf"><i class="ap-icon-${NETI[e.net]}"></i>${esc(PROF[e.prof].label.split(" · ")[1])}</span></td>
+        <td class="hide-s"><span class="pf" tabindex="0" data-tip="${esc(PROF[e.prof].label)}" aria-label="${esc(PROF[e.prof].label)}">${BRAND(e.net, 24)}</span></td>
         <td><span class="ap-status ${DONEC[e.act]}">${DONE[e.act]}</span>${e.why === "took over" ? `<span class="rsn tkn"><i class="ap-icon-user"></i>Taken over from ${AG[e.ag].name}</span>` : e.why ? `<span class="rsn" title="${esc(e.why)}">“${esc(e.why)}”</span>` : ""}</td>
-        <td><span class="by">${e.by === "auto" ? `Agent in Auto` : `<span class="av">AA</span>You`}</span></td>
-        <td style="text-align:right">${e.id ? `<button class="ap-link standalone" data-undo="${e.lid}">Undo</button>` : ""}</td>
-      </tr>`).join("") : `<tr><td colspan="7" class="muted" style="text-align:center;padding:24px">No activity with these filters yet.</td></tr>`}</tbody>
+        <td><span class="by">${e.by === "auto" ? `<span class="av avg" style="--c:${AG[e.ag].c}"><i class="ap-icon-${AGI[e.ag]}"></i></span>Agent in Auto` : `<span class="av">AA</span>You`}</span></td>
+        <td class="ud">${e.id ? `<button class="ap-link standalone" data-undo="${e.lid}">Undo</button>` : ""}</td>
+      </tr>`).join("") : `<tr><td colspan="${cols}" class="muted" style="text-align:center;padding:24px">No activity with these filters yet.</td></tr>`}</tbody>
     </table>${rows.length > shown.length ? `<div class="logf"><button class="ap-button ghost grey" data-logmore="1">Show ${Math.min(12, rows.length - shown.length)} more</button></div>` : ""}</div>`;
   }
 
