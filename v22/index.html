@@ -36,7 +36,17 @@ h1, h2, h3, p { margin:0; }
 .protobar .on { color:var(--white); text-decoration:underline; }
 
 /* shell */
-.shell { display:grid; grid-template-columns:240px minmax(0,1fr); height:calc(100vh - 36px); }
+.shell { display:grid; grid-template-columns:240px 248px minmax(0,1fr); height:calc(100vh - 36px); }
+.snav2 { background:var(--white); border-right:1px solid var(--line); display:flex; flex-direction:column; min-height:0; }
+.snav2 .sn-h { padding:18px 16px 14px; font-size:16px; line-height:24px; font-weight:700; border-bottom:1px solid var(--line); }
+.snav2 .sn-b { flex:1; overflow:auto; padding:12px 12px; display:flex; flex-direction:column; gap:2px; }
+.snav2 .sn-l { padding:16px 10px 6px; font-size:var(--sys-text-style-caption-size); font-weight:700; color:var(--muted); }
+.snav2 .ni { font-weight:400; }
+.snav2 .ni.on { font-weight:700; }
+.snav2 .ni .n { background:var(--ref-color-grey-10); color:var(--muted); font-weight:600; border-radius:4px; }
+.snav2 .ni.on .n { background:var(--white); color:var(--ref-color-electric-blue-100); }
+.snav2 .ni .n.r { background:var(--ref-color-orange-100); color:var(--white); }
+.snav2 .ni .n.t { background:none; color:var(--muted); font-weight:400; }
 .nav { background:var(--white); border-right:1px solid var(--line); display:flex; flex-direction:column; min-height:0; }
 .nav .brand { padding:20px 18px 14px; }
 .nav .brand img { display:block; }
@@ -747,8 +757,8 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
 .agx.wide:hover { border-color:var(--line); }
 @media (max-width:1100px) { .agx.wide { grid-template-columns:1fr; gap:12px; } }
 
-.agcs.agx-g { grid-template-columns:repeat(3, minmax(0,1fr)); grid-auto-rows:1fr; gap:16px; }
-@media (max-width:1100px) { .agcs.agx-g { grid-template-columns:repeat(2, minmax(0,1fr)); }  }
+.agcs.agx-g { grid-template-columns:repeat(auto-fill, minmax(340px,1fr)); grid-auto-rows:1fr; gap:16px; }
+@media (max-width:1100px) { .agcs.agx-g { grid-template-columns:minmax(0,1fr); }  }
 .agx { gap:12px; padding:16px 20px 20px; }
 .agx-h { display:flex; align-items:center; gap:10px; }
 .agx-h h3 { margin:0; font-size:16px; line-height:24px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
@@ -827,7 +837,7 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
 .toast.on { transform:translate(-50%, 0); opacity:1; pointer-events:auto; }
 .toast button { color:var(--white); text-decoration:underline; font-weight:600; }
 
-@media (max-width:1100px) { .shell { grid-template-columns:72px minmax(0,1fr); } .nav .brand, .nav .org, .ni span.l, .ni .n { display:none; } .logt .hide-s { display:none; } }
+@media (max-width:1100px) { .shell { grid-template-columns:72px 220px minmax(0,1fr); } .nav .brand, .nav .org, .nav .ni span.l, .nav .ni .n { display:none; } .logt .hide-s { display:none; } }
 .ni.sub .n.r { background:var(--ref-color-red-100); color:var(--white); }
 /* escalations: same card as the items + one strip on top that says why */
 .esc-it { border-color:color-mix(in srgb, var(--ref-color-red-100) 35%, white); }
@@ -899,7 +909,13 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
 .rsn.tkn { display:inline-flex; align-items:center; gap:4px; font-style:normal; }
 /* V22 · several actions in one suggestion + take over */
 .sgl { flex:1; min-width:0; display:flex; flex-direction:column; gap:8px; }
-.sa-n { align-self:flex-start; font-size:var(--sys-text-style-caption-size); font-weight:600; color:var(--muted); }
+.pgr { display:flex; align-items:center; gap:4px; margin-top:16px; }
+.pgr-c { font-size:13px; color:var(--muted); }
+.pgr .pgr-n { min-width:32px; padding:0 8px; justify-content:center; }
+.sa-n { display:flex; align-items:center; gap:8px; font-size:11px; line-height:16px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:var(--muted); }
+.sa-n::after { content:""; flex:1; height:1px; background:var(--ref-color-grey-20, #e6e8eb); }
+.sa-b { align-self:flex-start; display:inline-flex; align-items:center; flex-wrap:wrap; gap:8px; padding:6px 12px; border-radius:12px 12px 4px 12px; background:var(--soft); font-size:14px; line-height:20px; }
+.sa-r { display:inline-flex; margin-left:2px; padding:0 6px; border-radius:999px; background:var(--white); border:1px solid var(--ref-color-grey-30, #d5d9de); font-size:12px; line-height:18px; font-weight:600; color:var(--muted); }
 .sa { display:flex; flex-direction:column; gap:4px; }
 .sa-k { display:inline-flex; align-items:center; gap:6px; font-size:var(--sys-text-style-caption-size); font-weight:600; color:var(--muted); }
 .sa-k i { font-size:14px; }
@@ -944,9 +960,10 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
 </style>
 </head>
 <body>
-<div class="protobar"><a href="../">← All versions</a><b>Agentic Inbox (V22 · Take over)</b><span>One suggestion can hold several actions · Approve all with an explicit label · Take over opens the inbox thread with the suggestion pre-filled · Skip · fake data</span><span class="sp"></span><button onclick="location.reload()">Reset</button></div>
+<div class="protobar"><a href="../">← All versions</a><b>Agentic Inbox (V22 · Take over)</b><span>One suggestion can hold several actions · Approve all with an explicit label · Take over opens the inbox thread with the suggestion pre-filled · Review · fake data</span><span class="sp"></span><button onclick="location.reload()">Reset</button></div>
 <div class="shell">
   <nav class="nav" id="nav"></nav>
+  <nav class="snav2" id="snav" aria-label="Agentic Inbox"></nav>
   <main class="main" id="main"><div class="wrap" id="wrap"></div></main>
 </div>
 <div class="pp-s" id="ppS" data-pclose="1"></div><aside class="pp" id="pp" role="dialog" aria-label="Item details" aria-hidden="true"></aside>
@@ -1054,6 +1071,12 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
   I({ th: "question", acts: ["hide", "reply", "dm"], tag: "Personal data", a: "Sam Keller", net: "IG", k: "comment", post: "p1", ago: 40, t: "order #4821 never arrived!! email me at sam.keller@gmail.com", d: "So sorry Sam! We hid your comment to keep your email private and sent you a DM to sort this out.", dmt: "Hi Sam, I'm checking order #4821 with the carrier now. I'll get back to you here within the hour.", why: "Delivery complaint with an email address in public. Hide it, answer in public, follow up in DM." });
   I({ th: "positive", acts: ["like", "dm"], a: "Nora B.", net: "IG", k: "comment", post: "p6", ago: 150, t: "omg I need this for my wedding favours, do you do bulk orders?", dmt: "Hi Nora, congrats! 💛 Yes, we do favours from 30 minis. Can I send you our wedding sheet?", why: "Happy comment with a bulk order question. Like it and follow up in DM." });
   I({ th: "positive", acts: ["hide"], tag: "Off topic", a: "giveaway.queen", net: "TT", k: "comment", post: "p6", ago: 330, t: "tag 3 friends and follow me for a free candle!!", why: "Fake giveaway using your post. Engagement suggests hiding it." });
+  I({ th: "positive", acts: ["like"], a: "Chloé M.", net: "IG", k: "comment", post: "p1", ago: 360, t: "the smell of this one 😭💛", why: "Happy customer, a like is enough." });
+  I({ th: "positive", a: "Ben Carter", net: "FB", k: "comment", post: "p5", ago: 390, t: "Got the Fig & Cedar for my mum, she loved it", d: "That's so lovely to hear Ben! Say hi to your mum from us 💛", why: "Gift story. Like and thank him." });
+  I({ th: "positive", acts: ["like"], a: "lena.writes", net: "TT", k: "comment", post: "p6", ago: 420, t: "aesthetic overload 🤍", why: "Short compliment, a like is enough." });
+  I({ th: "positive", a: "Priya S.", net: "IG", k: "mention", post: "p1", ago: 480, t: "my desk is complete thanks to @hearthcandles", d: "Love this setup Priya! Thanks for the mention 🕯️", why: "Mention in a story-like post. Like and thank her." });
+  I({ th: "positive", acts: ["like"], a: "Tom H.", net: "FB", k: "comment", post: "p5", ago: 540, t: "best candles I've bought this year", why: "Short compliment, a like is enough." });
+  I({ th: "positive", a: "jules.home", net: "IG", k: "comment", post: "p6", ago: 600, t: "second order already, the refills are such a good idea", d: "Thank you Jules! Refills are our favourite too ♻️", why: "Returning customer. Like and thank them." });
 
   // ---------- activity log history (agents in Auto + you)
   const S = {
@@ -1213,7 +1236,7 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
     </div></div>`;
     if (S.tab === "config") return top + tabs + `<div class="cfg">${escCfgBody(true)}</div>`;
     return top + tabs + `<div class="fbar" id="fbar"><span class="sp"></span>${S.view === "stack" ? escNav(o) : ""}${viewSeg()}</div>
-      <section class="feedw" aria-label="To handle">${S.view === "stack" ? escStack(o) : o.length ? `<div class="lst">${o.map(escCard).join("")}</div>` : escEmpty()}</section>
+      <section class="feedw" aria-label="To handle">${S.view === "stack" ? escStack(o) : o.length ? `<div class="lst">${pgSlice(o, "esc").map(escCard).join("")}</div>${pager(o.length)}` : escEmpty()}</section>
       <section class="sec aglog" aria-label="Activity log" id="logsec"><div class="sech"><h2>Activity</h2><span>Escalations resolved by your team</span></div>${logView()}</section>`;
   }
   // first run, coming from the onboarding: the inbox keeps syncing in the background
@@ -1236,14 +1259,24 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
       <div class="nb">
         <button class="ni"><i class="ap-icon-feature-archie"></i><span class="l">Archie</span></button>
         <button class="ni"><i class="ap-icon-feature-publishing"></i><span class="l">Publishing</span></button>
-        <button class="ni grp"><i class="ap-icon-feature-inbox"></i><span class="l">Agentic Inbox</span><i class="ap-icon-chevron-right chev"></i></button>
-        <button class="ni sub ${S.page === "overview" ? "on" : ""}" data-nav="overview"><span class="l">Overview</span><span class="n">${allPending().length}</span></button>
-        <button class="ni sub ${S.page === "esc" ? "on" : ""}" data-nav="esc"><i class="agg escn ap-icon-flag" aria-hidden="true"></i><span class="l">Escalations</span>${escOpen().length ? `<span class="n r">${escOpen().length}</span>` : ""}</button>
-        ${Object.entries(AG).map(([k, a]) => `<button class="ni sub ${S.page === "agent" && S.agSel === k ? "on" : ""}" data-nav="agent:${k}">${agG(k)}<span class="l">${a.name}</span>${S.mode[k] === "off" ? `<span class="n t">Off</span>` : `<span class="n ${S.mode[k] === "auto" ? "g" : ""}">${cnt(k)}</span>`}</button>`).join("")}
+        <button class="ni on" data-nav="overview"><i class="ap-icon-feature-inbox"></i><span class="l">Agentic Inbox</span></button>
         <button class="ni"><i class="ap-icon-feature-listening"></i><span class="l">Listening</span></button>
         <button class="ni"><i class="ap-icon-feature-analytics"></i><span class="l">Reports</span></button>
       </div>
       <div class="nf"><button class="ni"><i class="ap-icon-bell"></i><span class="l">Notifications</span></button><button class="ni"><i class="ap-icon-question"></i><span class="l">Help &amp; resources</span></button><button class="ni"><span class="av">AA</span><span class="l">Audrey Alexandre</span></button></div>`;
+  }
+
+  // ---------- secondary nav: Overview + agents (Escalations first)
+  function snav() {
+    const cnt = (k) => items.filter((x) => x.status === "pending" && agOf(x) === k).length;
+    const e = escOpen().length;
+    return `<div class="sn-h">Agentic Inbox</div>
+      <div class="sn-b">
+        <button class="ni ${S.page === "overview" ? "on" : ""}" data-nav="overview"><i class="ap-icon-sparkles"></i><span class="l">Overview</span><span class="n">${allPending().length}</span></button>
+        <div class="sn-l">Agents</div>
+        <button class="ni ${S.page === "esc" ? "on" : ""}" data-nav="esc"><i class="ap-icon-flag"></i><span class="l">Escalations</span>${e ? `<span class="n r">${e}</span>` : ""}</button>
+        ${Object.entries(AG).map(([k, a]) => `<button class="ni ${S.page === "agent" && S.agSel === k ? "on" : ""}" data-nav="agent:${k}"><i class="ap-icon-${AGI[k]}" style="color:${a.c}"></i><span class="l">${a.name}</span>${S.mode[k] === "off" ? `<span class="n t">Off</span>` : `<span class="n">${cnt(k)}</span>`}</button>`).join("")}
+      </div>`;
   }
 
   // ---------- item card
@@ -1439,20 +1472,21 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
     const draft = editing ? (S.ed[x.id] ?? x.d ?? "") : (x.d ?? "");
     const agAv = `<span class="aga ico" style="--c:${a.c}" title="${a.name} agent"><i class="ap-icon-${AGICON[aid]}"></i></span>`;
     const where = x.k === "dm" ? "message" : x.k === "review" ? "review" : x.k === "mention" ? "mention" : "comment";
-    const row = (k, body) => `<div class="sa"><span class="sa-k"><i class="ap-icon-${ACT[k][0]}"></i>${k === "reply" && x.k === "dm" ? "Reply in DM" : k === "reply" ? "Public reply" : ACT[k][1]}</span>${body}</div>`;
+    const row = (k, body, why) => `<div class="sa"><span class="sa-k"><i class="ap-icon-${ACT[k][0]}"></i>${k === "reply" && x.k === "dm" ? "Reply in DM" : k === "reply" ? "Public reply" : ACT[k][1]}${why ? `<span class="sa-r">${why}</span>` : ""}</span>${body}</div>`;
     let rows = "";
     if (empty) rows = `<div class="bub2 act none"><i class="ap-icon-info"></i><span class="bt">${a.name} has no suggestion for this one. Take over to answer it.</span></div>`;
     else rows = L.map((k) => {
-      if (k === "like") return `<div class="sa"><span class="sa-t"><i class="ap-icon-heart"></i>Like this ${where}</span></div>`;
+      if (k === "like") return row(k, `<div class="sa-b">Like ${x.k === "review" ? "this review" : String(x.a || "their").replace(/^@/,"").split(/[ .]/)[0] + "'s " + where}</div>`);
       if (k === "reply") return row(k, editing
         ? `<textarea id="d-${x.id}" class="ta ed2" rows="2" data-draft="${x.id}" aria-label="Your reply" placeholder="Write your reply…">${esc(draft)}</textarea>`
         : `<div class="bub2 tint" style="--c:${a.c}" data-bubedit="${x.id}" title="Edit in Take over"><span class="bt">${esc(draft)}</span><span class="bic"><button class="ap-icon-button bedit" data-edit="${x.id}" aria-label="Edit the reply in Take over" data-tip="Edit in Take over"><i class="ap-icon-pen"></i></button></span></div>`);
       if (k === "dm") return row(k, `<div class="bub2 tint dmb" style="--c:${a.c}"><span class="bt">${esc(dmText(x))}</span></div>`);
-      return `<div class="sa"><span class="sa-t"><i class="ap-icon-${ACT[k][0]}"></i>${ACT[k][1]} this ${where}${x.tag || t.tag ? ` · ${x.tag || t.tag}` : ""}</span></div>`;
+      const why = x.tag || t.tag;
+      return row(k, `<div class="sa-b">${k === "hide" ? `Hide this ${where} from public view` : `Delete this ${where}`}</div>`, why);
     }).join("");
-    const head = L.length > 1 ? `<span class="sa-n">${L.length} actions</span>` : "";
+    const head = L.length > 1 ? `<span class="sa-n">${L.length} suggested actions</span>` : "";
     const lbl = actLabel(L), pIc = L.length === 1 ? ACT[L[0]][0] : "check";
-    const skip = `<button class="ap-button ghost grey" data-skipit="${x.id}" data-tip="Leave it for later. ${a.name} doesn't learn from it">Skip</button>`;
+    const skip = `<button class="ap-button ghost grey" data-do="${x.id}:review" data-tip="Mark as reviewed. Nothing is sent">Review</button>`;
     const take = `<button class="ap-button ${empty ? "primary blue" : "stroked grey"}" data-takeover="${x.id}"><i class="ap-icon-user"></i>Take over</button>`;
     const acts = editing
       ? `${skip}<span class="sp"></span><button class="ap-button ghost grey" data-ecancel="${x.id}">Cancel</button><button class="ap-button primary blue" data-do="${x.id}:${actKey(L)}" data-acc="${x.id}" ${String(draft).trim() ? "" : "disabled"}><i class="ap-icon-${pIc}"></i>${lbl}</button>`
@@ -1544,7 +1578,22 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
       <div class="stk-top" id="stk-top">${[1, 2].slice(0, layers).map((k) => `<span class="layer l${k}" aria-hidden="true"></span>`).join("")}${card(top, { stack: true })}</div>
     </div>`;
   }
-  const listView = (q) => !q.length ? emptyQ() : S.pv === "grouped" ? groupedList(q) : `<div class="lst">${q.map((x) => card(x)).join("")}</div>`;
+  // List view pagination: 10 items per page
+  const PER = 10;
+  const pgSlice = (q, key) => {
+    if (S.pgKey !== key) { S.pgKey = key; S.pg = 0; }
+    const n = Math.max(1, Math.ceil(q.length / PER)); S.pg = Math.min(S.pg || 0, n - 1);
+    return q.slice(S.pg * PER, S.pg * PER + PER);
+  };
+  const pager = (total) => {
+    const n = Math.ceil(total / PER); if (n <= 1) return "";
+    const p = S.pg, a = p * PER + 1, b = Math.min(total, a + PER - 1);
+    return `<nav class="pgr" aria-label="Pagination"><span class="pgr-c">${a}–${b} of ${total}</span><span class="sp"></span>
+      <button class="ap-icon-button" data-pg="${p - 1}" ${p ? "" : "disabled"} aria-label="Previous page"><i class="ap-icon-chevron-left"></i></button>
+      ${Array.from({ length: n }, (_, i) => `<button class="ap-button ${i === p ? "stroked blue" : "ghost grey"} pgr-n" data-pg="${i}" ${i === p ? 'aria-current="page"' : ""}>${i + 1}</button>`).join("")}
+      <button class="ap-icon-button" data-pg="${p + 1}" ${p < n - 1 ? "" : "disabled"} aria-label="Next page"><i class="ap-icon-chevron-right"></i></button></nav>`;
+  };
+  const listView = (q) => !q.length ? emptyQ() : S.pv === "grouped" ? groupedList(q) : `<div class="lst">${pgSlice(q, "ag:" + S.agSel + S.post + S.tab).map((x) => card(x)).join("")}</div>${pager(q.length)}`;
   const emptyQ = () => S.mode[S.agSel] === "off" ? `<div class="empty"><i class="ap-icon-close" style="color:var(--muted)"></i><b>${AG[S.agSel].name} is off</b><span>It doesn't read new items. They stay in your regular inbox. Turn it on with the toggle next to its name.</span></div>`
     : isOverview() && autoReady(S.agSel) ? (() => { const st = agStats(S.agSel); return `<div class="empty"><i class="ap-icon-rounded-check"></i><b>All caught up</b><span>You approved ${st.rate}% of ${AG[S.agSel].name}'s suggestions as is. Let it handle the next ones on its own.</span><div class="empty-a"><button class="ap-button primary blue" data-setmode="${S.agSel}:auto" data-ovauto="1">Turn on Auto</button><button class="ap-link standalone" data-wa="${S.agSel}">See what it would have done</button></div></div>`; })()
     : `<div class="empty"><i class="ap-icon-rounded-check"></i><b>All caught up</b><span>${isOverview() ? (S.mode[S.agSel] === "auto" ? `${AG[S.agSel].name} handles new items on its own. What it isn't sure about lands here.` : "New items land here as they come in.") : "Nothing to review with these filters."}</span>${isOverview() ? "" : `<button class="ap-button stroked grey" data-ov="1">Clear filters</button>`}</div>`;
@@ -1643,7 +1692,7 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
     const sel = q.filter((x) => S.sel.has(x.id)), n = sel.length, all = q.length && n === q.length;
     return `<div class="fbar" id="fbar">
       <label class="ap-checkbox-container" title="Select all"><input type="checkbox" data-selall="1" ${all ? "checked" : ""} ${q.length ? "" : "disabled"} aria-label="Select all ${q.length} items"><i></i></label>
-      ${n ? (() => { const ks = [...new Set(sel.map((x) => sugActs(x).join("+")))], same = ks.length === 1 && ks[0], L = same ? ks[0].split("+") : null; return `<div class="bulk"><span class="n">${n} selected</span><button class="ap-button ghost grey" data-bulkskip="1">Skip</button><button class="ap-button primary blue" data-bulk="approve" ${ks.every((k) => !k) ? "disabled" : ""} ${same ? "" : `data-tip="Each item gets the actions its agent suggested"`}><i class="ap-icon-${L && L.length === 1 ? ACT[L[0]][0] : "check"}"></i>${L ? `${actLabel(L)} · ${n}` : `Approve ${n} suggestions`}</button><button class="ap-link standalone" data-selnone="1">Clear</button></div>`; })()
+      ${n ? (() => { const ks = [...new Set(sel.map((x) => sugActs(x).join("+")))], same = ks.length === 1 && ks[0], L = same ? ks[0].split("+") : null; return `<div class="bulk"><span class="n">${n} selected</span><button class="ap-button ghost grey" data-bulk="review">Review</button><button class="ap-button primary blue" data-bulk="approve" ${ks.every((k) => !k) ? "disabled" : ""} ${same ? "" : `data-tip="Each item gets the actions its agent suggested"`}><i class="ap-icon-${L && L.length === 1 ? ACT[L[0]][0] : "check"}"></i>${L ? `${actLabel(L)} · ${n}` : `Approve ${n} suggestions`}</button><button class="ap-link standalone" data-selnone="1">Clear</button></div>`; })()
         : `${["prof", "kind"].map((f) => msel(f, cnt)).join("")}${postView()}${S.wa ? `<span class="wa-chip">Accepted by you<button type="button" data-waclear="1" aria-label="Remove filter Accepted by you"><i class="ap-icon-close"></i></button></span>` : ""}${isOverview() ? "" : `<button class="ap-link standalone" data-ov="1">Clear filters</button>`}`}
       <span class="sp"></span>
       ${S.view === "stack" ? stackNav(q) : ""}${viewSeg()}
@@ -1768,7 +1817,7 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
   }
 
   function render() {
-    $("#nav").innerHTML = nav();
+    $("#nav").innerHTML = nav(); $("#snav").innerHTML = snav();
     $("#wrap").innerHTML = (S.page === "agent" ? agentPage() : S.page === "esc" ? escPage() : overview());
     document.querySelectorAll("textarea.ta").forEach(fit);
     stuck();
@@ -1870,7 +1919,6 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
     if (d.frhide) { S.frHide = true; render(); return; }
     if (d.autohide) { S.autoHide.add(d.autohide); render(); return; }
     if (d.selnone) { S.sel.clear(); S.bulkRf = null; render(); return; }
-    if (d.bulkskip) { const lo = Math.min(...items.map((y) => y.at)); let i = 0; const n = S.sel.size; items.filter((y) => S.sel.has(y.id)).forEach((y) => { y.at = lo - (++i) * MIN; }); S.sel.clear(); render(); toast(`Skipped · ${n} item${n > 1 ? "s" : ""} moved to the end of the queue`); return; }
     if (d.bulk) { if (["refuse", "keep"].includes(d.bulk)) { S.bulkRf = d.bulk; S.rr = { chip: null, text: "" }; render(); return; } bulkAct(d.bulk); return; }
     if (d.bcancel) { S.bulkRf = null; render(); return; }
     if (d.wa) { S.wa = d.wa; S.f = { ag: new Set(), prof: new Set(), kind: new Set() }; S.post = null; S.page = "agent"; S.agSel = d.wa; S.tab = "feed"; S.logN = 12; S.cur = null; render(); $("#logsec")?.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
@@ -1924,7 +1972,6 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
       if (!pm && o.pub.trim()) x.d = o.pub; o.done.push(k); if (pm) o.dm = ""; else o.pub = "";
       if (!pm && o.sug.includes("dm") && !o.done.includes("dm") && o.dm.trim()) { o.mode = "pm"; drawPanel(); toast("Reply sent · the private reply is ready"); $("#to-ta")?.focus(); return; }
       tkFinish(x); return; }
-    if (d.skipit) { const x = items.find((i) => i.id === d.skipit); const q = queue(), i = q.findIndex((y) => y.id === x.id), nxt = q[i + 1] || q[i - 1]; x.at = Math.min(...items.map((y) => y.at)) - MIN; if (S.cur === x.id && nxt) S.cur = nxt.id; if (S.panel === x.id) { S.panel = nxt ? nxt.id : null; S.to = null; drawPanel(); } render(); toast(`Skipped · ${esc(x.a)} moved to the end of the queue`); return; }
     if (d.do && /:(refuse|keep)$/.test(d.do)) { S.refusing = d.do.split(":")[0]; S.rr = { chip: null, text: "" }; render(); return; }
     if (d.rchip) { S.rr.chip = S.rr.chip === d.rchip ? null : d.rchip; b.closest(".rf").querySelectorAll("[data-rchip]").forEach((c) => c.setAttribute("aria-pressed", c === b && S.rr.chip ? "true" : "false")); b.closest(".rf").querySelector("[data-rsend]").disabled = !(S.rr.chip || S.rr.text.trim()); return; }
     if (d.rcancel) { S.refusing = null; render(); return; }
@@ -1933,6 +1980,7 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
     if (d.do) { const [id, k] = d.do.split(":"); if (["reply", "likerep", "edit"].includes(k)) { if (S.ed[id] !== undefined) items.find((i) => i.id === id).d = S.ed[id]; } if (S.editing === id) S.editing = null; act(id, k); }
     else if (d.skip) { S.refusing = null; const q = queue(); if (q.length < 2) return; const i = q.findIndex((x) => x.id === S.cur); S.cur = q[(i + +d.skip + q.length) % q.length].id; S.flash = null; render(); }
     else if (d.pick) { S.cur = d.pick; S.flash = null; render(); }
+    else if (d.pg != null && d.pg !== "") { S.pg = +d.pg; render(); $(".feedw")?.scrollIntoView({ block: "start" }); }
     else if (d.view) { S.view = d.view; S.flash = null; render(); }
     else if (d.ov) { S.f = { ag: new Set(), prof: new Set(), kind: new Set() }; S.post = null; S.wa = null; S.openSel = null; S.logN = 12; S.flash = null; render(); }
     else if (d.undo) undo(+d.undo);
