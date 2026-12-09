@@ -817,7 +817,7 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
 .ib-sug .brow > .bwhy { margin-top:4px; }
 .bub2.act { padding:8px 6px 8px 12px; gap:8px; }
 /* agent suggestion = tinted with the agent colour, solid border */
-.bub2.tint { background:color-mix(in srgb, var(--c) 12%, white); border:1px solid color-mix(in srgb, var(--c) 40%, white); color:var(--ref-color-grey-150, var(--fg)); box-shadow:0 1px 2px color-mix(in srgb, var(--c) 18%, transparent); }
+.bub2.tint { background:color-mix(in srgb, var(--c) 12%, white); border:1px solid color-mix(in srgb, var(--c) 40%, white); color:var(--ref-color-grey-150, var(--fg));  }
 .bub2.tint[data-bubedit]:hover { background:color-mix(in srgb, var(--c) 18%, white); border-color:color-mix(in srgb, var(--c) 60%, white); }
 .bub2.tint.act > i { color:var(--c); }
 .bub2.tint .ap-icon-button:hover { background:color-mix(in srgb, var(--c) 22%, white); }
@@ -990,6 +990,40 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
 .snav2 .sn-f .fb i { font-size:18px; }
 .snav2 .sn-f .fb:hover { text-decoration:underline; }
 @media (max-width:1100px) { .nav .brand { justify-content:center; padding:0; } .nav .brand .full { display:none; } .nav .brand .mono { display:block; } .nav .ni.sub2, .nav .ni .chev, .nav .me .l { display:none; } .nav .me { justify-content:center; box-shadow:none; } }
+
+/* item cards, structure of the rebel-racoon inbox: neutral frame, 2-line author, one-column thread, actions left */
+.it.c6 { border:1px solid var(--ref-color-grey-20); border-radius:12px; background:var(--white); }
+.it.c6.sel { border-color:var(--ref-color-electric-blue-100); }
+.it.c6 .c5 { gap:0; padding:0; }
+.it.c6 .hd4 { gap:12px; padding:16px 24px 0; align-items:center; }
+.it.c6 .avsel { width:32px; height:32px; }
+.it.c6 .id2 { flex-direction:column; align-items:flex-start; gap:0; line-height:18px; }
+.it.c6 .m2 { gap:8px; font-size:var(--sys-text-style-caption-size); line-height:16px; color:var(--ref-color-grey-80); }
+.it.c6 .m2 .mt i { font-size:12px; }
+.it.c6 .m2 .sepd { color:var(--ref-color-grey-80); }
+.g5.th6 { display:flex; flex-direction:column; gap:12px; padding:16px 24px 24px; }
+.g5.th6 .in5 { align-self:flex-start; max-width:80%; align-items:flex-start; }
+.g5.th6 .in5 .msg { margin:0; max-width:100%; padding:8px 12px; border-radius:12px 12px 12px 4px; background:var(--ref-color-grey-05); font-size:var(--sys-text-style-body-size); line-height:18px; }
+.g5.th6 .out5 { align-self:flex-end; width:75%; gap:8px; }
+.g5.th6.one .in5 { max-width:100%; }
+.it.c6 .brow { align-items:flex-end; }
+.it.c6 .bub2 { font-size:var(--sys-text-style-body-size); line-height:18px; border-radius:12px 12px 4px 12px; }
+.it.c6 .bub2 .bt { padding-top:4px; }
+.it.c6 textarea.ed2 { font-size:var(--sys-text-style-body-size); line-height:18px; border-radius:12px 12px 4px 12px; }
+.rwhy { display:flex; align-items:baseline; gap:8px; margin:0; padding-right:40px; font-size:var(--sys-text-style-caption-size); line-height:16px; color:var(--ref-color-grey-80); }
+.rwhy > i { flex:none; font-size:12px; position:relative; top:1px; }
+.rwhy.warn > i { color:var(--ref-color-yellow-150); }
+.rwhy .ap-link { flex:none; font-size:var(--sys-text-style-caption-size); }
+.it.c6 .tray { gap:12px; padding:16px 24px; background:var(--white); border-top:1px solid var(--ref-color-grey-20); border-radius:0 0 12px 12px; }
+.it.c6 .tray > .ap-button.ghost:first-child { margin-left:0; }
+.it.c6 .tray .vw-l { flex:none; }
+.esc-it.c6 { border-color:var(--ref-color-grey-20); }
+.esc-it.c6 .esc-why { padding:12px 24px; background:color-mix(in srgb, var(--ref-color-red-100) 6%, white); border-bottom:1px solid var(--ref-color-grey-20); }
+.esc-it.c6 .esc-why .tx { flex-direction:column; align-items:flex-start; gap:0; }
+.esc-it.c6 .esc-why .tx b { color:var(--ref-color-grey-100); line-height:18px; }
+.esc-it.c6 .esc-why .tx .d { color:var(--ref-color-grey-80); line-height:18px; }
+.esc-it.c6 .esc-ci { border-radius:4px; background:var(--ref-color-red-10); box-shadow:none; }
+.esc-it.c6 .esc-sentl { margin-right:40px; }
 </style>
 </head>
 <body>
@@ -1233,7 +1267,7 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
   function escCard(e) {
     const a = AG[e.ag], c = ECASE[e.c], spike = e.k === "spike", ty = spike ? ["single-chat-bubble", `${e.n} comments`] : TYI[e.k];
     const who = spike ? `Your ${NETN[e.net]} post` : esc(e.a);
-    const av = spike ? `<span class="avsel"><span class="avw"><span class="esc-th">${art(e.post)}</span></span></span>` : `<span class="avsel"><span class="avw">${avatar(e.a, e.net, 24)}</span></span>`;
+    const av = spike ? `<span class="avsel"><span class="avw"><span class="esc-th">${art(e.post)}</span></span></span>` : `<span class="avsel"><span class="avw">${avatar(e.a, e.net, 32)}</span></span>`;
     const meta = spike ? `<span class="mt"><i class="ap-icon-${ty[0]}" aria-hidden="true"></i>${ty[1]}</span><span class="sepd">·</span><span>“${esc(POSTS[e.post].cap)}”</span>`
       : `<span class="mt"><i class="ap-icon-${ty[0]}" aria-hidden="true"></i>${ty[1]}</span><span class="sepd">·</span><span>${kf(e.f)} followers</span><span class="sepd">·</span><span>${rel(e.at)} ago</span>`;
     const strip = `<div class="esc-why"><span class="esc-ci"><i class="ap-icon-${c.i}"></i></span><div class="tx"><b>Escalated · ${c.l}</b><span class="d">${esc(e.why)} ${esc(e.did)}</span></div><span class="sp"></span>${agb(e.ag)}</div>`;
@@ -1247,12 +1281,12 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
     else if (editing) out = `<div class="brow"><textarea class="ta ed2" rows="2" data-escdraft="${e.id}" aria-label="Your reply" placeholder="${a.name} didn't write a reply for this one. Write yours…">${esc(draft)}</textarea><span class="aga you" title="You">AA</span></div>`;
     else if (!spike) out = `<div class="brow"><div class="bub2 tint" style="--c:${a.c}" data-escbub="${e.id}" title="Click to edit"><span class="bt">${esc(draft)}</span><span class="bic"><button class="ap-icon-button bedit" data-escedit="${e.id}" aria-label="Edit the reply" title="Edit"><i class="ap-icon-pen"></i></button></span></div><span class="aga ico" style="--c:${a.c}" title="${a.name} agent"><i class="ap-icon-${AGICON[e.ag]}"></i></span></div>`;
     const canSend = !spike && !e.msgs.length;
-    const acts = `<span class="sp"></span>${spike ? `<button class="ap-button stroked grey" data-srcopen="the post">Open post<i class="ap-icon-external-link"></i></button>` : ""}<button class="ap-button ${canSend ? "stroked grey" : "primary blue"}" data-escres="${e.id}"><i class="ap-icon-check"></i>Mark as resolved</button>${canSend ? `<button class="ap-button primary blue" data-escsend="${e.id}" ${draft.trim() ? "" : "disabled"}><i class="ap-icon-paper-plane"></i>Send reply</button>` : ""}`;
-    return `<article class="it v2 v4 v5 esc-it" id="esc-${e.id}">
+    const acts = `${spike ? `<button class="ap-link standalone" data-srcopen="the post">Open post<i class="ap-icon-external-link"></i></button>` : ""}<span class="sp"></span><button class="ap-button ${canSend ? "stroked grey" : "primary blue"}" data-escres="${e.id}"><i class="ap-icon-check"></i>Mark as resolved</button>${canSend ? `<button class="ap-button primary blue" data-escsend="${e.id}" ${draft.trim() ? "" : "disabled"}><i class="ap-icon-paper-plane"></i>Send reply</button>` : ""}`;
+    return `<article class="it v2 v4 v5 c6 esc-it" id="esc-${e.id}">
       ${strip}
       <div class="c5">
         <div class="hd4">${av}<div class="id2"><b>${who}</b><span class="m2">${meta}</span></div></div>
-        <div class="g5 ${spike ? "one" : ""}"><div class="in5">${inn}</div>${spike ? "" : `<div class="out5">${out}</div>`}</div>
+        <div class="g5 th6 ${spike ? "one" : ""}"><div class="in5">${inn}</div>${spike ? "" : `<div class="out5">${out}</div>`}</div>
       </div>
       <div class="tray">${acts}</div>
     </article>`;
@@ -1548,7 +1582,7 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
       if (k === "like") return row(k, `<div class="sa-b">Like ${x.k === "review" ? "this review" : String(x.a || "their").replace(/^@/,"").split(/[ .]/)[0] + "'s " + where}</div>`);
       if (k === "reply") return row(k, editing
         ? `<textarea id="d-${x.id}" class="ta ed2" rows="2" data-draft="${x.id}" aria-label="Your reply" placeholder="Write your reply…">${esc(draft)}</textarea>`
-        : `<div class="bub2 tint" style="--c:${a.c}" data-bubedit="${x.id}" title="Edit in Take over"><span class="bt">${esc(draft)}</span><span class="bic"><button class="ap-icon-button bedit" data-edit="${x.id}" aria-label="Edit the reply in Take over" data-tip="Edit in Take over"><i class="ap-icon-pen"></i></button></span></div>`);
+        : `<div class="bub2 tint" style="--c:${a.c}" data-bubedit="${x.id}" title="Click to edit"><span class="bt">${esc(draft)}</span><span class="bic"><button class="ap-icon-button bedit" data-edit="${x.id}" aria-label="Edit the reply" data-tip="Edit"><i class="ap-icon-pen"></i></button></span></div>`);
       if (k === "dm") return row(k, `<div class="bub2 tint dmb" style="--c:${a.c}"><span class="bt">${esc(dmText(x))}</span></div>`);
       const why = x.tag || t.tag;
       return row(k, `<div class="sa-b">${k === "hide" ? `Hide this ${where} from public view` : `Delete this ${where}`}</div>`, why);
@@ -1558,8 +1592,8 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
     const skip = `<button class="ap-button ghost grey" data-do="${x.id}:review" data-tip="Mark as reviewed. Nothing is sent">Review</button>`;
     const take = `<button class="ap-button ${empty ? "primary blue" : "stroked grey"}" data-takeover="${x.id}"><i class="ap-icon-user"></i>Take over</button>`;
     const acts = editing
-      ? `${skip}<span class="sp"></span><button class="ap-button ghost grey" data-ecancel="${x.id}">Cancel</button><button class="ap-button primary blue" data-do="${x.id}:${actKey(L)}" data-acc="${x.id}" ${String(draft).trim() ? "" : "disabled"}><i class="ap-icon-${pIc}"></i>${lbl}</button>`
-      : `${skip}<span class="sp"></span>${take}${empty ? "" : `<button class="ap-button primary blue" data-do="${x.id}:${actKey(L)}"><i class="ap-icon-${pIc}"></i>${lbl}</button>`}`;
+      ? `${skip}<button class="ap-button ghost grey" data-ecancel="${x.id}">Cancel</button><button class="ap-button primary blue" data-do="${x.id}:${actKey(L)}" data-acc="${x.id}" ${String(draft).trim() ? "" : "disabled"}><i class="ap-icon-${pIc}"></i>${lbl}</button>`
+      : `${skip}${take}${empty ? "" : `<button class="ap-button primary blue" data-do="${x.id}:${actKey(L)}"><i class="ap-icon-${pIc}"></i>${lbl}</button>`}`;
     const sug = `<div class="brow">${whyBtn(x)}<div class="sgl">${head}${rows}</div>${agAv}</div>`;
     return { sug, acts, draft, empty, reply, like, editing, L };
   }
@@ -1603,12 +1637,12 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
   function card(x, o = {}) {
     const t = TH[x.th], aid = t.ag, a = AG[aid], like = t.act === "like", mod = aid === "moderation";
     const pt = parts(x), ty = TYI[x.k];
-    const chk = S.page === "agent" ? `<span class="avsel"><label class="ap-checkbox-container bulk" title="Select"><input type="checkbox" data-sel="${x.id}" ${S.sel.has(x.id) ? "checked" : ""} aria-label="Select ${esc(x.a)}"><i></i></label><span class="avw">${avatar(x.a, x.net, 24)}</span></span>` : `<span class="avsel"><span class="avw">${avatar(x.a, x.net, 24)}</span></span>`;
+    const chk = S.page === "agent" ? `<span class="avsel"><label class="ap-checkbox-container bulk" title="Select"><input type="checkbox" data-sel="${x.id}" ${S.sel.has(x.id) ? "checked" : ""} aria-label="Select ${esc(x.a)}"><i></i></label><span class="avw">${avatar(x.a, x.net, 32)}</span></span>` : `<span class="avsel"><span class="avw">${avatar(x.a, x.net, 32)}</span></span>`;
     const refusing = S.refusing === x.id;
-    const art5 = `<article class="it v2 v4 v5 ${S.enter === x.id ? "enter" : ""} ${S.sel.has(x.id) ? "sel" : ""} ${S.sel.size ? "selmode" : ""}" id="it-${x.id}" data-item="${x.id}">
+    const art5 = `<article class="it v2 v4 v5 c6 ${S.enter === x.id ? "enter" : ""} ${S.sel.has(x.id) ? "sel" : ""} ${S.sel.size ? "selmode" : ""}" id="it-${x.id}" data-item="${x.id}">
       <div class="c5">
-      <div class="hd4">${chk}<div class="id2"><b>${esc(x.a)}</b><span class="m2"><span class="mt"><i class="ap-icon-${ty[0]}" aria-hidden="true"></i>${ty[1]}</span><span class="sepd">·</span><span>${kf(x.f)} followers</span><span class="sepd">·</span><span>${rel(x.at)} ago</span></span></div><span class="sp"></span>${pvLink(x)}${S.page === "agent" ? "" : agb(aid)}<div class="ovf"><button class="ap-button ghost grey" data-menu="${x.id}" aria-haspopup="menu" aria-expanded="${S.menu === x.id}" aria-label="More actions"><i class="ap-icon-more"></i></button>${S.menu === x.id ? `<div class="ap-action-dropdown" role="menu"><button class="ap-action-dropdown-item" role="menuitem" data-agset="${aid}"><i class="ap-icon-cog"></i><span class="ap-action-dropdown-item-label">Go to ${a.name} configuration</span></button></div>` : ""}</div></div>
-      <div class="g5">
+      <div class="hd4">${chk}<div class="id2"><b>${esc(x.a)}</b><span class="m2"><span class="mt"><i class="ap-icon-${ty[0]}" aria-hidden="true"></i>${ty[1]}</span><span class="sepd">·</span><span>${kf(x.f)} followers</span><span class="sepd">·</span><span>${rel(x.at)} ago</span></span></div><span class="sp"></span>${S.page === "agent" ? "" : agb(aid)}<div class="ovf"><button class="ap-button ghost grey" data-menu="${x.id}" aria-haspopup="menu" aria-expanded="${S.menu === x.id}" aria-label="More actions"><i class="ap-icon-more"></i></button>${S.menu === x.id ? `<div class="ap-action-dropdown" role="menu"><button class="ap-action-dropdown-item" role="menuitem" data-agset="${aid}"><i class="ap-icon-cog"></i><span class="ap-action-dropdown-item-label">Go to ${a.name} configuration</span></button></div>` : ""}</div></div>
+      <div class="g5 th6">
         <div class="in5">
           ${x.par ? `<div class="par"><span>Reply to</span><b>${esc(x.par.a)}</b><span>“${esc(x.par.t)}”</span></div>` : ""}
           <p class="msg">${esc(x.t)}</p>
@@ -1618,7 +1652,7 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
         </div>
       </div>
       </div>
-      ${refusing ? `<div class="tray rfm">${refusePanel(x, mod ? "mod" : like ? "like" : "reply")}</div>` : `<div class="tray">${pt.acts}</div>`}
+      ${refusing ? `<div class="tray rfm">${refusePanel(x, mod ? "mod" : like ? "like" : "reply")}</div>` : `<div class="tray">${pvLink(x)}<span class="sp"></span>${pt.acts}</div>`}
     </article>`;
     return art5;
   }
@@ -1969,7 +2003,7 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
     if (ev.target.closest("[data-stay]") && !ev.target.closest("button")) return;
     const eb = ev.target.closest("[data-escbub]"); if (eb && !ev.target.closest("button") && !getSelection().toString()) { S.escEd = eb.dataset.escbub; render(); const ta = document.querySelector(`[data-escdraft="${eb.dataset.escbub}"]`); if (ta) { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); } return; }
     const be = ev.target.closest("[data-bubedit]");
-    if (be && !ev.target.closest("button") && !getSelection().toString()) { openTakeover(be.dataset.bubedit); return; }
+    if (be && !ev.target.closest("button") && !getSelection().toString()) { startEdit(be.dataset.bubedit); return; }
     const b = ev.target.closest("button, [data-close], [data-pclose], .agc");
     if (S.menu && !(b && (b.dataset.menu || b.dataset.agset))) { S.menu = null; render(); if (!b) return; }
     if (!b) return;
@@ -2004,7 +2038,7 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
     if (d.whyclose) { const id = S.why; S.why = null; render(); document.querySelector(`[data-why="${id}"]`)?.focus(); return; }
     if (d.ovconf !== undefined && !d.setmode) { S.ovConf = d.ovconf || null; render(); return; }
     if (d.rsn) { S.rsn.has(d.rsn) ? S.rsn.delete(d.rsn) : S.rsn.add(d.rsn); S.menu = null; render(); return; }
-    if (d.edit) { openTakeover(d.edit); return; }
+    if (d.edit) { startEdit(d.edit); return; }
     if (false) { const x = items.find((i) => i.id === d.edit); S.editing = d.edit; S.ed[d.edit] = x.d || ""; S.refusing = null; render(); const ta = $((S.panel === d.edit ? "#pd-" : "#d-") + d.edit) || $("#d-" + d.edit); if (ta) { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); } return; }
     if (d.ecancel) { S.editing = null; delete S.ed[d.ecancel]; render(); return; }
     if (d.pvset) { S.pv = d.pvset; S.pexp.clear(); S.ppop = null; S.panel = null; drawPanel(); render(); return; }
