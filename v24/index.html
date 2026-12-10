@@ -757,7 +757,7 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
 .agh .t .aga { margin-right:2px; }
 .agh .ovf { position:relative; }
 .agx-h .ovf, .agh-r .ovf { position:relative; }
-.agx-h .ovf > .ap-button, .agh-r .ovf > .ap-button { width:32px; height:32px; min-width:32px; padding:0; justify-content:center; }
+
 .agx-h .ap-action-dropdown, .agh-r .ap-action-dropdown { position:absolute; right:0; top:calc(100% + 4px); z-index:20; min-width:220px; }
 .agh-r { margin-left:auto; align-self:center; display:flex; gap:8px; align-items:center; }
 .agx.wide { display:grid; grid-template-columns:minmax(120px, 160px) minmax(0, 1fr); gap:24px; align-items:center; cursor:default; padding:16px 20px; margin:4px 0 20px; }
@@ -810,12 +810,12 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
 .g5 .out5 .rf { margin:0; }
 .it.v5 .brow { align-items:flex-start; }
 .it.v5 .bub2 { padding:8px 6px 8px 12px; gap:4px; }
-.bub2 .bic { display:flex; gap:0; flex:none; margin:-4px -2px -4px 0; }
-.bub2 .bic .ap-icon-button { width:32px; height:32px; min-width:32px; }
-.brow > .bwhy { flex:none; width:32px; height:32px; min-width:32px; margin-top:4px; }
+.bub2 .bic { display:flex; gap:0; flex:none; margin:-4px -2px -4px 0; } /* DS 36px icon button inside a 42px bubble */
+
+.brow > .bwhy { flex:none; margin-top:3px; }
 .brow > .bwhy.warn i { color:var(--ref-color-yellow-150, #9a6a00); }
 .brow > .bwhy[aria-expanded="true"] { background:var(--ref-color-grey-10); }
-.ib-sug .brow > .bwhy { margin-top:4px; }
+.ib-sug .brow > .bwhy { margin-top:3px; }
 .bub2.act { padding:8px 6px 8px 12px; gap:8px; }
 /* agent suggestion = tinted with the agent colour, solid border */
 .bub2.tint { background:color-mix(in srgb, var(--c) 12%, white); border:1px solid color-mix(in srgb, var(--c) 40%, white); color:var(--ref-color-grey-150, var(--fg));  }
@@ -838,7 +838,7 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
 .whypop[hidden] { display:none; }
 .whypop .wh { display:flex; align-items:center; gap:8px; }
 .whypop .wh b { font-size:14px; flex:1; }
-.whypop .wh .ap-icon-button { width:28px; height:28px; min-width:28px; margin:-4px -6px -4px 0; }
+.whypop .wh .ap-icon-button { margin:-8px -8px -8px 0; }
 .whypop .rsn { width:auto; padding:0; border:0; background:none; align-self:stretch; }
 .whypop .warnl { display:flex; gap:6px; align-items:flex-start; margin:0; padding:8px 10px; border-radius:8px; background:var(--ref-color-yellow-10, #fff7e0); color:var(--ref-color-yellow-150, #9a6a00); }
 .whypop .warnl i { font-size:14px; margin-top:2px; }
@@ -1072,7 +1072,7 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
 .tk7 .sgl { gap:12px; }
 .tk7 textarea.ed2 { width:100%; box-sizing:border-box; }
 /* V24: edit field = same box as the bubble (same padding, text inset, min height) so nothing jumps on edit / confirm */
-.it.c6 textarea.ed2 { box-sizing:border-box; min-height:42px; padding:12px 40px 8px 12px; }
+.it.c6 textarea.ed2 { box-sizing:border-box; min-height:42px; padding:12px 44px 8px 12px; }
 .sa > textarea.ed2 { flex:none; width:100%; } /* in the column, height follows the text */
 .tk7 .sa-k { min-height:24px; } /* same row height with or without the Ready to send status */
 .tk-tools { display:flex; gap:4px; margin-top:-4px; }
@@ -1776,7 +1776,7 @@ details.psel-d .pv-list { height:auto; max-height:412px; }
     if (S.to && S.to.id === x.id) return tkCard(x, chk, ty, a, aid);
     const art5 = `<article class="it v2 v4 v5 c6 ${S.enter === x.id ? "enter" : ""} ${S.sel.has(x.id) ? "sel" : ""} ${S.sel.size ? "selmode" : ""}" id="it-${x.id}" data-item="${x.id}">
       <div class="c5">
-      <div class="hd4">${chk}<div class="id2"><b>${esc(x.a)}</b><span class="m2"><span class="mt"><i class="ap-icon-${ty[0]}" aria-hidden="true"></i>${ty[1]}</span><span class="sepd">·</span><span>${kf(x.f)} followers</span><span class="sepd">·</span><span>${rel(x.at)} ago</span></span></div><span class="sp"></span>${S.page === "agent" ? "" : agb(aid)}<div class="ovf"><button class="ap-button ghost grey" data-menu="${x.id}" aria-haspopup="menu" aria-expanded="${S.menu === x.id}" aria-label="More actions"><i class="ap-icon-more"></i></button>${S.menu === x.id ? `<div class="ap-action-dropdown" role="menu"><button class="ap-action-dropdown-item" role="menuitem" data-agset="${aid}"><i class="ap-icon-cog"></i><span class="ap-action-dropdown-item-label">Go to ${a.name} configuration</span></button></div>` : ""}</div></div>
+      <div class="hd4">${chk}<div class="id2"><b>${esc(x.a)}</b><span class="m2"><span class="mt"><i class="ap-icon-${ty[0]}" aria-hidden="true"></i>${ty[1]}</span><span class="sepd">·</span><span>${kf(x.f)} followers</span><span class="sepd">·</span><span>${rel(x.at)} ago</span></span></div><span class="sp"></span>${S.page === "agent" ? "" : agb(aid)}<div class="ovf"><button class="ap-icon-button" data-menu="${x.id}" aria-haspopup="menu" aria-expanded="${S.menu === x.id}" aria-label="More actions"><i class="ap-icon-more"></i></button>${S.menu === x.id ? `<div class="ap-action-dropdown" role="menu"><button class="ap-action-dropdown-item" role="menuitem" data-agset="${aid}"><i class="ap-icon-cog"></i><span class="ap-action-dropdown-item-label">Go to ${a.name} configuration</span></button></div>` : ""}</div></div>
       <div class="g5 th6">
         <div class="in5">
           ${x.par ? `<div class="par"><span>Reply to</span><b>${esc(x.par.a)}</b><span>“${esc(x.par.t)}”</span></div>` : ""}
@@ -1966,7 +1966,7 @@ details.psel-d .pv-list { height:auto; max-height:412px; }
   const modePill = (k) => { const [l, c] = modeL(k); return `<span class="ap-status ${c} mpill">${l}</span>`; };
   function agMenu(k, where) {
     const open = S.agMenu === k + ":" + where, a = AG[k];
-    return `<div class="ovf" data-stay="1"><button class="ap-button ghost grey" data-agmenu="${k}:${where}" aria-haspopup="menu" aria-expanded="${open}" aria-label="${a.name} actions"><i class="ap-icon-more"></i></button>${open ? `<div class="ap-action-dropdown" role="menu">
+    return `<div class="ovf" data-stay="1"><button class="ap-icon-button" data-agmenu="${k}:${where}" aria-haspopup="menu" aria-expanded="${open}" aria-label="${a.name} actions"><i class="ap-icon-more"></i></button>${open ? `<div class="ap-action-dropdown" role="menu">
       ${S.paused[k] ? `<button class="ap-action-dropdown-item" role="menuitem" data-resume="${k}"><i class="ap-icon-play"></i><span class="ap-action-dropdown-item-label">Resume ${a.name}</span></button>`
         : S.mode[k] === "off" ? "" : `<button class="ap-action-dropdown-item" role="menuitem" data-pause="${k}"><i class="ap-icon-pause"></i><span class="ap-action-dropdown-item-label">Pause ${a.name}</span></button>`}
       <button class="ap-action-dropdown-item" role="menuitem" data-nav="agent:${k}:config"><i class="ap-icon-cog"></i><span class="ap-action-dropdown-item-label">Configuration</span></button>
