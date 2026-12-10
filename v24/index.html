@@ -101,8 +101,9 @@ h1, h2, h3, p { margin:0; }
 .msel.set .ap-select-trigger { border-color:var(--ref-color-electric-blue-100); }
 .msel .ap-select-dropdown { min-width:280px; right:auto; }
 .msel .ap-select-option { cursor:pointer; }
-.msel .ap-select-option .ap-checkbox-container { flex:none; }
-.msel .ap-select-option-badge { margin-left:auto; }
+.msel .ap-select-option > .ap-checkbox-container { flex:1; min-width:0; } /* DS: icon/avatar + text are the checkbox label (ap-dropdown-item-multiple-*) */
+.msel .msel-ol { flex:1; min-width:0; display:flex; align-items:center; gap:var(--ref-spacing-xxs); }
+.msel .ap-select-option > .ap-counter { margin-left:auto; flex:none; }
 .msel .ap-select-option.two-lines { align-items:center; }
 /* Post filter: port of inbox post-view (libs/conversation/inbox/ui post-view + post-view-card) */
 .pv { position:relative; }
@@ -1853,7 +1854,7 @@ details.psel-d .pv-list { height:auto; max-height:412px; }
   const KICON = { comment: "single-chat-bubble", reply: "arrow-left", dm: "paper-plane", mention: "user", review: "rounded-check" };
   const FOPTS = {
     ag: () => Object.entries(AG).map(([k, a]) => ({ v: k, l: a.name, lead: `<span class="msel-dot" style="background:${a.c}"></span>`, off: !on(k), badge: on(k) ? null : "Off" })),
-    prof: () => Object.entries(PROF).map(([k, p]) => ({ v: k, l: p.label.split(" · ")[1], cap: { IG: "Instagram", FB: "Facebook", TT: "TikTok", LI: "LinkedIn" }[p.net], lead: BRAND(p.net) })),
+    prof: () => Object.entries(PROF).map(([k, p]) => ({ v: k, l: p.label.split(" · ")[1], q: { IG: "Instagram", FB: "Facebook", TT: "TikTok", LI: "LinkedIn" }[p.net], lead: BRAND(p.net) })),
     kind: () => Object.entries(KIND).map(([k, l]) => ({ v: k, l, lead: `<i class="ap-icon-${KICON[k]} ap-select-option-icon"></i>` }))
   };
   const FLABEL = { ag: ["Agent", "All agents"], prof: ["Profile", "All profiles"], kind: ["Type", "All types"] };
@@ -1870,11 +1871,9 @@ details.psel-d .pv-list { height:auto; max-height:412px; }
         <div class="ap-select-divider"></div>
         <div class="ap-select-options">${opts.map((o) => {
           const n = o.off ? 0 : cnt((x) => x[f] === o.v);
-          return `<label class="ap-select-option ${o.cap ? "two-lines" : ""} ${sel.has(o.v) ? "selected" : ""} ${o.off ? "disabled" : ""}" data-oname="${esc(o.l.toLowerCase())} ${esc((o.cap || "").toLowerCase())}">
-            <span class="ap-checkbox-container"><input type="checkbox" class="ap-select-option-checkbox" data-fopt="${f}:${o.v}" ${sel.has(o.v) ? "checked" : ""} ${o.off ? "disabled" : ""}><i></i></span>
-            ${o.lead}
-            ${o.cap ? `<span class="ap-select-option-content"><span class="ap-select-option-title">${esc(o.l)}</span><span class="ap-select-option-caption">${o.cap}</span></span>` : `<span class="ap-select-option-text">${esc(o.l)}</span>`}
-            <span class="ap-select-option-badge">${o.badge || n}</span>
+          return `<label class="ap-select-option ${o.cap ? "two-lines" : ""} ${sel.has(o.v) ? "selected" : ""} ${o.off ? "disabled" : ""}" data-oname="${esc(o.l.toLowerCase())} ${esc((o.cap || o.q || "").toLowerCase())}">
+            <span class="ap-checkbox-container"><input type="checkbox" class="ap-select-option-checkbox" data-fopt="${f}:${o.v}" ${sel.has(o.v) ? "checked" : ""} ${o.off ? "disabled" : ""}><i></i><span class="msel-ol">${o.lead}${o.cap ? `<span class="ap-select-option-content"><span class="ap-select-option-title">${esc(o.l)}</span><span class="ap-select-option-caption">${o.cap}</span></span>` : `<span class="ap-select-option-text">${esc(o.l)}</span>`}</span></span>
+            <span class="ap-counter normal grey bg">${o.badge || n}</span>
           </label>`; }).join("")}</div>
       </div>
     </details>`;
