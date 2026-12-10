@@ -84,6 +84,7 @@ h1, h2, h3, p { margin:0; }
 /* sticky filters */
 .fbar { position:sticky; top:0; z-index:20; display:flex; align-items:center; gap:8px; flex-wrap:wrap; min-height:var(--fbar-h); padding:12px 0; background:var(--bg); }
 .fbar.stuck { box-shadow:0 1px 0 var(--line); }
+.fbar-r { margin-left:auto; display:flex; align-items:center; flex:none; } /* V24: paging + Stack/List stay together on the right, even when the bar wraps */
 .fbar::before { content:""; position:absolute; inset:0; background:var(--bg); box-shadow:0 0 0 100vmax var(--bg); clip-path:inset(0 -100vmax); z-index:-1; }
 .fbar.stuck::before { box-shadow:0 1px 0 var(--line); }
 .ov { display:inline-flex; align-items:center; gap:6px; height:36px; padding:0 14px; border-radius:999px; border:1px solid var(--line); background:var(--white); font-weight:600; color:var(--muted); }
@@ -928,7 +929,7 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
 
 .rsn.tkn { display:inline-flex; align-items:center; gap:4px; font-style:normal; }
 /* V22 · several actions in one suggestion + take over */
-.sgl { flex:1; min-width:0; display:flex; flex-direction:column; gap:8px; }
+.sgl { flex:1; min-width:0; display:flex; flex-direction:column; gap:12px; }
 .pgr { display:flex; flex-direction:column; align-items:center; gap:4px; margin-top:16px; }
 .pgr-c { font-size:13px; color:var(--muted); }
 .sa-n { display:flex; align-items:center; gap:8px; font-size:11px; line-height:16px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:var(--muted); }
@@ -981,23 +982,36 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
 .nav .brand { height:64px; padding:0 16px; display:flex; align-items:center; }
 .nav .brand .mono { display:none; }
 .nav .nb { padding:6px 10px; gap:4px; }
-.nav .ni, .snav2 .ni { font-size:16px; line-height:24px; padding:8px 10px; font-weight:400; }
-.nav .ni > i, .snav2 .ni > i { font-size:18px; color:var(--fg); }
+.nav .ni, .snav2 .ni { font-size:var(--sys-text-style-body-size, 14px); line-height:20px; padding:8px 10px; font-weight:400; }
+.nav .ni > i, .snav2 .ni > i { font-size:16px; color:var(--fg); }
 .nav .ni.on, .snav2 .ni.on { font-weight:600; }
 .nav .ni.on > i, .snav2 .ni.on > i { color:var(--ref-color-electric-blue-100); }
-.nav .ni .chev { margin-left:auto; font-size:16px; color:var(--fg); }
+.nav .ni .chev { margin-left:auto; font-size:14px; color:var(--fg); }
 .nav .ni.sub2 { padding-left:38px; color:var(--muted); }
 .nav .nf { border-top:1px solid var(--line); padding:12px 10px; gap:4px; }
 .nav .me { display:flex; align-items:center; gap:10px; margin-top:6px; padding:8px 10px; border-radius:var(--sys-border-radius-lg); box-shadow:inset 0 0 0 1px var(--line); font-size:var(--sys-text-style-body-size); text-align:left; }
 .nav .me:hover { background:var(--ref-color-grey-10); }
 .nav .me .av { width:24px; height:24px; border-radius:50%; background:var(--ref-color-grey-40); color:var(--white); display:grid; place-items:center; font-size:12px; font-weight:600; }
-.snav2 .sn-h { height:64px; padding:0 10px 0 20px; display:flex; align-items:center; gap:8px; font-size:18px; border-bottom:1px solid var(--line); }
-.snav2 .sn-h .beta { font-size:11px; font-weight:700; letter-spacing:.04em; color:var(--ref-color-electric-blue-100); }
+.snav2 .sn-h { height:64px; padding:0 10px 0 20px; display:flex; align-items:center; gap:8px; font-size:16px; border-bottom:1px solid var(--line); }
+.snav2 .sn-h .ap-badge { flex:none; }
+/* DS CSS-UI .ap-badge / .ap-counter (ui-theme css-ui/_badge.scss, _counter.scss) */
+.ap-badge { display:inline-flex; align-items:center; justify-content:center; padding:0 var(--comp-badge-padding-right) 0 var(--comp-badge-padding-left); font-weight:var(--comp-badge-text-style-font-weight); font-family:var(--comp-badge-text-style-font-family); line-height:var(--comp-badge-text-style-line-height); font-size:var(--comp-badge-text-style-size); height:var(--comp-badge-height); max-height:var(--comp-badge-height); border-radius:2px; white-space:nowrap; box-sizing:border-box; }
+.ap-badge.blue { background-color:var(--comp-badge-blue-background-color); color:var(--comp-badge-blue-color); }
+.ap-counter { display:inline-flex; align-items:center; justify-content:center; width:fit-content; border-radius:var(--comp-counter-border-radius); padding:0 2px; box-sizing:border-box; }
+.ap-counter.normal { font-weight:var(--comp-counter-text-style-font-weight); font-family:var(--comp-counter-text-style-font-family); line-height:var(--comp-counter-text-style-line-height); font-size:var(--comp-counter-text-style-size); height:var(--comp-counter-height); max-height:var(--comp-counter-height); }
+.ap-counter.blue { color:var(--comp-counter-blue-color); }
+.ap-counter.blue.bg { background-color:var(--comp-counter-blue-with-background-background-color); }
+.ap-counter.grey { color:var(--comp-counter-grey-color); }
+.ap-counter.grey.bg { background-color:var(--comp-counter-grey-with-background-background-color); }
+.ap-counter.orange { color:var(--comp-counter-orange-color); }
+.ap-counter.orange.bg { color:var(--comp-counter-orange-with-background-color); background-color:var(--comp-counter-orange-with-background-background-color); }
+.snav2 .ni .ap-counter { margin-left:auto; }
+.snav2 .ni .nt { margin-left:auto; font-size:var(--sys-text-style-caption-size); color:var(--muted); }
 .snav2 .sn-b { padding:12px 10px; gap:4px; }
 .snav2 .sn-l { padding:16px 10px 6px; }
 .snav2 .sn-f { height:56px; padding:0 10px 0 20px; display:flex; align-items:center; border-top:1px solid var(--line); }
 .snav2 .sn-f .fb { display:flex; align-items:center; gap:8px; font-weight:600; color:var(--ref-color-electric-blue-100); }
-.snav2 .sn-f .fb i { font-size:18px; }
+.snav2 .sn-f .fb i { font-size:16px; }
 .snav2 .sn-f .fb:hover { text-decoration:underline; }
 @media (max-width:1100px) { .nav .brand { justify-content:center; padding:0; } .nav .brand .full { display:none; } .nav .brand .mono { display:block; } .nav .ni.sub2, .nav .ni .chev, .nav .me .l { display:none; } .nav .me { justify-content:center; box-shadow:none; } }
 
@@ -1057,6 +1071,10 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
 .tki6 .ap-icon-button.on .ap-icon-heart_fill { color:var(--ref-color-red-100); }
 .tk7 .sgl { gap:12px; }
 .tk7 textarea.ed2 { width:100%; box-sizing:border-box; }
+/* V24: edit field = same box as the bubble (same padding, text inset, min height) so nothing jumps on edit / confirm */
+.it.c6 textarea.ed2 { box-sizing:border-box; min-height:42px; padding:12px 40px 8px 12px; }
+.sa > textarea.ed2 { flex:none; width:100%; } /* in the column, height follows the text */
+.tk7 .sa-k { min-height:24px; } /* same row height with or without the Ready to send status */
 .tk-tools { display:flex; gap:4px; margin-top:-4px; }
 .tk-who { display:inline-flex; align-items:center; gap:8px; font-size:var(--sys-text-style-caption-size); color:var(--ref-color-grey-80); white-space:nowrap; }
 .tk-who b { color:var(--ref-color-grey-100); }
@@ -1086,7 +1104,9 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
 .tk7 .tray { gap:8px; }
 /* V24 post filter: same dropdown as the other filters, single select */
 .psel { min-width:340px; max-width:380px; }
-details.msel[data-msel="post"] .ap-select-dropdown { left:auto; right:0; }
+details.psel-d { position:relative; }
+details.psel-d .pv-menu { width:440px; left:0; right:auto; }
+details.psel-d .pv-list { height:auto; max-height:412px; }
 .psel .ap-select-option { width:100%; border:0; background:none; text-align:left; font:inherit; color:inherit; cursor:pointer; gap:8px; }
 .psel .ap-select-option.selected { background:var(--ref-color-electric-blue-05, #f2f6ff); }
 .psel-th { width:32px; height:32px; flex:none; border-radius:4px; overflow:hidden; display:block; }
@@ -1248,7 +1268,7 @@ details.msel[data-msel="post"] .ap-select-dropdown { left:auto; right:0; }
   const S = {
     view: QP.get("view") === "list" ? "list" : "stack",
     f: { ag: new Set(), prof: new Set(), kind: new Set() }, openSel: null,
-    cur: null, ed: {}, editing: null, pv: ["panel", "strip", "inline", "popover", "grouped"].includes(QP.get("postview")) ? QP.get("postview") : "panel", pexp: new Set(), ppop: null, panel: null, prsn: false, pmore: false, logN: 12, menu: null, enter: null, refusing: null, rr: { chip: null, text: "" }, flash: null, drawer: false,
+    cur: null, ed: {}, editing: null, edDm: {}, editingDm: null, pv: ["panel", "strip", "inline", "popover", "grouped"].includes(QP.get("postview")) ? QP.get("postview") : "panel", pexp: new Set(), ppop: null, panel: null, prsn: false, pmore: false, logN: 12, menu: null, enter: null, refusing: null, rr: { chip: null, text: "" }, flash: null, drawer: false,
     mode: { lead: "suggest", support: "suggest", partnerships: "suggest", engagement: "auto", moderation: "suggest" },
     page: QP.get("page") === "agent" ? "agent" : "overview", agSel: AG[QP.get("ag")] ? QP.get("ag") : "lead", tab: QP.get("tab") === "config" ? "config" : "feed", gEdit: {},
     logAg: new Set(), sel: new Set(), bulkRf: null, autoHide: new Set(),
@@ -1441,12 +1461,12 @@ details.msel[data-msel="post"] .ap-select-dropdown { left:auto; right:0; }
   function snav() {
     const cnt = (k) => items.filter((x) => x.status === "pending" && agOf(x) === k).length;
     const e = escOpen().length;
-    return `<div class="sn-h"><span>Agentic Inbox</span><span class="beta">BETA</span><span class="sp"></span><button class="ap-icon-button ghost grey small" aria-label="Collapse menu" data-tip="Collapse menu"><i class="ap-icon-chevron-left"></i></button></div>
+    return `<div class="sn-h"><span>Agentic Inbox</span><span class="ap-badge blue">Beta</span><span class="sp"></span><button class="ap-icon-button ghost grey small" aria-label="Collapse menu" data-tip="Collapse menu"><i class="ap-icon-chevron-left"></i></button></div>
       <div class="sn-b">
-        <button class="ni ${S.page === "overview" ? "on" : ""}" data-nav="overview"><i class="ap-icon-sparkles"></i><span class="l">Overview</span><span class="n">${allPending().length}</span></button>
+        <button class="ni ${S.page === "overview" ? "on" : ""}" data-nav="overview"><i class="ap-icon-sparkles"></i><span class="l">Overview</span><span class="ap-counter normal ${S.page === "overview" ? "blue" : "grey"} bg">${allPending().length}</span></button>
         <div class="sn-l">Agents</div>
-        <button class="ni ${S.page === "esc" ? "on" : ""}" data-nav="esc"><i class="ap-icon-flag"></i><span class="l">Escalations</span>${e ? `<span class="n r">${e}</span>` : ""}</button>
-        ${Object.entries(AG).map(([k, a]) => `<button class="ni ${S.page === "agent" && S.agSel === k ? "on" : ""}" data-nav="agent:${k}"><i class="ap-icon-${AGI[k]}" style="color:${a.c}"></i><span class="l">${a.name}</span>${S.mode[k] === "off" ? `<span class="n t">Off</span>` : S.mode[k] === "auto" ? `<span class="n t">Auto</span>` : `<span class="n">${cnt(k)}</span>`}</button>`).join("")}
+        <button class="ni ${S.page === "esc" ? "on" : ""}" data-nav="esc"><i class="ap-icon-flag"></i><span class="l">Escalations</span>${e ? `<span class="ap-counter normal orange bg">${e}</span>` : ""}</button>
+        ${Object.entries(AG).map(([k, a]) => `<button class="ni ${S.page === "agent" && S.agSel === k ? "on" : ""}" data-nav="agent:${k}"><i class="ap-icon-${AGI[k]}" style="color:${a.c}"></i><span class="l">${a.name}</span>${S.mode[k] === "off" ? `<span class="nt">Off</span>` : S.mode[k] === "auto" ? `<span class="nt">Auto</span>` : `<span class="ap-counter normal ${S.page === "agent" && S.agSel === k ? "blue" : "grey"} bg">${cnt(k)}</span>`}</button>`).join("")}
       </div>
       <div class="sn-f"><button class="fb"><i class="ap-icon-single-chat-bubble"></i>Give feedback</button><span class="sp"></span><button class="ap-icon-button ghost grey small" aria-label="Report a bug" data-tip="Report a bug"><i class="ap-icon-bug"></i></button></div>`;
   }
@@ -1645,8 +1665,9 @@ details.msel[data-msel="post"] .ap-select-dropdown { left:auto; right:0; }
   function parts(x) {
     const t = TH[x.th], aid = t.ag, a = AG[aid], L = sugActs(x), reply = L.includes("reply"), like = L.includes("like");
     const empty = !L.length;
-    const editing = S.editing === x.id;
-    const draft = editing ? (S.ed[x.id] ?? x.d ?? "") : (x.d ?? "");
+    const editRep = S.editing === x.id, editDm = S.editingDm === x.id, editing = editRep || editDm;
+    const draft = editRep ? (S.ed[x.id] ?? x.d ?? "") : (x.d ?? "");
+    const dmDraft = editDm ? (S.edDm[x.id] ?? dmText(x)) : dmText(x);
     const agAv = `<span class="aga ico" style="--c:${a.c}" title="${a.name} agent"><i class="ap-icon-${AGICON[aid]}"></i></span>`;
     const where = x.k === "dm" ? "message" : x.k === "review" ? "review" : x.k === "mention" ? "mention" : "comment";
     const row = (k, body, why) => `<div class="sa"><span class="sa-k"><i class="ap-icon-${ACT[k][0]}"></i>${k === "reply" && x.k === "dm" ? "Reply in DM" : k === "reply" ? "Public reply" : ACT[k][1]}${why ? `<span class="sa-r">${why}</span>` : ""}</span>${body}</div>`;
@@ -1654,10 +1675,13 @@ details.msel[data-msel="post"] .ap-select-dropdown { left:auto; right:0; }
     if (empty) rows = `<div class="bub2 act none"><i class="ap-icon-info"></i><span class="bt">${a.name} has no suggestion for this one. Take over to answer it.</span></div>`;
     else rows = L.map((k) => {
       if (k === "like") return row(k, `<div class="sa-b">Like ${x.k === "review" ? "this review" : String(x.a || "their").replace(/^@/,"").split(/[ .]/)[0] + "'s " + where}</div>`);
-      if (k === "reply") return row(k, editing
+      if (k === "reply") return row(k, editRep
         ? `<textarea id="d-${x.id}" class="ta ed2" rows="2" data-draft="${x.id}" aria-label="Your reply" placeholder="Write your reply…">${esc(draft)}</textarea>`
         : `<div class="bub2 tint" style="--c:${a.c}" data-bubedit="${x.id}" title="Click to edit"><span class="bt">${esc(draft)}</span><span class="bic"><button class="ap-icon-button bedit" data-edit="${x.id}" aria-label="Edit the reply" data-tip="Edit"><i class="ap-icon-pen"></i></button></span></div>`);
-      if (k === "dm") return row(k, `<div class="bub2 tint dmb" style="--c:${a.c}"><span class="bt">${esc(dmText(x))}</span></div>`);
+      // V24: the private reply is editable like the public one (pen inside the bubble)
+      if (k === "dm") return row(k, editDm
+        ? `<textarea id="dd-${x.id}" class="ta ed2" rows="2" data-dmdraft="${x.id}" aria-label="Your private reply" placeholder="Write your private reply…">${esc(dmDraft)}</textarea>`
+        : `<div class="bub2 tint dmb" style="--c:${a.c}" data-bubeditdm="${x.id}" title="Click to edit"><span class="bt">${esc(dmDraft)}</span><span class="bic"><button class="ap-icon-button bedit" data-editdm="${x.id}" aria-label="Edit the private reply" data-tip="Edit"><i class="ap-icon-pen"></i></button></span></div>`);
       const why = x.tag || t.tag;
       return row(k, `<div class="sa-b">${k === "hide" ? `Hide this ${where} from public view` : `Delete this ${where}`}</div>`, why);
     }).join("");
@@ -1666,7 +1690,7 @@ details.msel[data-msel="post"] .ap-select-dropdown { left:auto; right:0; }
     const skip = `<button class="ap-button ghost grey" data-do="${x.id}:review" data-tip="Mark as reviewed. Nothing is sent">Review</button>`;
     const take = `<button class="ap-button ${empty ? "primary blue" : "stroked grey"}" data-takeover="${x.id}">${HAND}Take over</button>`;
     const acts = editing
-      ? `${skip}<button class="ap-button ghost grey" data-ecancel="${x.id}">Cancel</button><button class="ap-button primary blue" data-do="${x.id}:${actKey(L)}" data-acc="${x.id}" ${String(draft).trim() ? "" : "disabled"}><i class="ap-icon-${pIc}"></i>${lbl}</button>`
+      ? `${skip}<button class="ap-button ghost grey" data-ecancel="${x.id}">Cancel</button><button class="ap-button primary blue" data-do="${x.id}:${actKey(L)}" data-acc="${x.id}" ${String(editDm ? dmDraft : draft).trim() ? "" : "disabled"}><i class="ap-icon-${pIc}"></i>${lbl}</button>`
       : `${skip}${take}${empty ? "" : `<button class="ap-button primary blue" data-do="${x.id}:${actKey(L)}"><i class="ap-icon-${pIc}"></i>${lbl}</button>`}`;
     const sug = `<div class="brow">${whyBtn(x)}<div class="sgl">${head}${rows}</div>${agAv}</div>`;
     return { sug, acts, draft, empty, reply, like, editing, L };
@@ -1856,8 +1880,8 @@ details.msel[data-msel="post"] .ap-select-dropdown { left:auto; right:0; }
     </details>`;
   }
   // Post filter (prod Inbox "Filter items by post": icon button + menu with post cards, selected post on top)
-  function postCard(pid) {
-    const p = POSTS[pid], pr = PROF[NETP[p.net]], n = allPending().filter((x) => x.post === pid).length;
+  function postCard(pid, pend) {
+    const p = POSTS[pid], pr = PROF[NETP[p.net]], n = (pend || allPending()).filter((x) => x.post === pid).length;
     const handle = pr.label.split(" · ")[1];
     return `<button type="button" class="pc ${S.post === pid ? "active" : ""}" data-postsel="${pid}">
       <div class="pc-top">
@@ -1891,15 +1915,21 @@ details.msel[data-msel="post"] .ap-select-dropdown { left:auto; right:0; }
   // V24 (sync 10 Dec): post filter = same dropdown as the other filters, single select, only posts with suggestions here.
   // Filters stay independent: a mismatched combination just shows no results.
   function postSel(pend) {
-    const ids = Object.keys(POSTS).filter((pid) => pend.some((x) => x.post === pid));
-    const cur = S.post && POSTS[S.post], short = (t) => t.length > 22 ? t.slice(0, 22).trim() + "…" : t;
+    // V24: same select trigger as the other filters; the menu keeps the inbox post cards, without the "only posts with items to review" checkbox
+    // (only posts with suggestions are listed here). Single select; filters stay independent.
+    const q = S.pvQ.trim().toLowerCase(), cur = S.post && POSTS[S.post], short = (t) => t.length > 22 ? t.slice(0, 22).trim() + "…" : t;
+    const ids = Object.keys(POSTS).filter((pid) => (pend.some((x) => x.post === pid) || pid === S.post) && (!q || POSTS[pid].cap.toLowerCase().includes(q)))
+      .sort((a, b) => (a === S.post ? -1 : b === S.post ? 1 : 0));
+    const selH = `<div class="pv-selh"><h4>Selected post</h4><button class="ap-link standalone" data-postclear="1">Clear selection</button></div>`;
+    const list = !ids.length ? `<li class="empty-st">No posts found</li>` : ids.map((pid) => `<li class="${S.post === pid && ids.length > 1 ? "sel" : ""}">${S.post === pid ? selH : ""}${postCard(pid, pend)}</li>`).join("");
     const val = cur ? `<span class="ap-select-labels"><span class="ap-label">${esc(short(cur.cap))}</span></span>` : `<span class="ap-select-value ap-select-placeholder">All posts</span>`;
-    const opt = (pid) => { const p = POSTS[pid], n = pend.filter((x) => x.post === pid).length, on = S.post === pid;
-      return `<button type="button" class="ap-select-option two-lines ${on ? "selected" : ""}" role="option" aria-selected="${on}" data-postpick="${pid}"><span class="psel-th">${art(pid)}</span><span class="ap-select-option-content"><span class="ap-select-option-title">${esc(p.cap)}</span><span class="ap-select-option-caption">${NETN[p.net]} · ${p.date ? p.date.split(",")[0] : ""}</span></span><span class="ap-select-option-badge">${n}</span>${on ? `<i class="ap-icon-check"></i>` : ""}</button>`; };
-    return `<details class="ap-select msel ${cur ? "set" : ""}" data-msel="post" ${S.openSel === "post" ? "open" : ""}>
+    return `<details class="ap-select msel psel-d ${cur ? "set" : ""}" data-msel="post" ${S.openSel === "post" ? "open" : ""}>
       <summary class="ap-select-trigger" aria-label="Filter by post"><span class="ap-select-inline-label">Post</span>${val}<i class="ap-icon-chevron-down ap-select-arrow"></i></summary>
-      <div class="ap-select-dropdown psel" role="listbox">
-        <div class="ap-select-options"><button type="button" class="ap-select-option ${!S.post ? "selected" : ""}" role="option" aria-selected="${!S.post}" data-postpick="all"><span class="ap-select-option-text">All posts</span>${!S.post ? `<i class="ap-icon-check"></i>` : ""}</button>${ids.length ? ids.map(opt).join("") : `<div class="ap-select-option disabled"><span class="ap-select-option-text">No posts with suggestions</span></div>`}</div>
+      <div class="pv-menu" role="dialog" aria-label="Filter items by post">
+        <div class="pv-hd"><h3>Filter items by post</h3>
+          <label class="pv-search"><i class="ap-icon-search"></i><input type="text" data-pvq="1" placeholder="Search posts" value="${esc(S.pvQ)}" aria-label="Search posts">${S.pvQ ? `<button type="button" data-pvqclear="1" aria-label="Clear search"><i class="ap-icon-close"></i></button>` : ""}</label>
+        </div>
+        <ul class="pv-list">${list}</ul>
       </div>
     </details>`;
   }
@@ -1920,8 +1950,7 @@ details.msel[data-msel="post"] .ap-select-dropdown { left:auto; right:0; }
       <label class="ap-checkbox-container" title="Select all"><input type="checkbox" data-selall="1" ${all ? "checked" : ""} ${q.length ? "" : "disabled"} aria-label="Select all ${q.length} items"><i></i></label>
       ${n ? (() => { const ks = [...new Set(sel.map((x) => sugActs(x).join("+")))], same = ks.length === 1 && ks[0], L = same ? ks[0].split("+") : null; return `<div class="bulk"><span class="n">${n} selected</span><button class="ap-button ghost grey" data-bulk="review">Review</button><button class="ap-button primary blue" data-bulk="approve" ${ks.every((k) => !k) ? "disabled" : ""} ${same ? "" : `data-tip="Each item gets the actions its agent suggested"`}><i class="ap-icon-${L && L.length === 1 ? ACT[L[0]][0] : "check"}"></i>${L ? `${actLabel(L)} · ${n}` : `Approve ${n} suggestions`}</button><button class="ap-link standalone" data-selnone="1">Clear</button></div>`; })()
         : `${["prof", "kind"].map((f) => msel(f, cnt)).join("")}${postSel(pend)}${S.wa ? `<span class="wa-chip">Accepted by you<button type="button" data-waclear="1" aria-label="Remove filter Accepted by you"><i class="ap-icon-close"></i></button></span>` : ""}${isOverview() ? "" : `<button class="ap-link standalone" data-ov="1">Clear filters</button>`}`}
-      <span class="sp"></span>
-      ${S.view === "stack" ? stackNav(q) : ""}${viewSeg()}
+      <div class="fbar-r">${S.view === "stack" ? stackNav(q) : ""}${viewSeg()}</div>
     </div>`;
   }
   function bulkPanel() {
@@ -2073,7 +2102,7 @@ details.msel[data-msel="post"] .ap-select-dropdown { left:auto; right:0; }
     m.remove();
     cur.style.minHeight = S.stkH.h + "px";
   }
-  const fit = (ta) => { ta.style.height = "auto"; ta.style.height = ta.scrollHeight + 2 + "px"; };
+  const fit = (ta) => { if (ta.matches(".it.c6 textarea.ed2")) ta.rows = 1; ta.style.height = ta.matches(".it.c6 textarea.ed2") ? "0px" : "auto"; ta.style.height = ta.scrollHeight + 2 + "px"; }; // V24: card edit fields size to their text (min-height in CSS), not to rows="2"
   function stuck() { const fb = $("#fbar"); if (fb) fb.classList.toggle("stuck", $("#main").scrollTop > fb.offsetTop - 2); }
 
   // ---------- actions
@@ -2133,6 +2162,8 @@ details.msel[data-msel="post"] .ap-select-dropdown { left:auto; right:0; }
     if (S.why && !ev.target.closest("#whypop") && !ev.target.closest(`[data-why="${S.why}"]`)) { S.why = null; placeWhy(); render(); }
     if (ev.target.closest("[data-stay]") && !ev.target.closest("button")) return;
     const eb = ev.target.closest("[data-escbub]"); if (eb && !ev.target.closest("button") && !getSelection().toString()) { S.escEd = eb.dataset.escbub; render(); const ta = document.querySelector(`[data-escdraft="${eb.dataset.escbub}"]`); if (ta) { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); } return; }
+    const bd = ev.target.closest("[data-bubeditdm]");
+    if (bd && !ev.target.closest("button") && !getSelection().toString()) { startEditDm(bd.dataset.bubeditdm); return; }
     const be = ev.target.closest("[data-bubedit]");
     if (be && !ev.target.closest("button") && !getSelection().toString()) { startEdit(be.dataset.bubedit); return; }
     const b = ev.target.closest("button, [data-close], [data-pclose], .agc");
@@ -2171,8 +2202,9 @@ details.msel[data-msel="post"] .ap-select-dropdown { left:auto; right:0; }
     if (d.ovconf !== undefined && !d.setmode) { S.ovConf = d.ovconf || null; render(); return; }
     if (d.rsn) { S.rsn.has(d.rsn) ? S.rsn.delete(d.rsn) : S.rsn.add(d.rsn); S.menu = null; render(); return; }
     if (d.edit) { startEdit(d.edit); return; }
+    if (d.editdm) { startEditDm(d.editdm); return; }
     if (false) { const x = items.find((i) => i.id === d.edit); S.editing = d.edit; S.ed[d.edit] = x.d || ""; S.refusing = null; render(); const ta = $((S.panel === d.edit ? "#pd-" : "#d-") + d.edit) || $("#d-" + d.edit); if (ta) { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); } return; }
-    if (d.ecancel) { S.editing = null; delete S.ed[d.ecancel]; render(); return; }
+    if (d.ecancel) { S.editing = null; S.editingDm = null; delete S.ed[d.ecancel]; delete S.edDm[d.ecancel]; render(); return; }
     if (d.pvset) { S.pv = d.pvset; S.pexp.clear(); S.ppop = null; S.panel = null; drawPanel(); render(); return; }
     if (d.panel && S.pv === "inline") { S.pexp.has(d.panel) ? S.pexp.delete(d.panel) : S.pexp.add(d.panel); render(); return; }
     if (d.panel && S.pv === "popover") { S.ppop = S.ppop === d.panel ? null : d.panel; render(); return; }
@@ -2180,10 +2212,10 @@ details.msel[data-msel="post"] .ap-select-dropdown { left:auto; right:0; }
     if (d.pclose) { const back = S.panel; S.panel = null; drawPanel(); document.querySelector(`[data-panel="${back}"]`)?.focus(); return; }
     if (d.srcopen) { toast(`Opens ${d.srcopen} (not in this prototype)`); return; }
     if (d.pv) { S.pvOpen = !S.pvOpen; render(); if (S.pvOpen) document.querySelector("[data-pvq]").focus(); return; }
-    if (d.pvqclear) { S.pvQ = ""; render(); document.querySelector("[data-pvq]").focus(); return; }
-    if (d.postsel) { S.post = S.post === d.postsel ? null : d.postsel; S.pvOpen = false; S.cur = null; S.logN = 12; S.flash = null; render(); return; }
+    if (d.pvqclear) { S.pvQ = ""; S.openSel = "post"; render(); document.querySelector("[data-pvq]").focus(); return; }
+    if (d.postsel) { S.post = S.post === d.postsel ? null : d.postsel; S.pvOpen = false; S.openSel = null; S.pvQ = ""; S.cur = null; S.logN = 12; S.flash = null; render(); return; }
     if (d.postpick) { S.post = d.postpick === "all" ? null : d.postpick; S.openSel = null; S.cur = null; S.logN = 12; S.flash = null; render(); return; }
-    if (d.postclear) { S.post = null; S.cur = null; S.logN = 12; S.flash = null; render(); return; }
+    if (d.postclear) { S.post = null; S.openSel = null; S.cur = null; S.logN = 12; S.flash = null; render(); return; }
     if (d.menu) { S.menu = S.menu === d.menu ? null : d.menu; render(); return; }
     if (d.agset) { S.menu = null; go("agent", d.agset, "config"); return; }
     if (d.setmode) { const [k, v] = d.setmode.split(":"); if (S.mode[k] === v) return; const prev = S.mode[k]; S.mode[k] = v; delete S.paused[k]; S.ovConf = null; S.agMenu = null; if (v === "off") S.logAg.delete(k); S.cur = null; const drained = v === "auto" ? autoDrain(k) : []; render(); toast(`${AG[k].name} is ${v === "off" ? "off" : "now in " + MODES[v][0]}${drained.length ? ` · it handled the ${drained.length} item${drained.length > 1 ? "s" : ""} left to review` : ""}`, d.ovauto || drained.length ? () => { S.mode[k] = prev; drained.forEach(undo1); render(); } : null); return; }
@@ -2223,7 +2255,7 @@ details.msel[data-msel="post"] .ap-select-dropdown { left:auto; right:0; }
     if (d.rcancel) { S.refusing = null; render(); return; }
     if (d.rsend && d.rsend.startsWith("bulk:")) { const why = [S.rr.chip, S.rr.text.trim()].filter(Boolean).join(" · "); const k = d.rsend.split(":")[1]; S.bulkRf = null; bulkAct(k, why); return; }
     if (d.rsend) { const [id, k] = d.rsend.split(":"); const why = [S.rr.chip, S.rr.text.trim()].filter(Boolean).join(" · "); S.refusing = null; act(id, k, why); return; }
-    if (d.do) { const [id, k] = d.do.split(":"); if (["reply", "likerep", "edit"].includes(k)) { if (S.ed[id] !== undefined) items.find((i) => i.id === id).d = S.ed[id]; } if (S.editing === id) S.editing = null; act(id, k); }
+    if (d.do) { const [id, k] = d.do.split(":"); if (["reply", "likerep", "edit"].includes(k) || k.includes("reply")) { if (S.ed[id] !== undefined) items.find((i) => i.id === id).d = S.ed[id]; } if (S.edDm[id] !== undefined) items.find((i) => i.id === id).dmt = S.edDm[id]; if (S.editing === id) S.editing = null; if (S.editingDm === id) S.editingDm = null; act(id, k); }
     else if (d.skip) { S.refusing = null; const q = queue(); if (q.length < 2) return; const i = q.findIndex((x) => x.id === S.cur); S.cur = q[(i + +d.skip + q.length) % q.length].id; S.flash = null; render(); }
     else if (d.pick) { S.cur = d.pick; S.flash = null; render(); }
     else if (d.pgmore) { S.pg = (S.pg || PER) + PER; render(); }
@@ -2232,8 +2264,12 @@ details.msel[data-msel="post"] .ap-select-dropdown { left:auto; right:0; }
     else if (d.undo) undo(+d.undo);
     else if (d.logmore) { S.logN += 12; S.flash = null; render(); }
   });
+  function startEditDm(id) {
+    const x = items.find((i) => i.id === id); S.editingDm = id; S.editing = null; S.edDm[id] = S.edDm[id] ?? dmText(x); S.refusing = null; render();
+    const ta = $("#dd-" + id); if (ta) { fit(ta); ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }
+  }
   function startEdit(id) {
-    const x = items.find((i) => i.id === id); S.editing = id; S.ed[id] = x.d || ""; S.refusing = null; render();
+    const x = items.find((i) => i.id === id); S.editingDm = null; S.editing = id; S.ed[id] = x.d || ""; S.refusing = null; render();
     const ta = $((S.panel === id ? "#pd-" : "#d-") + id) || $("#d-" + id);
     if (ta) { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }
   }
@@ -2284,6 +2320,7 @@ details.msel[data-msel="post"] .ap-select-dropdown { left:auto; right:0; }
     if (t.dataset.todraft) { S.to[t.dataset.todraft] = t.value; fit(t); const b = document.querySelector("[data-tksend]"); if (b) b.disabled = !t.value.trim();
       const ba = document.querySelector("[data-tksendall]"); if (ba) { const p = !!document.querySelector('[data-todraft="pub"]') && (S.to.pub || "").trim(), m = !!document.querySelector('[data-todraft="dm"]') && (S.to.dm || "").trim(); ba.disabled = !(p || m); ba.querySelector(".tk-sl").textContent = p && m ? "Send reply and DM" : m ? "Send DM" : "Send"; }
       const one = document.querySelector(`[data-tksendone="${t.dataset.todraft}"]`); if (one) one.disabled = !t.value.trim(); return; }
+    if (t.dataset.dmdraft) { S.edDm[t.dataset.dmdraft] = t.value; fit(t); document.querySelectorAll(`[data-acc="${t.dataset.dmdraft}"]`).forEach((btn) => { btn.disabled = !t.value.trim(); }); return; }
     if (!t.dataset.draft) return;
     S.ed[t.dataset.draft] = t.value; fit(t);
     document.querySelectorAll(`textarea[data-draft="${t.dataset.draft}"]`).forEach((o) => { if (o !== t) { o.value = t.value; fit(o); } });
