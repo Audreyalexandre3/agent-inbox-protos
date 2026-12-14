@@ -1129,8 +1129,8 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
 #fl-agt { position:absolute; left:0; right:0; top:28px; height:0; } /* same origin as the mini cards (.fl-lbs) */
 .fl-agt { position:absolute; z-index:5; width:340px; box-sizing:border-box; padding:var(--ref-spacing-md); background:var(--white); border:2px solid var(--c); border-radius:var(--sys-border-radius-lg); box-shadow:0 12px 32px -12px rgba(52,69,99,.28); display:flex; flex-direction:column; gap:var(--ref-spacing-xs); transition:top .3s ease; }
 .fl-agt .pt { position:absolute; right:-9px; width:14px; height:14px; background:var(--white); border-right:2px solid var(--c); border-top:2px solid var(--c); transform:rotate(45deg); transition:top .3s ease; }
-.fl-agt .hd { display:flex; align-items:center; font:var(--sys-text-style-caption-weight) var(--sys-text-style-caption-size)/var(--sys-text-style-caption-line-height) var(--sans); color:var(--muted); }
-.fl-agt .hd .sp, .fl-agt .ft .sp { flex:1; }
+.fl-agt .fla-hd { display:flex; margin-bottom:var(--ref-spacing-xxxs); align-items:center; font:var(--sys-text-style-caption-weight) var(--sys-text-style-caption-size)/var(--sys-text-style-caption-line-height) var(--sans); color:var(--muted); }
+.fl-agt .fla-hd .sp, .fl-agt .ft .sp { flex:1; }
 .fl-agt .nm2 { display:flex; align-items:center; gap:var(--ref-spacing-xxs); font:var(--sys-text-style-h3-weight) var(--sys-text-style-h3-size)/var(--sys-text-style-h3-line-height) var(--sans); }
 .fl-agt .nm2 .agg { font-size:20px; }
 .fl-agt .jb2 { margin:0; font:var(--sys-text-style-body-weight) var(--sys-text-style-body-size)/var(--sys-text-style-body-line-height) var(--sans); color:var(--fg); }
@@ -2744,7 +2744,7 @@ details.psel-d .pv-list { height:auto; max-height:412px; }
     if (el.dataset.k !== String(i)) {
       el.dataset.k = i;
       el.innerHTML = `<section class="fl-agt" role="dialog" aria-label="Meet your agents" style="--c:${a.c}"><span class="pt" aria-hidden="true"></span>
-        <div class="hd"><span>Meet your agents · ${i + 1} of ${FL_AGT.length}</span><span class="sp"></span><button class="ap-link standalone small" data-flagt="skip">Skip tour</button></div>
+        <div class="fla-hd"><span>Meet your agents · ${i + 1} of ${FL_AGT.length}</span><span class="sp"></span><button class="ap-link standalone small" data-flagt="skip">Skip tour</button></div>
         <div class="nm2">${agG(k)}${a.name}</div>
         <p class="jb2">${j}</p>
         <div class="ft"><span class="dots" aria-hidden="true">${FL_AGT.map((_, x) => `<i class="${x === i ? "on" : ""}"></i>`).join("")}</span><span class="sp"></span>
