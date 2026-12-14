@@ -442,6 +442,7 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
 .aga { position:relative; width:32px; height:32px; flex:none; border-radius:50%; display:grid; place-items:center; }
 .aga.ico { background:color-mix(in srgb, var(--c) 16%, white); color:var(--c); }
 .aga.ico i { font-size:16px; }
+.aga.pg { width:auto; height:auto; }
 .aga.you { background:var(--ref-color-grey-10); color:var(--fg); font-size:11px; font-weight:700; }
 .usw > .why, .usw > .rsn, .usw > .rf, .usw > .btns4 { margin-right:40px; margin-left:0; }
 .usw > .why { align-self:flex-start; }
@@ -1367,8 +1368,8 @@ details.psel-d .pv-list { height:auto; max-height:412px; }
     const editing = !spike && !e.msgs.length && (S.escEd === e.id || !e.d);
     const draft = S.ed2[e.id] ?? e.d ?? "";
     let out = "";
-    if (e.msgs.length) out = e.msgs.map((m) => `<div class="brow"><div class="bub2 sent"><span class="bt">${esc(m.t)}</span></div><span class="aga you" title="You">AA</span></div>`).join("") + `<span class="esc-sentl">Sent ${(() => { const r = rel(e.msgs[e.msgs.length - 1].at); return r === "now" ? "just now" : r + " ago"; })()}</span>`;
-    else if (editing) out = `<div class="brow"><textarea class="ta ed2" rows="2" data-escdraft="${e.id}" aria-label="Your reply" placeholder="${a.name} didn't write a reply for this one. Write yours…">${esc(draft)}</textarea><span class="aga you" title="You">AA</span></div>`;
+    if (e.msgs.length) out = e.msgs.map((m) => `<div class="brow"><div class="bub2 sent"><span class="bt">${esc(m.t)}</span></div>${pageAv(e.net)}</div>`).join("") + `<span class="esc-sentl">Sent ${(() => { const r = rel(e.msgs[e.msgs.length - 1].at); return r === "now" ? "just now" : r + " ago"; })()}</span>`;
+    else if (editing) out = `<div class="brow"><textarea class="ta ed2" rows="2" data-escdraft="${e.id}" aria-label="Your reply" placeholder="${a.name} didn't write a reply for this one. Write yours…">${esc(draft)}</textarea>${pageAv(e.net)}</div>`;
     else if (!spike) out = `<div class="brow"><div class="bub2 tint" style="--c:${a.c}" data-escbub="${e.id}" title="Click to edit"><span class="bt">${esc(draft)}</span><span class="bic"><button class="ap-icon-button bedit" data-escedit="${e.id}" aria-label="Edit the reply" title="Edit"><i class="ap-icon-pen"></i></button></span></div><span class="aga ico" style="--c:${a.c}" title="${a.name} agent"><i class="ap-icon-${AGICON[e.ag]}"></i></span></div>`;
     const canSend = !spike && !e.msgs.length;
     const acts = `${spike ? `<button class="ap-link standalone" data-srcopen="the post">Open post<i class="ap-icon-external-link"></i></button>` : ""}<span class="sp"></span><button class="ap-button ${canSend ? "stroked grey" : "primary blue"}" data-escres="${e.id}"><i class="ap-icon-check"></i>Mark as resolved</button>${canSend ? `<button class="ap-button primary blue" data-escsend="${e.id}" ${draft.trim() ? "" : "disabled"}><i class="ap-icon-paper-plane"></i>Send and resolve</button>` : ""}`;
@@ -1757,7 +1758,7 @@ details.psel-d .pv-list { height:auto; max-height:412px; }
       if (q) return `<div class="sa">${head}<div class="bub2 tkq"><span class="bt">${esc(val)}</span><span class="bic"><button class="ap-icon-button bedit" data-tkedit="${k}" aria-label="Edit the ${label.toLowerCase()}" data-tip="Edit"><i class="ap-icon-pen"></i></button></span></div></div>`;
       return `<div class="sa">${head}<textarea ${pub ? 'id="to-ta"' : ""} class="ta ed2" rows="2" data-todraft="${k}" aria-label="${label}" placeholder="Write your ${label.toLowerCase()}">${esc(val)}</textarea><div class="tk-fr"><span class="sp"></span>${!pub ? `<button class="ap-button ghost grey" data-tkrmdm="1">Remove</button>` : ""}<button class="ap-button stroked grey" data-tkq="${k}" ${val.trim() ? "" : "disabled"}><i class="ap-icon-${pub && !isDm ? "reply" : "envelope"}"></i>${pub ? (isDm ? "Confirm DM" : "Confirm reply") : "Confirm DM"}</button></div></div>`;
     };
-    const out = `<div class="brow"><div class="sgl">${field("pub")}${!isDm && o.showDm ? field("dm") : !isDm ? `<button class="ap-link standalone tk-add" data-tkadddm="1"><i class="ap-icon-plus"></i>Add a private reply</button>` : ""}</div><span class="aga you" title="You">AA</span></div>`;
+    const out = `<div class="brow"><div class="sgl">${field("pub")}${!isDm && o.showDm ? field("dm") : !isDm ? `<button class="ap-link standalone tk-add" data-tkadddm="1"><i class="ap-icon-plus"></i>Add a private reply</button>` : ""}</div>${pageAv(x.net, x.prof)}</div>`;
     return `<article class="it v2 v4 v5 c6 tk7" id="it-${x.id}" data-item="${x.id}">
       <div class="ap-status-card blue" role="status"><div class="upper">${HAND}<span class="flow"><span>You took over from ${a.name}.</span>Everything is validated once you press Done.</span></div></div>
       <div class="c5">
@@ -1849,6 +1850,8 @@ details.psel-d .pv-list { height:auto; max-height:412px; }
 
   // DS select, multiple (CSS-UI .ap-select): checkbox options, avatars, select all, search
   const BRAND = (net, sz = 24) => `<span class="ap-avatar size-${sz}"><img src="data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect width="24" height="24" fill="#0a1b33"/><text x="12" y="16.5" font-family="Arial" font-weight="700" font-size="12" fill="#f7ffc5" text-anchor="middle">H</text></svg>')}" alt=""><span class="ap-avatar-network"><i class="ap-icon-${NETI[net]}"></i></span></span>`;
+  // replies go out as the brand profile the item was posted on, not as the teammate
+  const pageAv = (net, prof) => { const l = esc((PROF[prof || NETP[net]] || {}).label || "your profile"); return `<span class="aga pg" title="Replying as ${l}" aria-label="Replying as ${l}">${BRAND(net, 32)}</span>`; };
   const KICON = { comment: "single-chat-bubble", reply: "arrow-left", dm: "paper-plane", mention: "user", review: "rounded-check" };
   const FOPTS = {
     ag: () => Object.entries(AG).map(([k, a]) => ({ v: k, l: a.name, lead: `<span class="msel-dot" style="background:${a.c}"></span>`, off: !on(k), badge: on(k) ? null : "Off" })),
