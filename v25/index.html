@@ -1058,12 +1058,22 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
 .flw-h > span { font:var(--sys-text-style-caption-weight) var(--sys-text-style-caption-size)/var(--sys-text-style-caption-line-height) var(--sans); color:var(--muted); }
 .flw-f { display:flex; flex-wrap:wrap; gap:var(--ref-spacing-xxs) var(--ref-spacing-md); align-items:center; margin-bottom:var(--ref-spacing-sm); }
 .flw-f .chips > span { font:var(--sys-text-style-caption-weight) var(--sys-text-style-caption-size)/var(--sys-text-style-caption-line-height) var(--sans); color:var(--muted); margin-right:var(--ref-spacing-xxxs); }
-.fl-k { display:grid; grid-template-columns:repeat(4, 1fr); gap:var(--ref-spacing-xs); margin-bottom:var(--ref-spacing-md); }
-.fl-k > div { background:var(--soft); border-radius:var(--sys-border-radius-lg); padding:var(--ref-spacing-xxs) var(--ref-spacing-xs); display:flex; flex-direction:column; gap:0; }
-.fl-k span { font:var(--sys-text-style-caption-weight) var(--sys-text-style-caption-size)/var(--sys-text-style-caption-line-height) var(--sans); color:var(--muted); display:flex; align-items:center; gap:var(--ref-spacing-xxxs); }
-.fl-k span i { width:8px; height:8px; border-radius:50%; display:inline-block; }
-.fl-k b { font:var(--sys-text-style-h1-weight) var(--sys-text-style-h1-size)/var(--sys-text-style-h1-line-height) var(--sans); color:var(--fg); font-variant-numeric:tabular-nums; }
-.fl-k b small { font:var(--sys-text-style-caption-weight) var(--sys-text-style-caption-size)/var(--sys-text-style-caption-line-height) var(--sans); color:var(--muted); margin-left:var(--ref-spacing-xxxs); }
+.fl-k .agx.wide { margin:0 0 var(--ref-spacing-md); }
+.fl-k .agx-r > div { flex:1; }
+.fl-k .agx-r dt { white-space:nowrap; }
+.fl-k .agx-r > div { padding:2px 20px; }
+.fl-k .agx.wide.has-sync { padding:0; align-items:stretch; overflow:hidden; }
+.fl-k .has-sync .agx-r { padding:14px 0; }
+.fl-sync { flex:0 0 auto; display:flex; align-items:center; gap:var(--ref-spacing-xs); padding:var(--ref-spacing-sm) var(--ref-spacing-md); background:var(--ref-color-electric-blue-05); border-right:1px solid var(--line); }
+.fl-sync .t { display:flex; flex-direction:column; gap:2px; }
+.fl-sync b { font:var(--sys-text-style-body-bold-weight) var(--sys-text-style-body-bold-size)/var(--sys-text-style-body-bold-line-height) var(--sans); color:var(--fg); white-space:nowrap; }
+.fl-sync .t > span { font:var(--sys-text-style-caption-weight) var(--sys-text-style-caption-size)/var(--sys-text-style-caption-line-height) var(--sans); color:var(--muted); white-space:nowrap; }
+.fl-sync .fl-spin { width:20px; height:20px; margin:0; border-width:3px; vertical-align:0; flex:none; }
+.fl-sync.ok { background:var(--ref-color-green-05, #f2faf3); }
+.fl-sync.ok > i { color:var(--ref-color-green-100, #1d8a52); font-size:20px; }
+.fl-k .has-sync .agx-r > div:first-child { border-left:0; }
+.fl-lg { display:flex; align-items:center; gap:var(--ref-spacing-xxxs); margin-top:calc(-1 * var(--ref-spacing-xxs)); font:var(--sys-text-style-caption-weight) var(--sys-text-style-caption-size)/var(--sys-text-style-caption-line-height) var(--sans); color:var(--muted); }
+.fl-k dd small { font:var(--sys-text-style-caption-weight) var(--sys-text-style-caption-size)/var(--sys-text-style-caption-line-height) var(--sans); color:var(--muted); margin-left:var(--ref-spacing-xxxs); }
 .flw-g { display:flex; flex-direction:column; gap:var(--ref-spacing-sm); }
 /* selection: one compact block, same figures as the cards, the feed as the main action */
 .fl-ps { grid-column:1/-1; display:flex; flex-direction:column; gap:var(--ref-spacing-xxs); }
@@ -2671,6 +2681,7 @@ details.psel-d .pv-list { height:auto; max-height:412px; }
           <svg id="fl-svg" role="img" aria-label="Where items go, from channel to outcome"><defs id="fl-defs"></defs><g id="fl-base"></g><g id="fl-ov"></g><g id="fl-nodes"></g></svg>
           <div class="fl-lbs" id="fl-lbs"></div><div id="fl-agt"></div>
 </div>
+        <div class="fl-lg"><span class="fl-hk" aria-hidden="true"></span>Striped flows wait for your review</div>
         <aside class="fl-p" id="fl-p" aria-live="polite"></aside></div>`;
       box.dataset.ready = "1";
       intro = prev !== "overview";
@@ -2685,9 +2696,7 @@ details.psel-d .pv-list { height:auto; max-height:412px; }
     document.getElementById("fl-net").innerHTML = nets.length < 2 ? "" : `<span>Network</span>` + ["All", ...nets].map((v) => chip("net", v, FL.net === v, FL_NI[v])).join("");
     flFillCtl();
     const syncing = flSc().grow && FL.syncStep < FL_SYNC_MAX, nDone = FL_ORDER.filter((k) => FL.done.has(k)).length;
-    const nt = flSc().stopAt
-      ? ["info", `${syncing ? `<span class="fl-spin" aria-hidden="true"></span><b>Syncing your inbox.</b> ` : `<b>Your inbox is synced.</b> `}Your agents already sort what comes in and suggest what to do. <span class="fl-hk" aria-hidden="true"></span>Striped flows wait for your review. <span class="fl-prog">${nDone} of 5 agents reviewed</span>${flSc().note ? `<br>${flSc().note[1]}` : ""}`]
-      : flSc().note;
+    const nt = flSc().note;
     document.getElementById("fl-note").innerHTML = nt ? `<div class="fl-note ${nt[0]}"><i class="ap-icon-${nt[0] === "warn" ? "warning" : "info"}" aria-hidden="true"></i><span>${nt[1]}</span></div>` : "";
     document.getElementById("fl-type").innerHTML = `<span>Type</span>` + ["All", "Comments", "DMs"].map((v) => chip("type", v, FL.type === v)).join("");
     const svg = document.getElementById("fl-svg"), W = svg.clientWidth || 900;
@@ -2737,10 +2746,11 @@ details.psel-d .pv-list { height:auto; max-height:412px; }
     // key figures for the current filter
     const tot = paths.reduce((s, p) => s + p.v, 0), ag = paths.filter((p) => p.h === "agents").reduce((s, p) => s + p.v, 0), tr = paths.filter((p) => p.s === "tr").reduce((s, p) => s + p.v, 0);
     const st = flSc().stopAt, syncing = flSc().grow && FL.syncStep < FL_SYNC_MAX, trN = st ? FL_ORDER.reduce((t, k) => t + flPend(k), 0) + tr : Math.round(paths.reduce((t, p) => t + p.v * flSgF(p.a, p.s), 0)) + tr;
-    document.getElementById("fl-k").innerHTML = `<div><span>${st ? "Items synced so far" : "Items this week"}</span><b>${flFmt(tot)}${st && syncing ? `<small>and counting</small>` : ""}</b></div>
-      <div><span><i style="background:var(--ref-color-grey-100)"></i>${st ? "Sorted to an agent" : "Handled by your agents"}</span><b>${flPct(ag, tot)}<small>${flFmt(ag)}</small></b></div>
-      <div><span><i style="background:var(--ref-color-electric-blue-100)"></i>${st ? "Suggestions to review" : "Waiting for your review"}</span><b>${flFmt(trN)}</b></div>
-      <div><span><i style="background:var(--ref-color-red-100)"></i>Escalated</span><b>${flFmt(tot - ag)}</b></div>`;
+    // same stats box as the agent pages
+    const dt = (l, v) => `<div><dt>${l}</dt><dd>${v}</dd></div>`, nDone = FL_ORDER.filter((k) => FL.done.has(k)).length;
+    document.querySelector(".fl-lg")?.toggleAttribute("hidden", trN - tr <= 0); // the legend only when striped flows show
+    const sync = st ? `<div class="fl-sync ${syncing ? "" : "ok"}" role="status">${syncing ? `<span class="fl-spin" aria-hidden="true"></span>` : `<i class="ap-icon-rounded-check" aria-hidden="true"></i>`}<span class="t"><b>${syncing ? "Syncing your inbox" : "Inbox synced"}</b><span>${nDone} of ${FL_ORDER.length} agents reviewed</span></span></div>` : "";
+    document.getElementById("fl-k").innerHTML = `<section class="agx wide${st ? " has-sync" : ""}" aria-label="Key figures">${sync}<dl class="agx-r">${dt(st ? "Items synced so far" : "Items this week", flFmt(tot) + (st && syncing ? `<small>and counting</small>` : ""))}${dt(st ? "Sorted to an agent" : "Handled by your agents", flPct(ag, tot) + `<small>${flFmt(ag)}</small>`)}${dt(st ? "Suggestions to review" : "Waiting for your review", flFmt(trN))}${dt("Escalated", flFmt(tot - ag))}</dl></section>`;
   }
   // hover and selection only touch the overlay, the dimming and the labels: no relayout, so transitions run
   // A: the tour card sits over the channel column and points at the agent
