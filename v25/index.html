@@ -2808,8 +2808,11 @@ details.psel-d .pv-list { height:auto; max-height:412px; }
     return cards;
   }
   function flPanel(paths) {
-    if (flSc().stopAt && !(FL.sel && FLL.nodes.has(FL.sel))) { document.getElementById("fl-p").innerHTML = ""; return; }
+    if (flSc().stopAt && !(FL.sel && FLL.nodes.has(FL.sel))) { const e0 = document.getElementById("fl-p"); if (e0.innerHTML) e0.innerHTML = ""; e0.dataset.pk = ""; return; }
     const el = document.getElementById("fl-p"), all = paths.reduce((s, p) => s + p.v, 0), sel = FL.sel && FLL.nodes.has(FL.sel) ? FL.sel : null;
+    // hover doesn't change the panel: skip the rebuild so the table under the diagram doesn't blink
+    const pk = [sel, all, paths.length, FL.net, FL.type, flKey(), escOpen().length, JSON.stringify(S.mode)].join("|");
+    if (el.dataset.pk === pk && el.innerHTML) return; el.dataset.pk = pk;
     const P = sel ? paths.filter((p) => flHas(p, sel)) : paths, tot = P.reduce((s, p) => s + p.v, 0), sk = sel ? sel.split(":")[0] : null, sid = sel ? sel.split(":")[1] : null;
     const rows = (g, base, k) => g.map(({ x, v }) => { const c = k === "c" ? "var(--ref-color-grey-80)" : k === "a" ? x.c : k === "h" ? (x.id === "you" ? "var(--ref-color-red-100)" : "var(--ref-color-grey-100)") : x.id === "tr" ? "var(--ref-color-electric-blue-100)" : "var(--ref-color-grey-60, #8b929b)"; return `<div class="fl-r"><span>${x.label}</span><span class="n">${flFmt(v)} · ${flPct(v, base)}</span><div class="b"><i style="width:${v / base * 100}%;background:${c}"></i></div></div>`; }).join("");
     let h = "";
@@ -2864,8 +2867,8 @@ details.psel-d .pv-list { height:auto; max-height:412px; }
     } else flTip.style.opacity = 0;
     clearTimeout(FL.hvT);
     if (hv === FL.hover) return;
-    if (hv) { FL.hover = hv; flFocus(); }
-    else FL.hvT = setTimeout(() => { FL.hover = null; flFocus(); }, 140);
+    if (hv && !FL.hover) { FL.hover = hv; flFocus(); }
+    else FL.hvT = setTimeout(() => { FL.hover = hv; flFocus(); }, hv ? 70 : 140);
   });
   document.addEventListener("click", (e) => {
     const t = e.target.closest && e.target.closest("[data-flnet],[data-fltype],[data-flclear],#fl-svg,.fl-card");
@@ -2882,7 +2885,7 @@ details.psel-d .pv-list { height:auto; max-height:412px; }
     if (v !== FL.rowHover) { FL.rowHover = v; FL.hover = v; flFocusLite(); }
   });
   // highlight in the diagram without redrawing the table under the pointer
-  function flFocusLite() { const keep = document.getElementById("fl-p").innerHTML; flFocus(); if (!FL.sel) document.getElementById("fl-p").innerHTML = keep; document.querySelectorAll("[data-flrow]").forEach((r) => r.classList.toggle("on", r.dataset.flrow === FL.rowHover)); }
+  function flFocusLite() { flFocus(); document.querySelectorAll("[data-flrow]").forEach((r) => r.classList.toggle("on", r.dataset.flrow === FL.rowHover)); }
   document.addEventListener("click", (e) => {
     const r = e.target.closest && e.target.closest("[data-flrow]");
     if (!r || e.target.closest("[data-nav]")) return;
