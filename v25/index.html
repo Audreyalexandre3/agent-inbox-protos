@@ -1123,6 +1123,8 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
 .fl-card { position:absolute; box-sizing:border-box; display:flex; gap:var(--ref-spacing-xxs); align-items:center; padding:var(--ref-spacing-xxxs) var(--ref-spacing-xs) var(--ref-spacing-xxxs) var(--ref-spacing-xxs); background:var(--white); border:1px solid var(--line); border-radius:var(--sys-border-radius-lg); box-shadow:0 1px 2px rgba(16,24,40,.05); pointer-events:auto; cursor:pointer; outline:none; transition:opacity .22s ease, border-color .2s ease; }
 .fl-card:focus-visible, .fl-card.sel { border-color:var(--ref-color-electric-blue-100); box-shadow:0 0 0 1px var(--ref-color-electric-blue-100); }
 .fl-card.dim { opacity:.35; }
+.fl-card.esc { background:var(--ref-color-red-05, #fef5f5); border-color:color-mix(in srgb, var(--ref-color-red-100) 40%, white); }
+.fl-card.esc .fc-ic { background:var(--white); border-color:color-mix(in srgb, var(--ref-color-red-100) 30%, white); }
 /* A+D: agent job under the name (First step) + "Meet your agents" tour */
 .fl-card.agt { border-color:var(--c); box-shadow:0 0 0 4px color-mix(in srgb, var(--c) 18%, transparent); opacity:1; }
 .flw-h .fl-meet { margin-left:auto; align-self:center; }
@@ -1164,7 +1166,7 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
 .fl-r .b { grid-column:1/-1; height:6px; border-radius:3px; background:var(--soft); overflow:hidden; }
 .fl-r .b i { display:block; height:100%; border-radius:3px; transition:width .35s ease; }
 .fl-at { grid-column:1/-1; display:flex; flex-direction:column; }
-.fl-ar { display:grid; grid-template-columns:minmax(160px,1.4fr) 130px 80px 90px minmax(180px,2fr) auto; align-items:center; gap:var(--ref-spacing-xs); padding:var(--ref-spacing-xxxs) var(--ref-spacing-xs); border-radius:0; font:var(--sys-text-style-body-weight) var(--sys-text-style-body-size)/var(--sys-text-style-body-line-height) var(--sans); cursor:pointer; transition:background .15s; }
+.fl-ar { display:grid; grid-template-columns:minmax(180px,1.5fr) minmax(140px,1fr) 120px 100px minmax(0,1fr) 96px; align-items:center; gap:var(--ref-spacing-xs); padding:var(--ref-spacing-xxxs) var(--ref-spacing-xs); border-radius:0; font:var(--sys-text-style-body-weight) var(--sys-text-style-body-size)/var(--sys-text-style-body-line-height) var(--sans); cursor:pointer; transition:background .15s; }
 .fl-ar + .fl-ar { border-top:1px solid var(--line); }
 .fl-ar:not(.hd):hover, .fl-ar.on { background:var(--soft); }
 .fl-ar:focus-visible { outline:2px solid var(--ref-color-electric-blue-100); outline-offset:-2px; }
@@ -1174,6 +1176,8 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
 .fl-ar .n { text-align:right; font-variant-numeric:tabular-nums; }
 .fl-ar .tr { color:var(--ref-color-electric-blue-100); font-weight:var(--sys-text-style-body-bold-weight); }
 .fl-ar .mu { color:var(--muted); }
+.fl-ar > .ap-button { justify-self:end; }
+.fl-ar .tr.er { color:var(--ref-color-red-150, #b42318); }
 .fl-ar .top { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .fl-scw label { display:flex; align-items:center; gap:6px; }
 .fl-scw { width:fit-content; flex-wrap:wrap; margin:0; display:flex; align-items:center; gap:8px; padding:4px 6px 4px 10px; border:1px dashed var(--ref-color-grey-40, #c4c9cf); border-radius:8px; font-size:var(--sys-text-style-caption-size); color:var(--muted); }
@@ -2348,7 +2352,7 @@ details.psel-d .pv-list { height:auto; max-height:412px; }
     ["li_c", "LinkedIn comments", "LinkedIn", "Comments", .08, 2], ["li_d", "LinkedIn DMs", "LinkedIn", "DMs", .03, 3],
   ].map(([id, label, network, type, share, esc]) => ({ id, label, network, type, share, esc }));
   const FL_NI = { Instagram: "instagram-official", Facebook: "facebook-official", TikTok: "tiktok-official", LinkedIn: "linkedin-official" };
-  const FL_H = [{ id: "agents", label: "Your agents", c: "var(--ref-color-grey-80)" }, { id: "you", label: "Escalated to you", c: "var(--ref-color-red-100)" }];
+  const FL_H = [{ id: "agents", label: "Your agents", c: "var(--ref-color-grey-80)" }, { id: "you", label: "Escalated", c: "var(--ref-color-red-100)" }];
   const FL_ST = [
     { id: "tr", label: "Needs your call", dm: true }, { id: "rc", label: "Replied in comments" }, { id: "rd", label: "Replied by DM", dm: true, cm: false },
     { id: "mv", label: "Moved to DM" }, { id: "lk", label: "Liked", dm: true }, { id: "hd", label: "Hidden" }, { id: "dl", label: "Deleted" }, { id: "na", label: "No action", dm: true },
@@ -2488,7 +2492,7 @@ details.psel-d .pv-list { height:auto; max-height:412px; }
         if (ids[i + 1]) { const lid = id + ">" + ids[i + 1]; if (!links.has(lid)) links.set(lid, { id: lid, src: id, tgt: ids[i + 1], v: 0 }); links.get(lid).v += p.v; }
       });
     }
-    const order = [FL_CH.map((c) => "c:" + c.id), [...Object.keys(AG).map((k) => "a:" + k), "h:you"], FL_ST.map((x) => "s:" + x.id)];
+    const order = [FL_CH.map((c) => "c:" + c.id), ["h:you", ...Object.keys(AG).map((k) => "a:" + k)], FL_ST.map((x) => "s:" + x.id)];
     const cols = order.map((o) => o.map((id) => nodes.get(id)).filter(Boolean));
     const CW = Math.min(FL_CW, Math.floor((W - 160) / 3)), H = Math.max(360, Math.max(...cols.map((c) => c.length)) * (CRH + FL_CG) - FL_CG);
     cols.forEach((col, ci) => {
@@ -2517,11 +2521,12 @@ details.psel-d .pv-list { height:auto; max-height:412px; }
       if (st) { const k = n.it.id, pd = flPend(k);
         cta = pd ? `<button class="ap-button stroked grey small fl-rv" data-nav="agent:${k}" data-flrev="${k}" aria-label="Review ${pd} suggestions from ${n.it.label}">Review<ap-counter class="grey normal bg" role="marquee">${flFmt(pd)}</ap-counter></button>` : `<i class="ap-icon-rounded-check fl-ok" aria-label="Reviewed" data-tip="Reviewed"></i>`; }
     }
-    else if (n.k === "h") { ic = `<i class="ap-icon-flag" style="color:var(--ref-color-red-100)" aria-hidden="true"></i>`; col = "var(--ref-color-red-100)"; }
+    else if (n.k === "h") { ic = `<i class="ap-icon-flag" style="color:var(--ref-color-red-100)" aria-hidden="true"></i>`; col = "var(--ref-color-red-100)";
+      if (n.it.id === "you") { const eo = escOpen().length; cta = eo ? `<button class="ap-button stroked grey small fl-rv" data-nav="esc" aria-label="Handle ${eo} escalations">Handle<ap-counter class="red normal bg" role="marquee">${eo}</ap-counter></button>` : ""; } }
     else {
       ic = n.it.id === "tr" ? `<i class="ap-icon-feature-inbox" style="color:var(--ref-color-electric-blue-100)" aria-hidden="true"></i>` : `<i class="ap-icon-${FL_STI[n.it.id]}" style="color:var(--ref-color-grey-80)" aria-hidden="true"></i>`;
     }
-    return `<div class="fl-card k-${n.k}" data-fl-node="${n.id}" data-fl-lb="${n.id}" tabindex="0" role="button" style="left:${n.x}px;top:${n.y}px;width:${n.w}px;height:${n.h}px;--ci:${n.ci};--c:${col}">
+    return `<div class="fl-card k-${n.k}${n.id === "h:you" ? " esc" : ""}" data-fl-node="${n.id}" data-fl-lb="${n.id}" tabindex="0" role="button" style="left:${n.x}px;top:${n.y}px;width:${n.w}px;height:${n.h}px;--ci:${n.ci};--c:${col}">
       <span class="fc-ic">${ic}</span><div class="fc-bd"><div class="fc-t"><b class="nm">${n.it.label}</b>${cta && !cta.startsWith("<button") ? cta : ""}</div>
       ${cta.startsWith("<button") ? `<div class="fc-x">${cta}${sub ? `<span class="fc-sb">${sub}</span>` : ""}</div>`
         : `<div class="fc-m"><span class="vl">${flFmt(n.v)}</span>&nbsp;${n.k === "a" && st ? "items · reviewed" : "items"}<span class="fc-sep">·</span><span class="fl-pc">${pct}% of all</span></div>`}</div></div>`;
@@ -2732,7 +2737,7 @@ details.psel-d .pv-list { height:auto; max-height:412px; }
     document.getElementById("fl-k").innerHTML = `<div><span>${st ? "Items synced so far" : "Items this week"}</span><b>${flFmt(tot)}${st && syncing ? `<small>and counting</small>` : ""}</b></div>
       <div><span><i style="background:var(--ref-color-grey-100)"></i>${st ? "Sorted to an agent" : "Handled by your agents"}</span><b>${flPct(ag, tot)}<small>${flFmt(ag)}</small></b></div>
       <div><span><i style="background:var(--ref-color-electric-blue-100)"></i>${st ? "Suggestions to review" : "Waiting for your review"}</span><b>${flFmt(trN)}</b></div>
-      <div><span><i style="background:var(--ref-color-red-100)"></i>Escalated to you</span><b>${flFmt(tot - ag)}</b></div>`;
+      <div><span><i style="background:var(--ref-color-red-100)"></i>Escalated</span><b>${flFmt(tot - ag)}</b></div>`;
   }
   // hover and selection only touch the overlay, the dimming and the labels: no relayout, so transitions run
   // A: the tour card sits over the channel column and points at the agent
@@ -2821,15 +2826,20 @@ details.psel-d .pv-list { height:auto; max-height:412px; }
       const sOf = (k) => paths.filter((p) => p.a === k), sum = (P) => P.reduce((x, p) => x + p.v, 0);
       const rowsA = Object.keys(AG).map((k) => {
         const P = sOf(k), t = sum(P), tr = Math.round(sum(P.filter((p) => p.s === "tr")) + P.reduce((x, p) => x + p.v * flSgF(k, p.s), 0)), done = P.filter((p) => p.s !== "tr");
-        const top = flGroup(done, "s").sort((x, y) => y.v - x.v)[0];
         return `<div class="fl-ar" data-flrow="a:${k}" role="button" tabindex="0" aria-label="${AG[k].name}: show in the diagram">
           <span class="nm">${agG(k)}<b>${AG[k].name}</b></span><span>${flSc().mode ? `<span class="ap-status ${flMode(k) === "auto" ? "green" : "grey"} mpill">${MODES[flMode(k)][0]}</span>` : mpill(k)}</span>
           <span class="n">${flFmt(t)}</span>
           <span class="n">${tr ? `<b class="tr">${flFmt(tr)}</b>` : `<span class="mu">${flMode(k) === "auto" ? "Auto" : "0"}</span>`}</span>
-          <span class="top">${top ? `${top.x.label} <span class="mu">${flPct(top.v, sum(done))}</span>` : `<span class="mu">Nothing yet</span>`}</span>
-          <button class="ap-button stroked grey small" data-nav="agent:${k}" aria-label="Open ${AG[k].name}">Open<i class="ap-icon-arrow-right"></i></button></div>`;
+          <span></span><button class="ap-button stroked grey small" data-nav="agent:${k}" aria-label="Open ${AG[k].name}">Open<i class="ap-icon-arrow-right"></i></button></div>`;
       }).join("");
-      el.innerHTML = `<div class="fl-at"><div class="fl-ar hd"><span>Agent</span><span>Mode</span><span class="n">Items</span><span class="n">To review</span><span>Most common outcome</span><span></span></div>${rowsA}</div>`;
+      // Escalations first: what agents stopped on and sent to a person
+      const eo = escOpen().length, ev = sum(paths.filter((p) => p.h === "you"));
+      const rowE = `<div class="fl-ar esc" data-flrow="h:you" role="button" tabindex="0" aria-label="Escalations: show in the diagram">
+          <span class="nm"><i class="ap-icon-flag" style="color:var(--ref-color-red-100)" aria-hidden="true"></i><b>Escalations</b></span><span><span class="ap-status red mpill">Needs a person</span></span>
+          <span class="n">${flFmt(ev)}</span>
+          <span class="n">${eo ? `<b class="tr er">${flFmt(eo)}</b>` : `<span class="mu">0</span>`}</span>
+          <span></span><button class="ap-button stroked grey small" data-nav="esc" aria-label="Open Escalations">Open<i class="ap-icon-arrow-right"></i></button></div>`;
+      el.innerHTML = `<div class="fl-at"><div class="fl-ar hd"><span>Agent</span><span>Mode</span><span class="n">Items reviewed</span><span class="n">To review</span><span></span><span></span></div>${rowE}${rowsA}</div>`;
       return;
     }
     el.innerHTML = h;
