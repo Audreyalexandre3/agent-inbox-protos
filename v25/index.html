@@ -1585,24 +1585,56 @@ details.psel-d .pv-list { height:auto; max-height:412px; }
     const inn = spike
       ? `<div class="esc-smp">${e.samples.map(([n, tx]) => `<div>${avatar(n, e.net, 24)}<b>${esc(n)}</b><span>${esc(tx)}</span></div>`).join("")}<button class="ap-link standalone" data-srcopen="the ${e.n} comments">See all ${e.n} comments</button></div>`
       : `${e.stars ? `<span class="stars">${"★".repeat(e.stars)}<span>${"★".repeat(5 - e.stars)}</span></span>` : ""}<p class="msg">${esc(e.t)}</p>`;
-    const editing = !spike && !e.msgs.length && (S.escEd === e.id || !e.d);
+    const editing = !spike && !e.msgs.length && S.escEd === e.id && !!e.d;
     const draft = S.ed2[e.id] ?? e.d ?? "";
     let out = "";
     if (e.msgs.length) out = e.msgs.map((m) => `<div class="brow"><div class="bub2 sent"><span class="bt">${esc(m.t)}</span></div>${pageAv(e.net)}</div>`).join("") + `<span class="esc-sentl">Sent ${(() => { const r = rel(e.msgs[e.msgs.length - 1].at); return r === "now" ? "just now" : r + " ago"; })()}</span>`;
     else if (editing) out = `<div class="brow"><textarea class="ta ed2" rows="2" data-escdraft="${e.id}" aria-label="Your reply" placeholder="${a.name} didn't write a reply for this one. Write yours…">${esc(draft)}</textarea>${pageAv(e.net)}</div>`;
+    else if (!spike && !e.d) out = `<div class="brow"><div class="bub2 act none"><i class="ap-icon-info"></i><span class="bt">${a.name} didn't write a reply for this one. Take over to answer it.</span></div></div>`;
     else if (!spike) out = `<div class="brow"><div class="bub2 tint" style="--c:${a.c}" data-escbub="${e.id}" title="Click to edit"><span class="bt">${esc(draft)}</span><span class="bic"><button class="ap-icon-button bedit" data-escedit="${e.id}" aria-label="Edit the reply" title="Edit"><i class="ap-icon-pen"></i></button></span></div><span class="aga ico" style="--c:${a.c}" title="${a.name} agent"><i class="ap-icon-${AGICON[e.ag]}"></i></span></div>`;
-    const canSend = !spike && !e.msgs.length;
-    const acts = `${spike ? `<button class="ap-link standalone" data-srcopen="the post">Open post<i class="ap-icon-external-link"></i></button>` : ""}<span class="sp"></span><button class="ap-button ${canSend ? "stroked grey" : "primary blue"}" data-escres="${e.id}"><i class="ap-icon-check"></i>Mark as resolved</button>${canSend ? `<button class="ap-button primary blue" data-escsend="${e.id}" ${draft.trim() ? "" : "disabled"}><i class="ap-icon-paper-plane"></i>Send and resolve</button>` : ""}`;
+    const canSend = !spike && !e.msgs.length && !!e.d;
+    // same actions as the other agents' items: Review (nothing sent) · Take over · the suggested reply
+    const rv = `<button class="ap-button ghost grey" data-escres="${e.id}" data-tip="Mark as reviewed. Nothing is sent">Review</button>`;
+    const tk = spike ? `<button class="ap-button primary blue" data-srcopen="the ${e.n} comments">${HAND}Take over</button>`
+      : `<button class="ap-button ${canSend ? "stroked grey" : "primary blue"}" data-esctake="${e.id}">${HAND}Take over</button>`;
+    const acts = `${escView(e)}<span class="sp"></span>`
+      + (editing ? `${rv}<button class="ap-button ghost grey" data-escecancel="${e.id}">Cancel</button><button class="ap-button primary blue" data-escsend="${e.id}" ${draft.trim() ? "" : "disabled"}><i class="ap-icon-reply"></i>Reply</button>`
+        : `${rv}${e.msgs.length ? "" : tk}${canSend ? `<button class="ap-button primary blue" data-escsend="${e.id}"><i class="ap-icon-reply"></i>Reply</button>` : ""}`);
+    if (S.escTo && S.escTo.id === e.id) return escTkCard(e, a, av, who, meta, inn);
+    // no escalation strip on top: the exact reason isn't known yet. The agent badge sits in the header, like the other items
     return `<article class="it v2 v4 v5 c6 esc-it" id="esc-${e.id}">
-      ${strip}
       <div class="c5">
-        <div class="hd4">${av}<div class="id2"><b>${who}</b><span class="m2">${meta}</span></div></div>
+        <div class="hd4">${av}<div class="id2"><b>${who}</b><span class="m2">${meta}</span></div><span class="sp"></span>${agb(e.ag)}</div>
         <div class="g5 th6 ${spike ? "one" : ""}"><div class="in5">${inn}</div>${spike ? "" : `<div class="out5">${out}</div>`}</div>
       </div>
       <div class="tray">${acts}</div>
     </article>`;
   }
 
+
+  // View post / View conversation: same link and same side panel as the other items
+  const escView = (e) => `<button class="ap-link standalone vw-l" data-panel="${e.id}" aria-haspopup="dialog">${e.k === "spike" ? "View post" : VIEWL[e.k]}<i class="ap-icon-arrow-right"></i></button>`;
+  // the side panel reads items: an escalation is shown through an item built from it
+  function escAsItem(id) {
+    const e = ESC.find((x) => x.id === id); if (!e) return null;
+    const th = Object.keys(TH).find((k) => TH[k].ag === e.ag) || Object.keys(TH)[0], spike = e.k === "spike";
+    return { id: e.id, prof: NETP[e.net], net: e.net, k: spike ? "comment" : e.k, a: spike ? e.samples[0][0] : e.a, t: spike ? e.samples[0][1] : e.t, at: e.at, f: e.f || 0, post: e.post, stars: e.stars, th, thread: [], where: "post", status: "escalated" };
+  }
+  function escTkCard(e, a, av, who, meta, inn) {
+    const o = S.escTo, isDm = e.k === "dm";
+    const ib = (k, ic, tip, on) => `<span class="tkw"><button class="ap-icon-button ${on ? "on" : ""}" data-esctkdo="${k}" aria-label="${tip}" data-tip="${tip}" aria-pressed="${!!on}"><i class="ap-icon-${ic}"></i></button></span>`;
+    const icons = isDm ? "" : `<span class="tki6">${ib("liked", o.liked ? "heart_fill" : "heart", o.liked ? "Unlike" : "Like", o.liked)}${ib("hidden", o.hidden ? "eye-on" : "eye-off", o.hidden ? "Unhide" : "Hide", o.hidden)}${ib("deleted", "trash", o.deleted ? "Don't delete" : "Delete", o.deleted)}</span>`;
+    const label = isDm ? "Reply in DM" : "Public reply";
+    const out = `<div class="brow"><div class="sgl"><div class="sa"><span class="sa-k"><i class="ap-icon-${isDm ? "envelope" : "reply"}"></i>${label}</span><div class="tk-in"><textarea id="esc-ta" class="ta ed2" rows="2" data-esctkdraft="1" aria-label="${label}" placeholder="Write your ${label.toLowerCase()}">${esc(o.pub)}</textarea>${pageAv(e.net)}</div></div></div></div>`;
+    return `<article class="it v2 v4 v5 c6 tk7 esc-it" id="esc-${e.id}">
+      <div class="ap-status-card blue" role="status"><div class="upper">${HAND}<span class="flow"><span>You took over this escalation from ${a.name}.</span>Everything is validated once you press Done.</span></div></div>
+      <div class="c5">
+        <div class="hd4">${av}<div class="id2"><b>${who}</b><span class="m2">${meta}</span></div><span class="sp"></span>${icons}</div>
+        <div class="g5 th6"><div class="in5">${inn}</div><div class="out5">${out}</div></div>
+      </div>
+      <div class="tray">${escView(e)}<span class="sp"></span><button class="ap-button ghost grey" data-esctkcancel="1">Cancel</button><button class="ap-button primary blue" data-esctkdone="${e.id}"><i class="ap-icon-check"></i>Done</button></div>
+    </article>`;
+  }
 
   // settings: in the Configuration tab of the Escalations page, like an agent
   function escCfgBody(pnl) {
@@ -1860,7 +1892,7 @@ details.psel-d .pv-list { height:auto; max-height:412px; }
   const tkDraw = () => { if (S.panel) drawPanel(); else render(); };
   function tkFinish(x) { const L = [...new Set(S.to.done)].sort((a, b) => Object.keys(ACT).indexOf(a) - Object.keys(ACT).indexOf(b)); S.to = null; S.panel = null; drawPanel(); act(x.id, L.length ? actKey(L) : "review", "took over"); }
   function drawPanel() {
-    const x = S.panel && items.find((i) => i.id === S.panel);
+    const x = S.panel && (items.find((i) => i.id === S.panel) || escAsItem(S.panel));
     $("#pp").classList.toggle("on", !!x); $("#ppS").classList.toggle("on", !!x); $("#pp").setAttribute("aria-hidden", x ? "false" : "true");
     if (x) { $("#pp").innerHTML = panelHTML(x); $("#pp").querySelectorAll("textarea.ta").forEach(fit); }
     if (S.why) placeWhy();
@@ -1959,7 +1991,7 @@ details.psel-d .pv-list { height:auto; max-height:412px; }
   function escResolve(e, sent) {
     const el = $("#esc-" + e.id);
     const fin = () => { e.st = "done"; const l = { lid: ++LID, ag: e.ag, prof: NETP[e.net], net: e.net, kind: e.k, a: e.a || `Your ${NETN[e.net]} post`, txt: e.t || e.why, act: "resolved", by: "you", t: Date.now(), why: sent ? `${ECASE[e.c].l} · replied` : ECASE[e.c].l, post: e.post || null }; S.log.push(l); S.flash = l.lid; render();
-      toast(sent ? `Reply sent to ${e.a} · escalation resolved` : `${ECASE[e.c].l} resolved`, () => { e.st = "open"; if (sent) e.msgs.pop(); S.log = S.log.filter((x) => x.lid !== l.lid); render(); }); };
+      toast(sent ? `Reply sent to ${e.a} · escalation resolved` : `${ECASE[e.c].l} · marked as reviewed`, () => { e.st = "open"; if (sent) e.msgs.pop(); S.log = S.log.filter((x) => x.lid !== l.lid); render(); }); };
     if (el) { el.style.transition = "opacity .25s, transform .25s"; el.style.opacity = 0; el.style.transform = "translateY(-8px)"; setTimeout(fin, 250); } else fin();
   }
   // V24 (sync 10 Dec, Malek + Omar): take over happens in the card, in draft mode.
@@ -3060,6 +3092,13 @@ details.psel-d .pv-list { height:auto; max-height:412px; }
     if (d.escto) { const [id, k] = d.escto.split(":"); S.escAs = null; const e = ESC.find((x) => x.id === id), prev = e.owner; e.owner = k; render(); toast(`Assigned to ${k === "me" ? "you" : TEAM[k].n}${k !== "me" && (S.escCfg.email || S.escCfg.slack) ? `. ${TEAM[k].n.split(" ")[0]} gets notified` : ""}`, () => { e.owner = prev; render(); }); return; }
     if (d.escedit) { S.escEd = d.escedit; render(); const ta = document.querySelector(`[data-escdraft="${d.escedit}"]`); if (ta) { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); } return; }
     if (d.escres) { escResolve(ESC.find((x) => x.id === d.escres)); return; }
+    if (d.escecancel) { S.escEd = null; delete S.ed2[d.escecancel]; render(); return; }
+    if (d.esctake) { const e = ESC.find((x) => x.id === d.esctake); S.escEd = null; S.escTo = { id: e.id, pub: S.ed2[e.id] ?? e.d ?? "", liked: false, hidden: false, deleted: false }; render();
+      const ta = $("#esc-ta"); if (ta) { fit(ta); ta.focus({ preventScroll: true }); ta.setSelectionRange(ta.value.length, ta.value.length); } return; }
+    if (d.esctkdo) { S.escTo[d.esctkdo] = !S.escTo[d.esctkdo]; render(); return; }
+    if (d.esctkcancel) { S.escTo = null; render(); toast("Take over canceled. Nothing was sent"); return; }
+    if (d.esctkdone) { const e = ESC.find((x) => x.id === d.esctkdone), tx = (S.escTo.pub || "").trim(); S.escTo = null; delete S.ed2[e.id];
+      if (tx) e.msgs.push({ t: tx, at: Date.now() }); escResolve(e, !!tx); return; }
     if (d.escsend) { const e = ESC.find((x) => x.id === d.escsend), tx = (S.ed2[e.id] ?? e.d ?? "").trim(); if (!tx) return; e.msgs.push({ t: tx, at: Date.now() }); delete S.ed2[e.id]; S.escEd = null; escResolve(e, true); return; }
     if (false) { const e = null, el = null;
       const fin = () => { e.st = "done"; const l = { lid: ++LID, ag: e.ag, prof: NETP[e.net], net: e.net, kind: e.k, a: e.a || `Your ${NETN[e.net]} post`, txt: e.t || e.why, act: "resolved", by: "you", t: Date.now(), why: ECASE[e.c].l, post: e.post || null }; S.log.push(l); S.flash = l.lid; render(); toast(`${ECASE[e.c].l} resolved`, () => { e.st = "open"; S.log = S.log.filter((x) => x.lid !== l.lid); render(); }); };
@@ -3201,6 +3240,7 @@ details.psel-d .pv-list { height:auto; max-height:412px; }
     if (t.dataset.msearch) { const v = t.value.trim().toLowerCase(); t.closest(".ap-select-dropdown").querySelectorAll(".ap-select-option").forEach((o) => { o.hidden = v && !o.dataset.oname.includes(v); }); return; }
     if (t.dataset.guide) { const k = t.dataset.guide; S.gEdit[k] = t.value; const sv = document.querySelector(`[data-gsave="${k}"]`); sv.disabled = t.value === AG[k].guide; if (t.value !== AG[k].guide && !document.querySelector(`[data-gcancel="${k}"]`)) sv.insertAdjacentHTML("beforebegin", `<button class="ap-button ghost grey" data-gcancel="${k}">Cancel</button>`); return; }
     if (t.dataset.rwhy) { S.rr.text = t.value; const sb = t.closest(".rf").querySelector("[data-rsend]"); sb.disabled = !(S.rr.chip || t.value.trim()); return; }
+    if (t.dataset.esctkdraft) { S.escTo.pub = t.value; fit(t); return; }
     if (t.dataset.escdraft) { S.ed2[t.dataset.escdraft] = t.value; fit(t); document.querySelector(`[data-escsend="${t.dataset.escdraft}"]`).disabled = !t.value.trim(); return; }
     if (t.dataset.escspike) { S.escCfg.spike = +t.value || 10; return; }
     if (t.dataset.todraft && S.to && "pubQ" in S.to) { S.to[t.dataset.todraft] = t.value; fit(t); tkSave(); const qb = document.querySelector(`[data-tkq="${t.dataset.todraft}"]`); if (qb) qb.disabled = !t.value.trim(); return; }
