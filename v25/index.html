@@ -2366,8 +2366,11 @@ details.psel-d .pv-list { height:auto; max-height:412px; }
     partnerships: "Spots wholesale, creator and business requests. It thanks them, asks one question to qualify the request, then moves it to DM or email.",
     engagement: "Likes positive comments and thanks happy customers. It suggests a short reply only when someone shares a story.",
     moderation: "Hides spam and abusive comments, and suggests deleting scams. Real complaints stay visible so Support can answer them.",
+    esc: "What an agent can't or shouldn't handle goes to a person: legal threats, safety issues, very unhappy customers, or questions it can't answer. Agents never handle these on their own.",
   };
-  const FL_AGT = ["lead", "support", "partnerships", "engagement", "moderation"];
+  // first step: Escalations, then each agent
+  const FL_AGT = ["esc", "lead", "support", "partnerships", "engagement", "moderation"];
+  const flAgtN = (k) => k === "esc" ? "h:you" : "a:" + k;
   FL.agt = FL.p.stage === "first" && !sessionStorage.getItem("fl-agt-seen") ? 0 : -1; // tour step, -1 = closed; runs once on First step, right after onboarding
   // items an agent could not handle: they wait in its feed, even in Auto (critical ones are escalated instead)
   const FL_NC = { lead: 6, support: 14, partnerships: 4, engagement: 10, moderation: 8 };
@@ -2662,8 +2665,8 @@ details.psel-d .pv-list { height:auto; max-height:412px; }
           </div>
 
         <div id="fl-note"></div>
-        <div class="flw-f"><div class="chips" role="group" aria-label="Network" id="fl-net"></div><div class="chips" role="group" aria-label="Type" id="fl-type"></div></div>
         <div class="fl-k" id="fl-k"></div>
+        <div class="flw-f"><div class="chips" role="group" aria-label="Network" id="fl-net"></div><div class="chips" role="group" aria-label="Type" id="fl-type"></div></div>
         <div class="flw-g"><div class="fl-cw"><div id="fl-empty"></div><div class="flw-ch" id="fl-ch"></div>
           <svg id="fl-svg" role="img" aria-label="Where items go, from channel to outcome"><defs id="fl-defs"></defs><g id="fl-base"></g><g id="fl-ov"></g><g id="fl-nodes"></g></svg>
           <div class="fl-lbs" id="fl-lbs"></div><div id="fl-agt"></div>
@@ -2744,15 +2747,15 @@ details.psel-d .pv-list { height:auto; max-height:412px; }
   function flAgTour() {
     const el = document.getElementById("fl-agt"); if (!el) return;
     document.querySelectorAll(".fl-card.agt").forEach((c) => c.classList.remove("agt"));
-    const k = FL_AGT[FL.agt], n = k && FLL && FLL.nodes.get("a:" + k);
+    const k = FL_AGT[FL.agt], n = k && FLL && FLL.nodes.get(flAgtN(k));
     if (FL.agt < 0 || !n || S.page !== "overview") { el.innerHTML = ""; el.dataset.k = ""; return; }
-    document.querySelector(`.fl-card[data-fl-node="a:${k}"]`)?.classList.add("agt");
-    const a = AG[k], j = FL_JOB[k], i = FL.agt, last = i === FL_AGT.length - 1, cy = n.y + n.h / 2, H = FLL.H || 480;
+    document.querySelector(`.fl-card[data-fl-node="${flAgtN(k)}"]`)?.classList.add("agt");
+    const a = k === "esc" ? { name: "Escalations", c: "var(--ref-color-red-100)" } : AG[k], j = FL_JOB[k], i = FL.agt, last = i === FL_AGT.length - 1, cy = n.y + n.h / 2, H = FLL.H || 480;
     if (el.dataset.k !== String(i)) {
       el.dataset.k = i;
       el.innerHTML = `<section class="fl-agt" role="dialog" aria-label="Meet your agents" style="--c:${a.c}"><span class="pt" aria-hidden="true"></span>
         <div class="fla-hd"><span>Meet your agents · ${i + 1} of ${FL_AGT.length}</span><span class="sp"></span><button class="ap-link standalone small" data-flagt="skip">Skip tour</button></div>
-        <div class="nm2">${agG(k)}${a.name}</div>
+        <div class="nm2">${k === "esc" ? `<i class="ap-icon-flag" style="color:var(--ref-color-red-100)" aria-hidden="true"></i>` : agG(k)}${a.name}</div>
         <p class="jb2">${j}</p>
         <div class="ft"><span class="dots" aria-hidden="true">${FL_AGT.map((_, x) => `<i class="${x === i ? "on" : ""}"></i>`).join("")}</span><span class="sp"></span>
           ${i ? `<button class="ap-button ghost grey small" data-flagt="back">Back</button>` : ""}
@@ -2764,7 +2767,7 @@ details.psel-d .pv-list { height:auto; max-height:412px; }
   }
   function flFocus() {
     const svg = document.getElementById("fl-svg"); if (!svg || !FLL) return;
-    const paths = flAll(), agtK = FL.agt >= 0 && FLL.nodes.has("a:" + FL_AGT[FL.agt]) ? "a:" + FL_AGT[FL.agt] : null, focus = FL.hover || (FL.sel && FLL.nodes.has(FL.sel) ? FL.sel : null) || agtK;
+    const paths = flAll(), agtK = FL.agt >= 0 && FLL.nodes.has(flAgtN(FL_AGT[FL.agt])) ? flAgtN(FL_AGT[FL.agt]) : null, focus = FL.hover || (FL.sel && FLL.nodes.has(FL.sel) ? FL.sel : null) || agtK;
     const fp = focus ? paths.filter((p) => focus.split("|").every((f) => flHas(p, f))) : null;
     svg.classList.toggle("has-focus", !!focus);
     let ov = "";
