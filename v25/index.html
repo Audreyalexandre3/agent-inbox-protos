@@ -1133,6 +1133,7 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
 .fl-card { position:absolute; box-sizing:border-box; display:flex; gap:var(--ref-spacing-xxs); align-items:center; padding:var(--ref-spacing-xxxs) var(--ref-spacing-xs) var(--ref-spacing-xxxs) var(--ref-spacing-xxs); background:var(--white); border:1px solid var(--line); border-radius:var(--sys-border-radius-lg); box-shadow:0 1px 2px rgba(16,24,40,.05); pointer-events:auto; cursor:pointer; outline:none; transition:opacity .22s ease, border-color .2s ease; }
 .fl-card:focus-visible, .fl-card.sel { border-color:var(--ref-color-electric-blue-100); box-shadow:0 0 0 1px var(--ref-color-electric-blue-100); }
 .fl-card.dim { opacity:.35; }
+.fl-cw.touring #fl-svg, .fl-cw.touring #fl-svg *, .fl-cw.touring .fl-lbs, .fl-cw.touring .fl-lbs * { pointer-events:none !important; cursor:default !important; }
 .fl-card.esc { background:var(--ref-color-red-05, #fef5f5); border-color:color-mix(in srgb, var(--ref-color-red-100) 40%, white); }
 .fl-card.esc .fc-ic { background:var(--white); border-color:color-mix(in srgb, var(--ref-color-red-100) 30%, white); }
 /* A+D: agent job under the name (First step) + "Meet your agents" tour */
@@ -2758,6 +2759,7 @@ details.psel-d .pv-list { height:auto; max-height:412px; }
     const el = document.getElementById("fl-agt"); if (!el) return;
     document.querySelectorAll(".fl-card.agt").forEach((c) => c.classList.remove("agt"));
     const k = FL_AGT[FL.agt], n = k && FLL && FLL.nodes.get(flAgtN(k));
+    el.closest(".fl-cw")?.classList.toggle("touring", !(FL.agt < 0 || !n || S.page !== "overview")); // tour open: the diagram is not clickable
     if (FL.agt < 0 || !n || S.page !== "overview") { el.innerHTML = ""; el.dataset.k = ""; return; }
     document.querySelector(`.fl-card[data-fl-node="${flAgtN(k)}"]`)?.classList.add("agt");
     const a = k === "esc" ? { name: "Escalations", c: "var(--ref-color-red-100)" } : AG[k], j = FL_JOB[k], i = FL.agt, last = i === FL_AGT.length - 1, cy = n.y + n.h / 2, H = FLL.H || 480;
@@ -2867,6 +2869,8 @@ details.psel-d .pv-list { height:auto; max-height:412px; }
     flTip.style.top = (e.clientY + 14 + h > innerHeight - 8 ? e.clientY - 14 - h : e.clientY + 14) + "px"; };
   document.addEventListener("mousemove", (e) => {
     if (e.target.closest && e.target.closest(".fl-at")) return; // agent rows drive the highlight themselves
+    // while the tour is open, the diagram shows only the agent it presents: no hover highlight, no tooltip
+    if (FL.agt >= 0 && document.querySelector("#fl-agt .fl-agt")) { flTip.style.opacity = 0; clearTimeout(FL.hvT); if (FL.hover) { FL.hover = null; flFocus(); } return; }
     const svg = e.target.closest && e.target.closest("#fl-svg, .fl-card");
     let hv = null;
     if (svg && FLL) {
@@ -2890,6 +2894,7 @@ details.psel-d .pv-list { height:auto; max-height:412px; }
     flFocus();
   });
   document.addEventListener("mouseover", (e) => {
+    if (FL.agt >= 0 && document.querySelector("#fl-agt .fl-agt")) return; // tour open: no hover highlight
     const r = e.target.closest && e.target.closest("[data-flrow]"), v = r ? r.dataset.flrow : null;
     if (!e.target.closest || !e.target.closest(".fl-at")) { if (FL.rowHover) { FL.rowHover = null; FL.hover = null; flFocusLite(); } return; }
     if (v !== FL.rowHover) { FL.rowHover = v; FL.hover = v; flFocusLite(); }
