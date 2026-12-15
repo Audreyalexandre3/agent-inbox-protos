@@ -52,7 +52,7 @@ iframe { position:fixed; inset:0; width:100%; height:100%; border:0; background:
 <script>
 const V = [
   { k: "v25f", g: "V13", label: "V25 · Onboarding", d: "Starts from the Archie onboarding (intake questions with the website, then Connect profiles). Continue lands on the V25 First step while the inbox syncs, with the Meet your agents tour", src: "v25/onboarding/archie.html?step=signup" },
-  { k: "v25", g: "V13", label: "V25 · Item flow", d: "V24 (take over in the card) + a Sankey on the overview: where items go, from channel to the agent that handles them, then what it suggests or did. Review sits on each agent card. Simulate menu: Onboarding, First step (sync, every agent in Suggest, Meet your agents tour), typical week, spike", src: "v25/" },
+  { k: "v25", g: "V13", label: "V25 · Item flow", d: "V24 (take over in the card) + a Sankey on the overview: where items go, from channel to the agent that handles them, then what it suggests or did. Review sits on each agent card. Simulate menu: Onboarding, First step (sync, every agent in Suggest, Meet your agents tour), typical week, spike", src: "v25/", bar: true },
   { k: "v24f", g: "V13", label: "V24 · Onboarding", d: "Starts from the Archie onboarding: sign up, verify, first and last name, then the intake questions (the new onboarding asks for the website). Connect profiles, then Continue lands on the V24 overview while the inbox syncs", src: "v24/onboarding/archie.html?step=signup" },
   { k: "v24", g: "V13", label: "V24 · Take over in the card", d: "Sync 10 Dec with Malek and Omar: Take over turns the card itself into a draft (like, hide, delete, public reply and private reply side by side). Nothing is sent until Done, which sends everything in one batch so the agent learns the full verdict; Cancel puts the card back. View post is read-only (inbox thread view, no footer, no paging). Post filter is a single-select dropdown like the other filters", src: "v24/" },
   { k: "v23", g: "V13", label: "V23 · Stats by mode", d: "Slack thread 7-8 Dec (Younes, Walid, Jean-Loup): agent stats change with the mode. Suggest: to review, accepted as is (all history), approved this week, refused this week. Auto: handled this week, escalated this week. One period everywhere: this week", src: "v23/" },
@@ -107,8 +107,9 @@ const V = [
 const f = document.getElementById("f"), vs = document.getElementById("vs");
 let cur = (location.hash.slice(1) && V.find((v) => v.k === location.hash.slice(1))) || V.find((v) => v.k === "v21o");
 const HIDE = `.pb .grp:has([data-variant]){display:none!important}.protobar{display:none!important}.shell,.app{height:100vh!important}.drawer,.panel{top:0!important}.scrim,.pscrim{top:0!important}`;
+const KEEPBAR = `.protobar > a[href="../"]{display:none!important}`;
 f.addEventListener("load", () => {
-  try { const st = f.contentDocument.createElement("style"); st.textContent = HIDE; f.contentDocument.head.appendChild(st); } catch (e) {}
+  try { const st = f.contentDocument.createElement("style"); st.textContent = cur.bar || /\/v25\/(index\.html)?$/.test(f.contentWindow.location.pathname) ? KEEPBAR : HIDE; f.contentDocument.head.appendChild(st); } catch (e) {}
 });
 function draw() {
   document.getElementById("pill").innerHTML = `<span class="d">${cur.g === "FX" ? "First experience" : cur.g === "V11" ? "V11" : cur.g === "V12" ? "V12" : cur.g === "V13" ? cur.label.split(" · ")[0] : cur.g || "Agents"}</span><b>${cur.g === "V13" ? cur.label.split(" · ")[1] : cur.g ? cur.label.replace("Onboarding · ", "").replace("First experience · ", "") : cur.label}</b><span class="ch"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="m18 15-6-6-6 6"/></svg></span>`;
