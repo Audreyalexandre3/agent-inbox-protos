@@ -1523,7 +1523,7 @@ details.psel-d .pv-list { height:auto; max-height:412px; }
   const rev = (k) => S.mode[k] === "suggest";
   const autoDrain = (k) => items.filter((x) => x.status === "pending" && agOf(x) === k).map((x) => { x.status = "done"; const L = sugActs(x); const e = { lid: ++LID, ag: k, prof: x.prof, net: x.net, kind: x.k, a: x.a, txt: x.t, act: L.length ? actKey(L) : "review", by: "auto", t: Math.min(Date.now(), x.at + 2 * MIN), id: x.id, post: x.post || null }; S.log.push(e); return e.lid; });
   // First step and No automation: every agent is in Suggest (as in the diagram), so each feed holds the items it sorted
-  { const q = QP.get("stage") || (QP.get("flow") === "onboarding" ? "first" : QP.get("flow")); if (q === "first" || q === "noauto") Object.keys(S.mode).forEach((k) => { S.mode[k] = "suggest"; }); }
+  { const q = QP.get("stage") || (QP.get("flow") === "onboarding" ? "first" : QP.get("flow")); if (q === "first" || q === "noauto") Object.keys(S.mode).forEach((k) => { S.mode[k] = "suggest"; }); if (q === "allauto") Object.keys(S.mode).forEach((k) => { S.mode[k] = "auto"; }); }
   Object.keys(AG).filter((k) => S.mode[k] === "auto").forEach(autoDrain);
   const queue = () => items.filter((x) => x.status === "pending" && rev(agOf(x)) && match(asF(x))).sort((a, b) => b.at - a.at);
   const logRows = () => S.log.filter((e) => match({ ag: e.ag, prof: e.prof, kind: e.kind, post: e.post }) && (S.page !== "esc" || e.act === "resolved") && (!S.wa || (e.ag === S.wa && e.by === "you" && !["refuse", "keep"].includes(e.act)))).sort((a, b) => b.t - a.t);
@@ -2292,6 +2292,8 @@ details.psel-d .pv-list { height:auto; max-height:412px; }
     noauto: { label: "No automation", d: "Every agent in Suggest", note: ["info", "Every agent is in Suggest. Nothing goes out until you approve it, so most flows are suggestions waiting for you."],
       mode: { lead: "suggest", support: "suggest", partnerships: "suggest", engagement: "suggest", moderation: "suggest" },
       as: { lead: { tr: 40, rd: 60, rc: 20, mv: 30 }, support: { tr: 120, rc: 150, rd: 140, mv: 20 }, partnerships: { tr: 25, rd: 25, mv: 20 }, engagement: { tr: 310, lk: 420, rc: 120, na: 90 }, moderation: { tr: 140, hd: 150, dl: 40, na: 40 } } },
+    allauto: { label: "All on Auto", d: "Every agent in Auto", note: ["info", "Every agent is in Auto. They act on their own: only escalations and what an agent could not handle wait for you."],
+      mode: { lead: "auto", support: "auto", partnerships: "auto", engagement: "auto", moderation: "auto" } },
     spike: { label: "Escalation spike", d: "A bad review goes viral on Instagram", note: ["warn", "A bad review went viral on Instagram: many more items go to a person this week."], escHot: 14 },
     first: { label: "First step", d: "Right after onboarding: the inbox syncs, agents already sort items", stopAt: true, grow: true,
       mode: { lead: "suggest", support: "suggest", partnerships: "suggest", engagement: "suggest", moderation: "suggest" },
