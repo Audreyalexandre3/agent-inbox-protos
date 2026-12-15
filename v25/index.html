@@ -1590,8 +1590,8 @@ details.psel-d .pv-list { height:auto; max-height:412px; }
     let out = "";
     if (e.msgs.length) out = e.msgs.map((m) => `<div class="brow"><div class="bub2 sent"><span class="bt">${esc(m.t)}</span></div>${pageAv(e.net)}</div>`).join("") + `<span class="esc-sentl">Sent ${(() => { const r = rel(e.msgs[e.msgs.length - 1].at); return r === "now" ? "just now" : r + " ago"; })()}</span>`;
     else if (editing) out = `<div class="brow"><textarea class="ta ed2" rows="2" data-escdraft="${e.id}" aria-label="Your reply" placeholder="${a.name} didn't write a reply for this one. Write yours…">${esc(draft)}</textarea>${pageAv(e.net)}</div>`;
-    else if (!spike && !e.d) out = `<div class="brow"><div class="bub2 act none"><i class="ap-icon-info"></i><span class="bt">${a.name} didn't write a reply for this one. Take over to answer it.</span></div></div>`;
-    else if (!spike) out = `<div class="brow"><div class="bub2 tint" style="--c:${a.c}" data-escbub="${e.id}" title="Click to edit"><span class="bt">${esc(draft)}</span><span class="bic"><button class="ap-icon-button bedit" data-escedit="${e.id}" aria-label="Edit the reply" title="Edit"><i class="ap-icon-pen"></i></button></span></div><span class="aga ico" style="--c:${a.c}" title="${a.name} agent"><i class="ap-icon-${AGICON[e.ag]}"></i></span></div>`;
+    else if (!spike && !e.d) out = `<div class="brow"><div class="bub2 act none"><i class="ap-icon-info"></i><span class="bt">No reply suggested for this one. Take over to answer it.</span></div></div>`;
+    else if (!spike) out = `<div class="brow"><div class="bub2 tint" style="--c:var(--ref-color-red-100)" data-escbub="${e.id}" title="Click to edit"><span class="bt">${esc(draft)}</span><span class="bic"><button class="ap-icon-button bedit" data-escedit="${e.id}" aria-label="Edit the reply" title="Edit"><i class="ap-icon-pen"></i></button></span></div><span class="aga ico escav" title="Escalations"><i class="ap-icon-flag"></i></span></div>`;
     const canSend = !spike && !e.msgs.length && !!e.d;
     // same actions as the other agents' items: Review (nothing sent) · Take over · the suggested reply
     const rv = `<button class="ap-button ghost grey" data-escres="${e.id}" data-tip="Mark as reviewed. Nothing is sent">Review</button>`;
@@ -1604,7 +1604,7 @@ details.psel-d .pv-list { height:auto; max-height:412px; }
     // no escalation strip on top: the exact reason isn't known yet. The agent badge sits in the header, like the other items
     return `<article class="it v2 v4 v5 c6 esc-it" id="esc-${e.id}">
       <div class="c5">
-        <div class="hd4">${av}<div class="id2"><b>${who}</b><span class="m2">${meta}</span></div><span class="sp"></span>${agb(e.ag)}</div>
+        <div class="hd4">${av}<div class="id2"><b>${who}</b><span class="m2">${meta}</span></div></div>
         <div class="g5 th6 ${spike ? "one" : ""}"><div class="in5">${inn}</div>${spike ? "" : `<div class="out5">${out}</div>`}</div>
       </div>
       <div class="tray">${acts}</div>
@@ -1627,7 +1627,7 @@ details.psel-d .pv-list { height:auto; max-height:412px; }
     const label = isDm ? "Reply in DM" : "Public reply";
     const out = `<div class="brow"><div class="sgl"><div class="sa"><span class="sa-k"><i class="ap-icon-${isDm ? "envelope" : "reply"}"></i>${label}</span><div class="tk-in"><textarea id="esc-ta" class="ta ed2" rows="2" data-esctkdraft="1" aria-label="${label}" placeholder="Write your ${label.toLowerCase()}">${esc(o.pub)}</textarea>${pageAv(e.net)}</div></div></div></div>`;
     return `<article class="it v2 v4 v5 c6 tk7 esc-it" id="esc-${e.id}">
-      <div class="ap-status-card blue" role="status"><div class="upper">${HAND}<span class="flow"><span>You took over this escalation from ${a.name}.</span>Everything is validated once you press Done.</span></div></div>
+      <div class="ap-status-card blue" role="status"><div class="upper">${HAND}<span class="flow"><span>You took over this escalation.</span>Everything is validated once you press Done.</span></div></div>
       <div class="c5">
         <div class="hd4">${av}<div class="id2"><b>${who}</b><span class="m2">${meta}</span></div><span class="sp"></span>${icons}</div>
         <div class="g5 th6"><div class="in5">${inn}</div><div class="out5">${out}</div></div>
@@ -2086,7 +2086,7 @@ details.psel-d .pv-list { height:auto; max-height:412px; }
     : `<div class="empty"><i class="ap-icon-rounded-check"></i><b>All caught up</b><span>${isOverview() ? (S.mode[S.agSel] === "auto" ? `${AG[S.agSel].name} handles new items on its own. What it isn't sure about goes to Escalations.` : "New items land here as they come in.") : "Nothing to review with these filters."}</span>${isOverview() ? "" : `<button class="ap-button stroked grey" data-ov="1">Clear filters</button>`}</div>`;
 
   function logView() {
-    const rows = logRows(), shown = rows.slice(0, S.logN), one = S.page === "agent"; // one agent: no Agent column
+    const rows = logRows(), shown = rows.slice(0, S.logN), one = S.page === "agent" || S.page === "esc"; // one agent (Escalations included): no Agent column
     const cols = one ? 6 : 7;
     return `<div class="logw"><table class="logt ${one ? "one" : ""}">
       <thead><tr><th>When</th>${one ? "" : "<th>Agent</th>"}<th>Item</th><th class="hide-s">Profile</th><th>Action</th><th>By</th><th><span class="sr">Undo</span></th></tr></thead>
