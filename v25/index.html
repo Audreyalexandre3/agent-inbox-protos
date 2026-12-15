@@ -2303,17 +2303,17 @@ details.psel-d .pv-list { height:auto; max-height:412px; }
   // Proto states for the diagram. ch: channel id → [share of items, escalated]; as: what each agent did; todo: fixed To review (else the live queue); mode: shown modes (else the live ones)
   const FL_SC = {
     onboarding: { label: "Onboarding", d: "Starts from the Archie onboarding: intake questions (with the website), Connect profiles, then lands on First step while the inbox syncs" },
-    week: { label: "Typical week", d: "Live queue, Engagement in Auto, the rest in Suggest" },
-    noauto: { label: "No automation", d: "Every agent in Suggest", note: ["info", "Every agent is in Suggest. Nothing goes out until you approve it, so most flows are suggestions waiting for you."],
-      mode: { lead: "suggest", support: "suggest", partnerships: "suggest", engagement: "suggest", moderation: "suggest" },
-      as: { lead: { tr: 40, rd: 60, rc: 20, mv: 30 }, support: { tr: 120, rc: 150, rd: 140, mv: 20 }, partnerships: { tr: 25, rd: 25, mv: 20 }, engagement: { tr: 310, lk: 420, rc: 120, na: 90 }, moderation: { tr: 140, hd: 150, dl: 40, na: 40 } } },
-    allauto: { label: "All on Auto", d: "Every agent in Auto", note: ["info", "Every agent is in Auto. They act on their own: only escalations and what an agent could not handle wait for you."],
-      mode: { lead: "auto", support: "auto", partnerships: "auto", engagement: "auto", moderation: "auto" } },
-    spike: { label: "Escalation spike", d: "A bad review goes viral on Instagram", note: ["warn", "A bad review went viral on Instagram: many more items go to a person this week."], escHot: 14 },
-    first: { label: "First step", d: "Right after onboarding: the inbox syncs, agents already sort items", stopAt: true, grow: true,
+    first: { label: "After onboarding (first step)", d: "Right after onboarding: the inbox syncs, agents already sort items", stopAt: true, grow: true,
       mode: { lead: "suggest", support: "suggest", partnerships: "suggest", engagement: "suggest", moderation: "suggest" },
       escF: .12,
       as: { lead: { rc: 2, rd: 4, mv: 3 }, support: { rc: 9, rd: 11, mv: 3 }, partnerships: { rd: 3, na: 1 }, engagement: { lk: 36, rc: 14, na: 8 }, moderation: { hd: 18, dl: 5, na: 8 } } },
+    noauto: { label: "No automation", d: "Every agent in Suggest", note: ["info", "Every agent is in Suggest. Nothing goes out until you approve it, so most flows are suggestions waiting for you."],
+      mode: { lead: "suggest", support: "suggest", partnerships: "suggest", engagement: "suggest", moderation: "suggest" },
+      as: { lead: { tr: 40, rd: 60, rc: 20, mv: 30 }, support: { tr: 120, rc: 150, rd: 140, mv: 20 }, partnerships: { tr: 25, rd: 25, mv: 20 }, engagement: { tr: 310, lk: 420, rc: 120, na: 90 }, moderation: { tr: 140, hd: 150, dl: 40, na: 40 } } },
+    week: { label: "Typical week", d: "Live queue, Engagement in Auto, the rest in Suggest" },
+    allauto: { label: "All on Auto", d: "Every agent in Auto", note: ["info", "Every agent is in Auto. They act on their own: only escalations and what an agent could not handle wait for you."],
+      mode: { lead: "auto", support: "auto", partnerships: "auto", engagement: "auto", moderation: "auto" } },
+    spike: { label: "Escalation spike", d: "A bad review goes viral on Instagram", note: ["warn", "A bad review went viral on Instagram: many more items go to a person this week."], escHot: 14 },
   };
   const FL_PROF = { one: { label: "1 · Instagram", nets: ["Instagram"] }, two: { label: "2 · Instagram, Facebook", nets: ["Instagram", "Facebook"] }, all: { label: "4 · all networks", nets: ["Instagram", "Facebook", "TikTok", "LinkedIn"] } };
   const FL_VOL = { low: { label: "Low", f: .15 }, normal: { label: "Normal", f: 1 }, hot: { label: "High on Instagram only", f: 1, hot: 8 }, high: { label: "High on every profile", f: 10 } };
