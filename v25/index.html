@@ -544,6 +544,11 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
 /* list: handled card folds away */
 .it.fold { overflow:hidden; opacity:0; transition:height .24s ease, opacity .18s ease, padding .24s ease, margin .24s ease, border-width .24s ease; }
 
+/* Switch to Auto with suggestions waiting */
+.aaq-ov { position:fixed; inset:0; z-index:1000; background:rgba(10,27,51,.4); display:grid; place-items:center; padding:24px; }
+.aaq-ov[hidden] { display:none; }
+.aaq { width:min(520px, 100%); box-shadow:0 12px 32px rgba(10,27,51,.2); }
+.aaq .ap-dialog-close:hover { background:var(--ref-color-grey-10); }
 /* refusal reason */
 .rf { display:flex; flex-direction:column; gap:10px; padding:12px; border:1px solid var(--line); border-radius:12px; background:var(--soft); animation:dd .16s ease-out; }
 .rf-h { display:flex; align-items:center; gap:8px; font-weight:700; }
@@ -1536,14 +1541,46 @@ details.psel-d .pv-list { height:auto; max-height:412px; }
   const asF = (x) => ({ ag: agOf(x), prof: x.prof, kind: x.k, post: x.post });
   // Auto agents act on their own: nothing waits for review in their feed (unsure items go to Escalations)
   const rev = (k) => S.mode[k] === "suggest";
-  const autoDrain = (k) => items.filter((x) => x.status === "pending" && agOf(x) === k).map((x) => { x.status = "done"; const L = sugActs(x); const e = { lid: ++LID, ag: k, prof: x.prof, net: x.net, kind: x.k, a: x.a, txt: x.t, act: L.length ? actKey(L) : "review", by: "auto", t: Math.min(Date.now(), x.at + 2 * MIN), id: x.id, post: x.post || null }; S.log.push(e); return e.lid; });
+  const autoDrain = (k) => items.filter((x) => x.status === "pending" && agOf(x) === k && !x.kept).map((x) => { x.status = "done"; const L = sugActs(x); const e = { lid: ++LID, ag: k, prof: x.prof, net: x.net, kind: x.k, a: x.a, txt: x.t, act: L.length ? actKey(L) : "review", by: "auto", t: Math.min(Date.now(), x.at + 2 * MIN), id: x.id, post: x.post || null }; S.log.push(e); return e.lid; });
   // First step and No automation: every agent is in Suggest (as in the diagram), so each feed holds the items it sorted
   { const q = QP.get("stage") || (QP.get("flow") === "onboarding" ? "first" : QP.get("flow")); if (q === "first" || q === "noauto") Object.keys(S.mode).forEach((k) => { S.mode[k] = "suggest"; }); if (q === "allauto") Object.keys(S.mode).forEach((k) => { S.mode[k] = "auto"; }); }
   Object.keys(AG).filter((k) => S.mode[k] === "auto").forEach(autoDrain);
-  const queue = () => items.filter((x) => x.status === "pending" && rev(agOf(x)) && match(asF(x))).sort((a, b) => b.at - a.at);
+  const queue = () => items.filter((x) => x.status === "pending" && (rev(agOf(x)) || x.kept) && match(asF(x))).sort((a, b) => b.at - a.at);
   const logRows = () => S.log.filter((e) => match({ ag: e.ag, prof: e.prof, kind: e.kind, post: e.post }) && (S.page !== "esc" || e.act === "resolved") && (!S.wa || (e.ag === S.wa && e.by === "you" && !["refuse", "keep"].includes(e.act)))).sort((a, b) => b.t - a.t);
   const isOverview = () => !S.f.prof.size && !S.f.kind.size && !S.post && !S.wa;
-  const allPending = () => items.filter((x) => x.status === "pending" && rev(agOf(x)));
+  const allPending = () => items.filter((x) => x.status === "pending" && (rev(agOf(x)) || x.kept));
+  // Switch to Auto with suggestions still waiting: ask what to do with them (apply them all, or keep them and let Auto start with new items)
+  const waitingFor = (k) => items.filter((x) => x.status === "pending" && agOf(x) === k && !x.kept);
+  const keptFor = (k) => items.filter((x) => x.status === "pending" && agOf(x) === k && x.kept).length;
+  function aaqOpen(k) {
+    const w = waitingFor(k), n = w.length, none = w.filter((x) => !sugActs(x).length).length, a = AG[k], pl = (v, s) => `${v} ${s}${v > 1 ? "s" : ""}`;
+    S.aaq = { k, pick: S.aaq && S.aaq.k === k ? S.aaq.pick : "new", back: document.activeElement };
+    let ov = document.getElementById("aaq"); if (!ov) { ov = document.createElement("div"); ov.id = "aaq"; ov.className = "aaq-ov"; document.body.appendChild(ov); }
+    const opt = (v, t, d) => `<label class="ap-radio-card card mrad-c"><input type="radio" name="aaq" value="${v}" data-aaqpick="${v}" ${S.aaq.pick === v ? "checked" : ""}><div><div class="ap-radio-card-header"><span class="ap-radio-card-title">${t}</span></div><span class="mrad-d">${d}</span></div></label>`;
+    ov.innerHTML = `<div class="ap-dialog aaq" role="dialog" aria-modal="true" aria-labelledby="aaq-t" aria-describedby="aaq-d">
+      <div class="ap-dialog-header"><h2 class="ap-dialog-title" id="aaq-t">Switch ${a.name} to Auto</h2><span class="ap-dialog-subtitle" id="aaq-d">You have ${pl(n, "suggestion")} waiting. ${a.name} will handle new items on its own. What about these ${n}?</span></div>
+      <button class="ap-dialog-close" data-aaq="cancel" aria-label="Close"><i class="ap-icon-close"></i></button>
+      <div class="ap-dialog-content"><div class="mrad" role="radiogroup" aria-label="Suggestions waiting">
+        ${opt("all", `Apply all ${pl(n - none, "suggestion")}`, `${a.name} sends what it suggested, as if you approved each one.${none ? ` ${none} ${none > 1 ? "have" : "has"} no suggestion and stay${none > 1 ? "" : "s"} in your feed.` : ""}`)}
+        ${opt("new", "Keep them for me", `Auto starts with new items. These ${n} stay in your feed and you handle them yourself.`)}
+      </div></div>
+      <div class="ap-dialog-footer"><div class="ap-dialog-footer-right"><button class="ap-button ghost grey" data-aaq="cancel">Cancel</button><button class="ap-button primary blue" data-aaq="ok">Switch to Auto</button></div></div>
+    </div>`;
+    ov.hidden = false; (ov.querySelector("input:checked") || ov.querySelector("input")).focus();
+  }
+  function aaqClose() { const ov = document.getElementById("aaq"); if (ov) ov.hidden = true; const b = S.aaq && S.aaq.back; S.aaq = null; render(); if (b && b.isConnected) b.focus(); }
+  function aaqConfirm() {
+    const { k, pick } = S.aaq, a = AG[k], prev = S.mode[k], w = waitingFor(k), ov = document.getElementById("aaq"); if (ov) ov.hidden = true; S.aaq = null;
+    S.mode[k] = "auto"; delete S.paused[k]; S.ovConf = null; S.agMenu = null; S.cur = null;
+    if (pick === "all") {
+      const go = w.filter((x) => sugActs(x).length), keep = w.filter((x) => !sugActs(x).length); keep.forEach((x) => { x.kept = true; });
+      const lids = go.map((x) => { x.status = "done"; const e = { lid: ++LID, ag: k, prof: x.prof, net: x.net, kind: x.k, a: x.a, txt: x.t, act: actKey(sugActs(x)), by: "you", t: Date.now(), id: x.id, post: x.post || null }; S.log.push(e); return e.lid; });
+      render(); toast(`${a.name} is now in Auto · ${go.length} suggestion${go.length > 1 ? "s" : ""} applied${keep.length ? ` · ${keep.length} left for you` : ""}`, () => { S.mode[k] = prev; lids.forEach(undo1); keep.forEach((x) => { delete x.kept; }); render(); });
+    } else {
+      w.forEach((x) => { x.kept = true; });
+      render(); toast(`${a.name} is now in Auto for new items · ${w.length} suggestion${w.length > 1 ? "s" : ""} stay${w.length > 1 ? "" : "s"} in your feed`, () => { S.mode[k] = prev; w.forEach((x) => { delete x.kept; }); render(); });
+    }
+  }
 
   // ---------- escalations: items an agent stopped on and sent to a person. Never handled in Auto
   const TEAM = { sarah: { n: "Sarah Martin", r: "Customer care lead", i: "SM" }, julien: { n: "Julien Petit", r: "Head of marketing", i: "JP" }, me: { n: "Audrey Alexandre", r: "You", i: "AA" } };
@@ -1706,7 +1743,7 @@ details.psel-d .pv-list { height:auto; max-height:412px; }
         <button class="ni ${S.page === "overview" ? "on" : ""}" data-nav="overview"><i class="ap-icon-sparkles"></i><span class="l">Overview</span><span class="ap-counter normal ${S.page === "overview" ? "blue" : "grey"} bg">${allPending().length}</span></button>
         <div class="sn-l">Agents</div>
         <button class="ni ${S.page === "esc" ? "on" : ""}" data-nav="esc"><i class="ap-icon-flag"></i><span class="l">Escalations</span>${e ? `<span class="ap-counter normal orange bg">${e}</span>` : ""}</button>
-        ${Object.entries(AG).map(([k, a]) => `<button class="ni ${S.page === "agent" && S.agSel === k ? "on" : ""}" data-nav="agent:${k}"><i class="ap-icon-${AGI[k]}" style="color:${a.c}"></i><span class="l">${a.name}</span>${navMode(k) === "off" ? `<span class="nt">Off</span>` : navMode(k) === "auto" ? `<span class="nt">Auto</span>` : `<span class="ap-counter normal ${S.page === "agent" && S.agSel === k ? "blue" : "grey"} bg">${cnt(k)}</span>`}</button>`).join("")}
+        ${Object.entries(AG).map(([k, a]) => `<button class="ni ${S.page === "agent" && S.agSel === k ? "on" : ""}" data-nav="agent:${k}"><i class="ap-icon-${AGI[k]}" style="color:${a.c}"></i><span class="l">${a.name}</span>${navMode(k) === "off" ? `<span class="nt">Off</span>` : navMode(k) === "auto" && !keptFor(k) ? `<span class="nt">Auto</span>` : `<span class="ap-counter normal ${S.page === "agent" && S.agSel === k ? "blue" : "grey"} bg">${cnt(k)}</span>`}</button>`).join("")}
       </div>
       <div class="sn-f"><button class="fb"><i class="ap-icon-single-chat-bubble"></i>Give feedback</button><span class="sp"></span><button class="ap-icon-button ghost grey small" aria-label="Report a bug" data-tip="Report a bug"><i class="ap-icon-bug"></i></button></div>`;
   }
@@ -2247,11 +2284,11 @@ details.psel-d .pv-list { height:auto; max-height:412px; }
     const big = m === "off" ? "Off" : m === "auto" ? st.auto : st.todo;
     const lbl = m === "off" ? "New items stay in your regular inbox" : m === "auto" ? "handled this week" : "to review";
     const rows = m === "off" ? []
-      : m === "auto" ? [["Escalated this week", st.esc]]
+      : m === "auto" ? [["Escalated this week", st.esc], ...(keptFor(k) ? [["Left for you to review", keptFor(k)]] : [])]
       : [["Accepted as is", st.rate + "%"], ["Approved this week", st.approved], ["Refused this week", st.refused]];
     const dt = (l, v) => `<div><dt>${l}</dt><dd>${v}</dd></div>`;
     if (wide) return `<section class="agx wide ${m === "off" ? "off" : ""}" aria-label="${a.name} stats"><dl class="agx-r">${dt(m === "auto" ? "Handled this week" : m === "off" ? "Status" : "To review", big)}${rows.map(([l, v]) => dt(l, v)).join("")}</dl></section>`;
-    const foot = m === "auto" ? `<button class="ap-button stroked grey small" data-nav="agent:${k}">See activity<i class="ap-icon-arrow-right"></i></button><span class="sp"></span><span data-stay="1"><button class="ap-link standalone" data-setmode="${k}:suggest">Back to Suggest</button></span>`
+    const foot = m === "auto" ? `<button class="ap-button stroked grey small" data-nav="agent:${k}">${keptFor(k) ? "Open feed" : "See activity"}<i class="ap-icon-arrow-right"></i></button><span class="sp"></span><span data-stay="1"><button class="ap-link standalone" data-setmode="${k}:suggest">Back to Suggest</button></span>`
       : `<button class="ap-button stroked grey small" data-nav="agent:${k}">${m === "off" ? "Open" : "Open feed"}<i class="ap-icon-arrow-right"></i></button><span class="sp"></span>${rdy ? switchAuto(k, st) : ""}`;
     return `<article class="agc agx ${m === "off" ? "off" : ""}" data-nav="agent:${k}" role="link" tabindex="0" aria-label="Open ${a.name}">
         <div class="agx-h">${agAv(k)}<h3>${a.name}</h3><span class="sp"></span><span class="agx-st" data-stay="1">${modePill(k)}${pauseBtn(k)}${cogBtn(k)}</span></div>
@@ -2285,7 +2322,7 @@ details.psel-d .pv-list { height:auto; max-height:412px; }
     if (S.tab === "config") return top + tabs + `<div class="cfg">${agentConfig(k)}</div>`;
     const banner = "";
     const nudge = q.length && autoReady(k) && !S.autoHide.has(k) ? `<div class="anudge" role="note"><i class="ap-icon-sparkles"></i><span><b>${a.name} is ready for Auto.</b> You approved ${st.rate}% of its suggestions as is (${st.acc} of ${st.rev}).</span><span class="sp"></span><button class="ap-button stroked grey small" data-setmode="${k}:auto" data-ovauto="1">Turn on Auto</button><button class="ap-icon-button small" data-autohide="${k}" aria-label="Dismiss" data-tip="Dismiss"><i class="ap-icon-close"></i></button></div>`
-      : q.length && m === "auto" && !S.autoHide.has(k + ":auto") ? `<div class="anudge on" role="note"><i class="ap-icon-rounded-check"></i><span><b>${a.name} is in Auto.</b> Only the items it couldn't handle on its own land here.</span><span class="sp"></span><button class="ap-link standalone" data-tolog="1">See what it handled</button><button class="ap-icon-button small" data-autohide="${k}:auto" aria-label="Dismiss" data-tip="Dismiss"><i class="ap-icon-close"></i></button></div>` : "";
+      : q.length && m === "auto" && !S.autoHide.has(k + ":auto") ? `<div class="anudge on" role="note"><i class="ap-icon-rounded-check"></i><span><b>${a.name} is in Auto.</b> ${keptFor(k) ? `${keptFor(k)} suggestion${keptFor(k) > 1 ? "s" : ""} from before Auto ${keptFor(k) > 1 ? "are" : "is"} still yours to review. New items are handled on their own.` : "Only the items it couldn't handle on its own land here."}</span><span class="sp"></span><button class="ap-link standalone" data-tolog="1">See what it handled</button><button class="ap-icon-button small" data-autohide="${k}:auto" aria-label="Dismiss" data-tip="Dismiss"><i class="ap-icon-close"></i></button></div>` : "";
     return top + tabs + banner + (m === "off" ? emptyQ() : `${filterBar(q)}${S.bulkRf ? bulkPanel() : ""}
       <section class="feedw" aria-label="To review">${escLn(k)}${nudge}${postBanner()}${S.view === "stack" ? stackView(q) : listView(q)}</section>`)
       + `<section class="sec aglog" aria-label="Activity log" id="logsec"><div class="sech"><h2>Activity</h2><span>Everything ${a.name} did, on its own or with you</span></div>${logView()}</section>`;
@@ -3147,7 +3184,9 @@ details.psel-d .pv-list { height:auto; max-height:412px; }
     if (d.postclear) { S.post = null; S.openSel = null; S.cur = null; S.logN = 12; S.flash = null; render(); return; }
     if (d.menu) { S.menu = S.menu === d.menu ? null : d.menu; render(); return; }
     if (d.agset) { S.menu = null; go("agent", d.agset, "config"); return; }
-    if (d.setmode) { const [k, v] = d.setmode.split(":"); if (S.mode[k] === v) return; const prev = S.mode[k]; S.mode[k] = v; delete S.paused[k]; S.ovConf = null; S.agMenu = null; if (v === "off") S.logAg.delete(k); S.cur = null; const drained = v === "auto" ? autoDrain(k) : []; render(); toast(`${AG[k].name} is ${v === "off" ? "off" : "now in " + MODES[v][0]}${drained.length ? ` · it handled the ${drained.length} item${drained.length > 1 ? "s" : ""} left to review` : ""}`, d.ovauto || drained.length ? () => { S.mode[k] = prev; drained.forEach(undo1); render(); } : null); return; }
+    if (d.aaq) { d.aaq === "ok" ? aaqConfirm() : aaqClose(); return; }
+    if (d.setmode && d.setmode.endsWith(":auto") && S.mode[d.setmode.split(":")[0]] !== "auto" && waitingFor(d.setmode.split(":")[0]).length) { S.ovConf = null; S.agMenu = null; aaqOpen(d.setmode.split(":")[0]); return; }
+    if (d.setmode) { const [k, v] = d.setmode.split(":"); if (S.mode[k] === v) return; const prev = S.mode[k]; S.mode[k] = v; if (v !== "auto") items.forEach((x) => { if (agOf(x) === k) delete x.kept; }); delete S.paused[k]; S.ovConf = null; S.agMenu = null; if (v === "off") S.logAg.delete(k); S.cur = null; const drained = v === "auto" ? autoDrain(k) : []; render(); toast(`${AG[k].name} is ${v === "off" ? "off" : "now in " + MODES[v][0]}${drained.length ? ` · it handled the ${drained.length} item${drained.length > 1 ? "s" : ""} left to review` : ""}`, d.ovauto || drained.length ? () => { S.mode[k] = prev; drained.forEach(undo1); render(); } : null); return; }
     if (d.gsave) { const k = d.gsave; AG[k].guide = S.gEdit[k]; delete S.gEdit[k]; render(); toast(`${AG[k].name} uses your new guidelines from now on`); return; }
     if (d.gcancel) { delete S.gEdit[d.gcancel]; render(); return; }
     if (d.gadd) { const e = S.log.find((l) => l.lid === +d.gadd), k = e.ag, cur = S.gEdit[k] ?? AG[k].guide; S.gEdit[k] = cur.replace(/\s*$/, "") + "\n" + e.why.replace(/^(.)/, (c) => c.toUpperCase()) + (/[.!?]$/.test(e.why) ? "" : "."); render(); const ta = document.querySelector(`[data-guide="${k}"]`); ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); ta.scrollIntoView({ block: "center" }); return; }
@@ -3239,7 +3278,9 @@ details.psel-d .pv-list { height:auto; max-height:412px; }
       else { S.paused[k] = S.mode[k]; S.mode[k] = "off"; render(); toast(`${n} is off. New items stay in your regular inbox`, () => { S.mode[k] = S.paused[k]; delete S.paused[k]; render(); }); }
       return; }
     if (t.dataset.modeset && S.mode[t.dataset.modeset.split(":")[0]] === "off") { const [k, v] = t.dataset.modeset.split(":"); S.paused[k] = v; render(); toast(`${AG[k].name} will run in ${MODES[v][0]} when you turn it on`); return; }
-    if (t.dataset.modeset) { const [k, v] = t.dataset.modeset.split(":"); S.mode[k] = v; delete S.paused[k]; if (v === "off") S.logAg.delete(k); if (v === "auto") autoDrain(k); S.cur = null; render(); toast(`${AG[k].name} is ${v === "off" ? "off" : "now in " + MODES[v][0]}`); return; }
+    if (t.dataset.aaqpick) { S.aaq.pick = t.dataset.aaqpick; return; }
+    if (t.dataset.modeset && t.dataset.modeset.endsWith(":auto") && waitingFor(t.dataset.modeset.split(":")[0]).length) { render(); aaqOpen(t.dataset.modeset.split(":")[0]); return; }
+    if (t.dataset.modeset) { const [k, v] = t.dataset.modeset.split(":"); S.mode[k] = v; if (v !== "auto") items.forEach((x) => { if (agOf(x) === k) delete x.kept; }); delete S.paused[k]; if (v === "off") S.logAg.delete(k); if (v === "auto") autoDrain(k); S.cur = null; render(); toast(`${AG[k].name} is ${v === "off" ? "off" : "now in " + MODES[v][0]}`); return; }
     if (t.dataset.sel) { t.checked ? S.sel.add(t.dataset.sel) : S.sel.delete(t.dataset.sel); render(); return; }
     if (t.dataset.selall) { S.sel = t.checked ? new Set(queue().map((x) => x.id)) : new Set(); render(); return; }
     if (t.dataset.pvrev) { S.pvRev = t.checked; render(); return; }
@@ -3264,7 +3305,7 @@ details.psel-d .pv-list { height:auto; max-height:412px; }
     document.querySelectorAll(`textarea[data-draft="${t.dataset.draft}"]`).forEach((o) => { if (o !== t) { o.value = t.value; fit(o); } });
     document.querySelectorAll(`[data-acc="${t.dataset.draft}"]`).forEach((btn) => { btn.disabled = !t.value.trim(); });
   });
-  document.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && S.agMenu) { S.agMenu = null; render(); return; } if (ev.key === "Escape" && S.why) { const id = S.why; S.why = null; render(); document.querySelector(`[data-why="${id}"]`)?.focus(); return; } if (ev.key === "Escape" && S.ppop) { const id = S.ppop; S.ppop = null; render(); document.querySelector(`[data-panel="${id}"]`)?.focus(); return; } if (ev.key === "Escape" && S.panel) { S.panel = null; S.to = null; drawPanel(); return; } if ((ev.key === "Enter" || ev.key === " ") && ev.target.matches && ev.target.matches(".agc")) { ev.preventDefault(); go("agent", ev.target.dataset.nav.split(":")[1]); return; } if (ev.key === "Escape") { if (S.pvOpen) { S.pvOpen = false; render(); } document.querySelectorAll("details.msel[open]").forEach((o) => { o.open = false; }); S.openSel = null; if (S.menu) { S.menu = null; render(); } } });
+  document.addEventListener("keydown", (ev) => { if (S.aaq) { if (ev.key === "Escape") { ev.preventDefault(); aaqClose(); } else if (ev.key === "Tab") { const f = [...document.querySelectorAll("#aaq input:checked, #aaq button")]; const i = f.indexOf(document.activeElement); if (ev.shiftKey && i <= 0) { ev.preventDefault(); f[f.length - 1].focus(); } else if (!ev.shiftKey && i === f.length - 1) { ev.preventDefault(); f[0].focus(); } } return; } if (ev.key === "Escape" && S.agMenu) { S.agMenu = null; render(); return; } if (ev.key === "Escape" && S.why) { const id = S.why; S.why = null; render(); document.querySelector(`[data-why="${id}"]`)?.focus(); return; } if (ev.key === "Escape" && S.ppop) { const id = S.ppop; S.ppop = null; render(); document.querySelector(`[data-panel="${id}"]`)?.focus(); return; } if (ev.key === "Escape" && S.panel) { S.panel = null; S.to = null; drawPanel(); return; } if ((ev.key === "Enter" || ev.key === " ") && ev.target.matches && ev.target.matches(".agc")) { ev.preventDefault(); go("agent", ev.target.dataset.nav.split(":")[1]); return; } if (ev.key === "Escape") { if (S.pvOpen) { S.pvOpen = false; render(); } document.querySelectorAll("details.msel[open]").forEach((o) => { o.open = false; }); S.openSel = null; if (S.menu) { S.menu = null; render(); } } });
   $("#main").addEventListener("scroll", () => { stuck(); if (S.why) placeWhy(); }, { passive: true });
   addEventListener("resize", () => { if (S.why) placeWhy(); lockStack(); });
   document.addEventListener("scroll", () => { if (S.why) placeWhy(); }, { passive: true, capture: true });
