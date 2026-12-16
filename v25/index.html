@@ -1568,7 +1568,7 @@ details.psel-d .pv-list { height:auto; max-height:412px; }
   items.filter((x) => ["Claire Dumas", "Mark Ellison"].includes(x.a)).forEach((x) => { x.status = "escalated"; });
   Object.assign(S, { escAs: null, escEd: null, ed2: {},
     escCfg: { on: Object.fromEntries(Object.keys(ECASE).map((c) => [c, true])), owner: "sarah", email: true, slack: true, spike: 10 } });
-  DONE.resolved = "Escalation resolved"; DONEC.resolved = "green"; KIND.spike = "Comments";
+  DONE.resolved = "Escalation resolved"; DONEC.resolved = "green"; DONE.unlike = "Unliked"; DONEC.unlike = "grey"; DONE.unhide = "Unhidden"; DONEC.unhide = "grey"; KIND.spike = "Comments";
   const escOpen = () => ESC.filter((e) => e.st !== "done" && S.escCfg.on[e.c]).sort((a, b) => a.at - b.at);
   const tmAv = (k, sz = 24) => `<span class="tmav s${sz}" title="${TEAM[k].n}">${TEAM[k].i}</span>`;
   const tmN = (k) => k === "me" ? "You" : TEAM[k].n;
@@ -1975,10 +1975,11 @@ details.psel-d .pv-list { height:auto; max-height:412px; }
   // take over in place: the item itself gets the inbox thread actions (no side panel)
   const HAND = `<svg class="ic-hand" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 11V6a2 2 0 0 0-4 0"/><path d="M14 10V4a2 2 0 0 0-4 0v2"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-6-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>`;
   // send closes the escalation too; undo reopens it and takes the reply back
-  function escResolve(e, sent) {
+  function escResolve(e, sent, acts) {
+    const nm = acts ? acts.filter((k) => k === "reply" || k === "dm").length : sent ? 1 : 0;
     const el = $("#esc-" + e.id);
-    const fin = () => { e.st = "done"; const l = { lid: ++LID, ag: e.ag, prof: NETP[e.net], net: e.net, kind: e.k, a: e.a || `Your ${NETN[e.net]} post`, txt: e.t || e.why, act: "resolved", by: "you", t: Date.now(), why: sent ? `${ECASE[e.c].l} · replied` : ECASE[e.c].l, post: e.post || null }; S.log.push(l); S.flash = l.lid; render();
-      toast(sent ? `Reply sent to ${e.a} · escalation resolved` : `${ECASE[e.c].l} · marked as reviewed`, () => { e.st = "open"; if (sent) e.msgs.pop(); S.log = S.log.filter((x) => x.lid !== l.lid); render(); }); };
+    const fin = () => { e.st = "done"; const l = { lid: ++LID, ag: e.ag, prof: NETP[e.net], net: e.net, kind: e.k, a: e.a || `Your ${NETN[e.net]} post`, txt: e.t || e.why, act: "resolved", by: "you", t: Date.now(), why: sent ? `${ECASE[e.c].l} · replied` : ECASE[e.c].l, acts: acts && acts.length ? acts : null, esc: e.id, post: e.post || null }; S.log.push(l); S.flash = l.lid; render();
+      toast(sent ? `Reply sent to ${e.a} · escalation resolved` : `${ECASE[e.c].l} · marked as reviewed`, () => { e.st = "open"; e.msgs.splice(e.msgs.length - nm, nm); S.log = S.log.filter((x) => x.lid !== l.lid); render(); }); };
     if (el) { el.style.transition = "opacity .25s, transform .25s"; el.style.opacity = 0; el.style.transform = "translateY(-8px)"; setTimeout(fin, 250); } else fin();
   }
   // V24 (sync 10 Dec, Malek + Omar): take over happens in the card, in draft mode.
@@ -2072,8 +2073,28 @@ details.psel-d .pv-list { height:auto; max-height:412px; }
     : isOverview() && autoReady(S.agSel) ? (() => { const st = agStats(S.agSel); return `<div class="empty"><i class="ap-icon-rounded-check"></i><b>All caught up</b><span>You approved ${st.rate}% of ${AG[S.agSel].name}'s suggestions as is. Let it handle the next ones on its own.</span><div class="empty-a"><button class="ap-button primary blue" data-setmode="${S.agSel}:auto" data-ovauto="1">Turn on Auto</button><button class="ap-link standalone" data-wa="${S.agSel}">See what it would have done</button></div></div>`; })()
     : `<div class="empty"><i class="ap-icon-rounded-check"></i><b>All caught up</b><span>${isOverview() ? (S.mode[S.agSel] === "auto" ? `${AG[S.agSel].name} handles new items on its own. What it isn't sure about goes to Escalations.` : "New items land here as they come in.") : "Nothing to review with these filters."}</span>${isOverview() ? "" : `<button class="ap-button stroked grey" data-ov="1">Clear filters</button>`}</div>`;
 
+  // one row per action: an item handled with several actions (Like + Reply…) gets one row each; Undo sits on the first row and undoes the whole item
+  const SPLIT = { likerep: ["like", "reply"] };
+  function logSplit(e) {
+    let L = SPLIT[e.act] || (e.act.includes("+") ? e.act.split("+") : null);
+    if (e.act === "resolved" && e.acts) { const w = (e.why || "").replace(/ · replied$/, ""); return [...e.acts.map((k, i) => ({ ...e, act: k, why: null, sub: i, n: e.acts.length + 1 })), { ...e, why: w, sub: e.acts.length, n: e.acts.length + 1 }]; }
+    if (e.act === "resolved" && / · replied$/.test(e.why || "")) return [{ ...e, act: "reply", why: null, sub: 0, n: 2 }, { ...e, why: e.why.replace(/ · replied$/, ""), sub: 1, n: 2 }];
+    if (!L) return [{ ...e, sub: 0, n: 1 }];
+    L = L.map((k) => DONE[k] ? k : actKey([k]));
+    return L.map((k, i) => ({ ...e, act: k, sub: i, n: L.length }));
+  }
+  // Undo only where the action can really be reversed: a like or a hide can be taken back, a review or a refusal sends nothing,
+  // an escalation closed without a reply can be reopened. A sent reply or a deleted comment can't be undone, so no button.
+  const UNDOK = new Set();
+  function logUndo(e) {
+    const k = e.act, b = (attr, l, tip) => `<button class="ap-link standalone" ${attr} data-tip="${tip}">${l}</button>`;
+    if ((k === "like" || k === "hide") && !UNDOK.has(e.lid + ":" + k)) return b(`data-unact="${e.lid}:${k}"`, k === "like" ? "Unlike" : "Unhide", k === "like" ? "Removes the like" : "Shows the comment again");
+    if (["review", "refuse", "keep"].includes(k) && e.id && e.n === 1) return b(`data-undo="${e.lid}"`, "Back to queue", "Nothing was sent. The item goes back to the feed");
+    if (k === "resolved" && e.esc && !/ · replied$/.test(e.why || "") && !(e.acts || []).some((a) => a === "reply" || a === "dm") && (!e.acts || e.sub === e.n - 1)) return b(`data-reopen="${e.lid}"`, "Reopen", "Puts the escalation back in the feed");
+    return "";
+  }
   function logView() {
-    const rows = logRows(), shown = rows.slice(0, S.logN), one = S.page === "agent" || S.page === "esc"; // one agent (Escalations included): no Agent column
+    const rows = logRows().flatMap(logSplit), shown = rows.slice(0, S.logN), one = S.page === "agent" || S.page === "esc"; // one agent (Escalations included): no Agent column
     const cols = one ? 6 : 7;
     return `<div class="logw"><table class="logt ${one ? "one" : ""}">
       <thead><tr><th>When</th>${one ? "" : "<th>Agent</th>"}<th>Item</th><th class="hide-s">Profile</th><th>Action</th><th>By</th><th><span class="sr">Undo</span></th></tr></thead>
@@ -2084,7 +2105,7 @@ details.psel-d .pv-list { height:auto; max-height:412px; }
         <td class="hide-s"><span class="pf" tabindex="0" data-tip="${esc(PROF[e.prof].label)}" aria-label="${esc(PROF[e.prof].label)}">${BRAND(e.net, 24)}</span></td>
         <td><span class="ap-status ${DONEC[e.act]}">${DONE[e.act]}</span>${e.why === "took over" ? `<span class="rsn tkn"><i class="ap-icon-user"></i>Taken over from ${AG[e.ag].name}</span>` : e.why ? `<span class="rsn" title="${esc(e.why)}">“${esc(e.why)}”</span>` : ""}</td>
         <td><span class="by">${e.by === "auto" ? `<span class="av avg" style="--c:${AG[e.ag].c}"><i class="ap-icon-${AGI[e.ag]}"></i></span>Agent in Auto` : `<span class="av">AA</span>You`}</span></td>
-        <td class="ud">${e.id ? `<button class="ap-link standalone" data-undo="${e.lid}">Undo</button>` : ""}</td>
+        <td class="ud">${logUndo(e)}</td>
       </tr>`).join("") : `<tr><td colspan="${cols}" class="muted" style="text-align:center;padding:24px">No activity with these filters yet.</td></tr>`}</tbody>
     </table>${rows.length > shown.length ? `<div class="logf"><button class="ap-button ghost grey" data-logmore="1">Show ${Math.min(12, rows.length - shown.length)} more</button></div>` : ""}</div>`;
   }
@@ -3145,7 +3166,7 @@ details.psel-d .pv-list { height:auto; max-height:412px; }
     if (d.tkcancel) { S.to = null; tkSave(); render(); toast("Take over canceled. Nothing was sent"); return; }
     if (d.tkdone && S.to.esc) { const o = S.to, e = ESC.find((x) => x.id === o.id); S.to = null; delete S.ed2[e.id];
       if (o.pubQ && o.pub.trim()) e.msgs.push({ t: o.pub.trim(), at: Date.now() }); if (o.dmQ && o.dm.trim()) e.msgs.push({ t: o.dm.trim(), at: Date.now(), dm: true });
-      escResolve(e, !!(o.pubQ || o.dmQ)); return; }
+      escResolve(e, !!(o.pubQ || o.dmQ), tkStaged(o)); return; }
     if (d.tkdone) { const o = S.to, x = items.find((i) => i.id === o.id), L = tkStaged(o);
       if (o.pubQ) x.d = o.pub; if (o.dmQ) x.dmt = o.dm;
       S.to = null; tkSave(); act(x.id, L.length ? actKey(L) : "review", "took over"); return; }
@@ -3175,6 +3196,10 @@ details.psel-d .pv-list { height:auto; max-height:412px; }
     else if (d.view) { S.view = d.view; S.flash = null; render(); }
     else if (d.ov) { S.f = { ag: new Set(), prof: new Set(), kind: new Set() }; S.post = null; S.wa = null; S.openSel = null; S.logN = 12; S.flash = null; render(); }
     else if (d.undo) undo(+d.undo);
+    else if (d.unact) { const [lid, k] = d.unact.split(":"), e = S.log.find((l) => l.lid === +lid); if (!e) return; UNDOK.add(lid + ":" + k);
+      const r = { lid: ++LID, ag: e.ag, prof: e.prof, net: e.net, kind: e.kind, a: e.a, txt: e.txt, act: k === "like" ? "unlike" : "unhide", by: "you", t: Date.now(), post: e.post }; S.log.push(r); S.flash = r.lid; render();
+      toast(`${DONE[r.act]} · ${esc(e.a)}`); }
+    else if (d.reopen) { const l = S.log.find((x) => x.lid === +d.reopen), e = l && ESC.find((x) => x.id === l.esc); if (!e) return; e.st = "open"; if (l.acts) { l.act = actKey(l.acts); l.acts = null; l.esc = null; l.why = null; } else S.log = S.log.filter((x) => x.lid !== l.lid); S.flash = null; render(); toast(`Escalation reopened · ${esc(e.a || "post")}`); }
     else if (d.logmore) { S.logN += 12; S.flash = null; render(); }
   });
   function startEditDm(id) {
