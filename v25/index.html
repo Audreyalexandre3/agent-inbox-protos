@@ -549,6 +549,15 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
 .aaq-ov[hidden] { display:none; }
 .aaq { width:min(520px, 100%); box-shadow:0 12px 32px rgba(10,27,51,.2); }
 .aaq .ap-dialog-close:hover { background:var(--ref-color-grey-10); }
+/* suggested actions that send nothing: plain lines, no chat bubble */
+.sa-line { display:inline-flex; align-items:center; flex-wrap:wrap; gap:8px; font-size:var(--sys-text-style-body-size); line-height:20px; color:var(--fg); }
+.sa-line > i { font-size:16px; color:var(--muted); }
+.sa-none { display:flex; align-items:center; gap:8px; margin:0; font-size:var(--sys-text-style-body-size); line-height:20px; color:var(--muted); }
+.sa-none > i { font-size:16px; flex:none; }
+.brow.noav { padding-right:40px; }
+.it.c6 .brow.noav { align-items:flex-start; }
+.brow.noav > .bwhy { margin-top:0; }
+.brow.noav .sa-line, .brow.noav .sa-none { min-height:36px; } /* same height as the info button, so icon, text and button share one line */
 /* refusal reason */
 .rf { display:flex; flex-direction:column; gap:10px; padding:12px; border:1px solid var(--line); border-radius:12px; background:var(--soft); animation:dd .16s ease-out; }
 .rf-h { display:flex; align-items:center; gap:8px; font-weight:700; }
@@ -1627,7 +1636,7 @@ details.psel-d .pv-list { height:auto; max-height:412px; }
     let out = "";
     if (e.msgs.length) out = e.msgs.map((m) => `<div class="brow"><div class="bub2 sent"><span class="bt">${esc(m.t)}</span></div>${pageAv(e.net)}</div>`).join("") + `<span class="esc-sentl">Sent ${(() => { const r = rel(e.msgs[e.msgs.length - 1].at); return r === "now" ? "just now" : r + " ago"; })()}</span>`;
     else if (editing) out = `<div class="brow"><textarea class="ta ed2" rows="2" data-escdraft="${e.id}" aria-label="Your reply" placeholder="${a.name} didn't write a reply for this one. Write yours…">${esc(draft)}</textarea>${pageAv(e.net)}</div>`;
-    else if (!spike && !e.d) out = `<div class="brow"><div class="bub2 act none"><i class="ap-icon-info"></i><span class="bt">No reply suggested for this one. Take over to answer it.</span></div></div>`;
+    else if (!spike && !e.d) out = `<div class="brow noav"><p class="sa-none"><i class="ap-icon-info"></i>No reply suggested for this one. Take over to answer it.</p></div>`;
     else if (!spike) out = `<div class="brow"><div class="bub2 tint" style="--c:var(--ref-color-red-100)" data-escbub="${e.id}" title="Click to edit"><span class="bt">${esc(draft)}</span><span class="bic"><button class="ap-icon-button bedit" data-escedit="${e.id}" aria-label="Edit the reply" title="Edit"><i class="ap-icon-pen"></i></button></span></div><span class="aga ico escav" title="Escalations"><i class="ap-icon-flag"></i></span></div>`;
     const canSend = !spike && !e.msgs.length && !!e.d;
     // same actions as the other agents' items: Review (nothing sent) · Take over · the suggested reply
@@ -1948,10 +1957,12 @@ details.psel-d .pv-list { height:auto; max-height:412px; }
     const agAv = `<span class="aga ico" style="--c:${a.c}" title="${a.name} agent"><i class="ap-icon-${AGICON[aid]}"></i></span>`;
     const where = x.k === "dm" ? "message" : x.k === "review" ? "review" : x.k === "mention" ? "mention" : "comment";
     const row = (k, body, why) => `<div class="sa"><span class="sa-k"><i class="ap-icon-${ACT[k][0]}"></i>${k === "reply" && x.k === "dm" ? "Reply in DM" : k === "reply" ? "Public reply" : ACT[k][1]}${why ? `<span class="sa-r">${why}</span>` : ""}</span>${body}</div>`;
+    // actions that don't send a message (like, hide, delete) read as a line, not as something the agent says
+    const actLine = (k, txt, why) => `<div class="sa sa-act"><span class="sa-line"><i class="ap-icon-${ACT[k][0]}"></i><span>${txt}</span>${why ? `<span class="sa-r">${why}</span>` : ""}</span></div>`;
     let rows = "";
-    if (empty) rows = `<div class="bub2 act none"><i class="ap-icon-info"></i><span class="bt">${a.name} has no suggestion for this one. Take over to answer it.</span></div>`;
+    if (empty) rows = `<p class="sa-none"><i class="ap-icon-info"></i>${a.name} has no suggestion for this one. Take over to answer it.</p>`;
     else rows = L.map((k) => {
-      if (k === "like") return row(k, `<div class="sa-b">Like ${x.k === "review" ? "this review" : String(x.a || "their").replace(/^@/,"").split(/[ .]/)[0] + "'s " + where}</div>`);
+      if (k === "like") return actLine(k, `Like ${x.k === "review" ? "this review" : String(x.a || "their").replace(/^@/,"").split(/[ .]/)[0] + "'s " + where}`);
       if (k === "reply") return row(k, editRep
         ? `<textarea id="d-${x.id}" class="ta ed2" rows="2" data-draft="${x.id}" aria-label="Your reply" placeholder="Write your reply…">${esc(draft)}</textarea>`
         : `<div class="bub2 tint" style="--c:${a.c}" data-bubedit="${x.id}" title="Click to edit"><span class="bt">${esc(draft)}</span><span class="bic"><button class="ap-icon-button bedit" data-edit="${x.id}" aria-label="Edit the reply" data-tip="Edit"><i class="ap-icon-pen"></i></button></span></div>`);
@@ -1960,7 +1971,7 @@ details.psel-d .pv-list { height:auto; max-height:412px; }
         ? `<textarea id="dd-${x.id}" class="ta ed2" rows="2" data-dmdraft="${x.id}" aria-label="Your private reply" placeholder="Write your private reply…">${esc(dmDraft)}</textarea>`
         : `<div class="bub2 tint dmb" style="--c:${a.c}" data-bubeditdm="${x.id}" title="Click to edit"><span class="bt">${esc(dmDraft)}</span><span class="bic"><button class="ap-icon-button bedit" data-editdm="${x.id}" aria-label="Edit the private reply" data-tip="Edit"><i class="ap-icon-pen"></i></button></span></div>`);
       const why = x.tag || t.tag;
-      return row(k, `<div class="sa-b">${k === "hide" ? `Hide this ${where} from public view` : `Delete this ${where}`}</div>`, why);
+      return actLine(k, k === "hide" ? `Hide this ${where} from public view` : `Delete this ${where}`, why);
     }).join("");
     const head = L.length > 1 ? `<span class="sa-n">${L.length} suggested actions</span>` : "";
     const lbl = actLabel(L), pIc = L.length === 1 ? ACT[L[0]][0] : "check";
@@ -1969,7 +1980,8 @@ details.psel-d .pv-list { height:auto; max-height:412px; }
     const acts = editing
       ? `${skip}<button class="ap-button ghost grey" data-ecancel="${x.id}">Cancel</button><button class="ap-button primary blue" data-do="${x.id}:${actKey(L)}" data-acc="${x.id}" ${String(editDm ? dmDraft : draft).trim() ? "" : "disabled"}><i class="ap-icon-${pIc}"></i>${lbl}</button>`
       : `${skip}${take}${empty ? "" : `<button class="ap-button primary blue" data-do="${x.id}:${actKey(L)}"><i class="ap-icon-${pIc}"></i>${lbl}</button>`}`;
-    const sug = `<div class="brow">${whyBtn(x)}<div class="sgl">${head}${rows}</div>${agAv}</div>`;
+    const talks = L.includes("reply") || L.includes("dm");
+    const sug = `<div class="brow ${talks ? "" : "noav"}">${whyBtn(x)}<div class="sgl">${head}${rows}</div>${talks ? agAv : ""}</div>`;
     return { sug, acts, draft, empty, reply, like, editing, L };
   }
   const isPost = (x) => x.k === "comment" || x.k === "reply";
