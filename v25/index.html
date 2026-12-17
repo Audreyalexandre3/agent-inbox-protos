@@ -547,6 +547,14 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
 /* Switch to Auto with suggestions waiting */
 .aaq-ov { position:fixed; inset:0; z-index:1000; background:rgba(10,27,51,.4); display:grid; place-items:center; padding:24px; }
 .aaq-ov[hidden] { display:none; }
+.tkfb-ok { display:inline-flex; align-items:center; gap:4px; flex:none; color:var(--ref-color-electric-blue-100); font-size:var(--sys-text-style-caption-size); font-weight:600; }
+.tkfb-ok i { font-size:16px; }
+.ap-status-card .upper > .ap-link { flex:none; }
+.tk7 .ap-status-card .flow { font-size:var(--sys-text-style-body-size); font-weight:var(--sys-text-style-body-weight); line-height:var(--sys-text-style-body-line-height); }
+.tk7 .ap-status-card .flow span { font-size:var(--sys-text-style-body-bold-size); font-weight:var(--sys-text-style-body-bold-weight); line-height:var(--sys-text-style-body-bold-line-height); }
+.tkfb .ap-dialog-content { display:flex; flex-direction:column; gap:16px; }
+.tkfb .tkfb-l { display:block; margin-bottom:8px; font-size:var(--sys-text-style-body-size); font-weight:600; color:var(--fg); }
+.tkfb .ap-textarea-field, .tkfb textarea { width:100%; } .tkfb textarea { resize:none; }
 .aaq { width:min(520px, 100%); box-shadow:0 12px 32px rgba(10,27,51,.2); }
 .aaq .ap-dialog-close:hover { background:var(--ref-color-grey-10); }
 /* suggested actions that send nothing: plain lines, no chat bubble */
@@ -1561,6 +1569,35 @@ details.psel-d .pv-list { height:auto; max-height:412px; }
   // Switch to Auto with suggestions still waiting: ask what to do with them (apply them all, or keep them and let Auto start with new items)
   const waitingFor = (k) => items.filter((x) => x.status === "pending" && agOf(x) === k && !x.kept);
   const keptFor = (k) => items.filter((x) => x.status === "pending" && agOf(x) === k && x.kept).length;
+  const TKFB = {
+    ag: ["Wrong answer", "Wrong tone", "Missing info", "I wanted to add more", "Too sensitive for an agent", "Other"],
+    esc: ["Sensitive topic", "Needed info only I have", "Customer asked for a person", "The agent could have handled it", "Other"],
+  };
+  function tkfbOpen() {
+    const o = S.to, a = AG[o.esc ? (ESC.find((e) => e.id === o.id) || {}).ag : agOf(items.find((i) => i.id === o.id))] || { name: "the agent" };
+    S.tkfb = { r: new Set(o.fb ? o.fb.r : []), text: o.fb ? o.fb.text : "", back: document.activeElement };
+    let ov = document.getElementById("tkfb"); if (!ov) { ov = document.createElement("div"); ov.id = "tkfb"; ov.className = "aaq-ov"; document.body.appendChild(ov); }
+    const list = o.esc ? TKFB.esc : TKFB.ag;
+    ov.innerHTML = `<div class="ap-dialog aaq tkfb" role="dialog" aria-modal="true" aria-labelledby="tkfb-t" aria-describedby="tkfb-d">
+      <div class="ap-dialog-header"><h2 class="ap-dialog-title" id="tkfb-t">Why did you take over?</h2><span class="ap-dialog-subtitle" id="tkfb-d">Optional. It helps ${a.name} get better.</span></div>
+      <button class="ap-dialog-close" data-tkfbx="cancel" aria-label="Close"><i class="ap-icon-close"></i></button>
+      <div class="ap-dialog-content">
+        <div><span class="tkfb-l" id="tkfb-rl">Pick what fits</span><div class="rf-c" role="group" aria-labelledby="tkfb-rl">${list.map((r) => `<button type="button" data-tkfbr="${r}" aria-pressed="${S.tkfb.r.has(r)}">${r}</button>`).join("")}</div></div>
+        <div><label class="tkfb-l" for="tkfb-ta">Anything to add?</label><div class="ap-textarea-field"><textarea id="tkfb-ta" rows="3" data-tkfbtxt="1" placeholder="Ex: we never share prices in public">${esc(S.tkfb.text)}</textarea></div></div>
+      </div>
+      <div class="ap-dialog-footer"><div class="ap-dialog-footer-right"><button class="ap-button ghost grey" data-tkfbx="cancel">Cancel</button><button class="ap-button primary blue" data-tkfbx="ok" ${S.tkfb.r.size || S.tkfb.text.trim() ? "" : "disabled"}>Send feedback</button></div></div>
+    </div>`;
+    ov.hidden = false; ov.querySelector("[data-tkfbr]").focus();
+  }
+  function tkfbSync() { const b = document.querySelector('#tkfb [data-tkfbx="ok"]'); if (b) b.disabled = !(S.tkfb.r.size || S.tkfb.text.trim()); }
+  function tkfbClose(sent) {
+    const ov = document.getElementById("tkfb"); if (ov) ov.hidden = true;
+    const f = S.tkfb; S.tkfb = null;
+    if (sent && S.to) S.to.fb = { r: [...f.r], text: f.text.trim() };
+    render();
+    if (sent) toast("Thanks. Your feedback helps the agent improve.");
+    else if (f.back && f.back.isConnected) f.back.focus(); else document.querySelector("[data-tkfb]")?.focus();
+  }
   function aaqOpen(k) {
     const w = waitingFor(k), n = w.length, none = w.filter((x) => !sugActs(x).length).length, a = AG[k], pl = (v, s) => `${v} ${s}${v > 1 ? "s" : ""}`;
     S.aaq = { k, pick: S.aaq && S.aaq.k === k ? S.aaq.pick : "new", back: document.activeElement };
@@ -2051,7 +2088,7 @@ details.psel-d .pv-list { height:auto; max-height:412px; }
     };
     const out = `<div class="brow"><div class="sgl">${isDm || o.showPub !== false ? field("pub", isDm || !o.showDm) : `<button class="ap-link standalone tk-add" data-tkaddpub="1"><i class="ap-icon-plus"></i>Add a public reply</button>`}${!isDm && o.showDm ? field("dm", true) : !isDm ? `<button class="ap-link standalone tk-add" data-tkadddm="1"><i class="ap-icon-plus"></i>Add a private reply</button>` : ""}</div></div>`;
     return `<article class="it v2 v4 v5 c6 tk7 ${escE ? "esc-it" : ""}" id="${escE ? "esc-" : "it-"}${x.id}" data-item="${x.id}">
-      <div class="ap-status-card blue" role="status"><div class="upper">${HAND}<span class="flow"><span>${escE ? "You took over this escalation." : `You took over from ${a.name}.`}</span>Everything is validated once you press Done.</span></div></div>
+      <div class="ap-status-card blue" role="status"><div class="upper">${HAND}<span class="flow"><span>${escE ? "You took over this escalation." : `You took over from ${a.name}.`}</span>Everything is validated once you press Done.</span>${o.fb ? `<span class="tkfb-ok"><i class="ap-icon-check"></i>Feedback sent</span>` : `<button class="ap-link standalone" data-tkfb="1">Why taking over?</button>`}</div></div>
       <div class="c5">
       <div class="hd4">${chk}<div class="id2"><b>${esc(x.a)}</b><span class="m2"><span class="mt"><i class="ap-icon-${ty[0]}" aria-hidden="true"></i>${ty[1]}</span><span class="sepd">·</span><span>${kf(x.f)} followers</span><span class="sepd">·</span><span>${rel(x.at)} ago</span></span></div><span class="sp"></span>${icons}</div>
       <div class="g5 th6"><div class="in5">${x.par ? `<div class="par"><span>Reply to</span><b>${esc(x.par.a)}</b><span>“${esc(x.par.t)}”</span></div>` : ""}<p class="msg">${esc(x.t)}</p></div><div class="out5">${out}</div></div>
@@ -3197,6 +3234,9 @@ details.psel-d .pv-list { height:auto; max-height:412px; }
     if (d.menu) { S.menu = S.menu === d.menu ? null : d.menu; render(); return; }
     if (d.agset) { S.menu = null; go("agent", d.agset, "config"); return; }
     if (d.aaq) { d.aaq === "ok" ? aaqConfirm() : aaqClose(); return; }
+    if (d.tkfb && S.to) { tkfbOpen(); return; }
+    if (d.tkfbx) { tkfbClose(d.tkfbx === "ok"); return; }
+    if (d.tkfbr && S.tkfb) { const r = d.tkfbr; S.tkfb.r.has(r) ? S.tkfb.r.delete(r) : S.tkfb.r.add(r); b.setAttribute("aria-pressed", S.tkfb.r.has(r)); tkfbSync(); return; }
     if (d.setmode && d.setmode.endsWith(":auto") && S.mode[d.setmode.split(":")[0]] !== "auto" && waitingFor(d.setmode.split(":")[0]).length) { S.ovConf = null; S.agMenu = null; aaqOpen(d.setmode.split(":")[0]); return; }
     if (d.setmode) { const [k, v] = d.setmode.split(":"); if (S.mode[k] === v) return; const prev = S.mode[k]; S.mode[k] = v; if (v !== "auto") items.forEach((x) => { if (agOf(x) === k) delete x.kept; }); delete S.paused[k]; S.ovConf = null; S.agMenu = null; if (v === "off") S.logAg.delete(k); S.cur = null; const drained = v === "auto" ? autoDrain(k) : []; render(); toast(`${AG[k].name} is ${v === "off" ? "off" : "now in " + MODES[v][0]}${drained.length ? ` · it handled the ${drained.length} item${drained.length > 1 ? "s" : ""} left to review` : ""}`, d.ovauto || drained.length ? () => { S.mode[k] = prev; drained.forEach(undo1); render(); } : null); return; }
     if (d.gsave) { const k = d.gsave; AG[k].guide = S.gEdit[k]; delete S.gEdit[k]; render(); toast(`${AG[k].name} uses your new guidelines from now on`); return; }
@@ -3301,6 +3341,7 @@ details.psel-d .pv-list { height:auto; max-height:412px; }
   });
   document.addEventListener("input", (ev) => {
     const t = ev.target;
+    if (t.dataset.tkfbtxt && S.tkfb) { S.tkfb.text = t.value; tkfbSync(); return; }
     if (t.dataset.pvq) { S.pvQ = t.value; const pos = t.selectionStart; render(); const n = document.querySelector("[data-pvq]"); n.focus(); n.setSelectionRange(pos, pos); return; }
     if (t.dataset.msearch) { const v = t.value.trim().toLowerCase(); t.closest(".ap-select-dropdown").querySelectorAll(".ap-select-option").forEach((o) => { o.hidden = v && !o.dataset.oname.includes(v); }); return; }
     if (t.dataset.guide) { const k = t.dataset.guide; S.gEdit[k] = t.value; const sv = document.querySelector(`[data-gsave="${k}"]`); sv.disabled = t.value === AG[k].guide; if (t.value !== AG[k].guide && !document.querySelector(`[data-gcancel="${k}"]`)) sv.insertAdjacentHTML("beforebegin", `<button class="ap-button ghost grey" data-gcancel="${k}">Cancel</button>`); return; }
@@ -3317,7 +3358,7 @@ details.psel-d .pv-list { height:auto; max-height:412px; }
     document.querySelectorAll(`textarea[data-draft="${t.dataset.draft}"]`).forEach((o) => { if (o !== t) { o.value = t.value; fit(o); } });
     document.querySelectorAll(`[data-acc="${t.dataset.draft}"]`).forEach((btn) => { btn.disabled = !t.value.trim(); });
   });
-  document.addEventListener("keydown", (ev) => { if (S.aaq) { if (ev.key === "Escape") { ev.preventDefault(); aaqClose(); } else if (ev.key === "Tab") { const f = [...document.querySelectorAll("#aaq input:checked, #aaq button")]; const i = f.indexOf(document.activeElement); if (ev.shiftKey && i <= 0) { ev.preventDefault(); f[f.length - 1].focus(); } else if (!ev.shiftKey && i === f.length - 1) { ev.preventDefault(); f[0].focus(); } } return; } if (ev.key === "Escape" && S.agMenu) { S.agMenu = null; render(); return; } if (ev.key === "Escape" && S.why) { const id = S.why; S.why = null; render(); document.querySelector(`[data-why="${id}"]`)?.focus(); return; } if (ev.key === "Escape" && S.ppop) { const id = S.ppop; S.ppop = null; render(); document.querySelector(`[data-panel="${id}"]`)?.focus(); return; } if (ev.key === "Escape" && S.panel) { S.panel = null; S.to = null; drawPanel(); return; } if ((ev.key === "Enter" || ev.key === " ") && ev.target.matches && ev.target.matches(".agc")) { ev.preventDefault(); go("agent", ev.target.dataset.nav.split(":")[1]); return; } if (ev.key === "Escape") { if (S.pvOpen) { S.pvOpen = false; render(); } document.querySelectorAll("details.msel[open]").forEach((o) => { o.open = false; }); S.openSel = null; if (S.menu) { S.menu = null; render(); } } });
+  document.addEventListener("keydown", (ev) => { if (S.tkfb) { if (ev.key === "Escape") { ev.preventDefault(); tkfbClose(false); } else if (ev.key === "Tab") { const f = [...document.querySelectorAll("#tkfb button:not([disabled]), #tkfb textarea")]; const i = f.indexOf(document.activeElement); if (ev.shiftKey && i <= 0) { ev.preventDefault(); f[f.length - 1].focus(); } else if (!ev.shiftKey && i === f.length - 1) { ev.preventDefault(); f[0].focus(); } } return; } if (S.aaq) { if (ev.key === "Escape") { ev.preventDefault(); aaqClose(); } else if (ev.key === "Tab") { const f = [...document.querySelectorAll("#aaq input:checked, #aaq button")]; const i = f.indexOf(document.activeElement); if (ev.shiftKey && i <= 0) { ev.preventDefault(); f[f.length - 1].focus(); } else if (!ev.shiftKey && i === f.length - 1) { ev.preventDefault(); f[0].focus(); } } return; } if (ev.key === "Escape" && S.agMenu) { S.agMenu = null; render(); return; } if (ev.key === "Escape" && S.why) { const id = S.why; S.why = null; render(); document.querySelector(`[data-why="${id}"]`)?.focus(); return; } if (ev.key === "Escape" && S.ppop) { const id = S.ppop; S.ppop = null; render(); document.querySelector(`[data-panel="${id}"]`)?.focus(); return; } if (ev.key === "Escape" && S.panel) { S.panel = null; S.to = null; drawPanel(); return; } if ((ev.key === "Enter" || ev.key === " ") && ev.target.matches && ev.target.matches(".agc")) { ev.preventDefault(); go("agent", ev.target.dataset.nav.split(":")[1]); return; } if (ev.key === "Escape") { if (S.pvOpen) { S.pvOpen = false; render(); } document.querySelectorAll("details.msel[open]").forEach((o) => { o.open = false; }); S.openSel = null; if (S.menu) { S.menu = null; render(); } } });
   $("#main").addEventListener("scroll", () => { stuck(); if (S.why) placeWhy(); }, { passive: true });
   addEventListener("resize", () => { if (S.why) placeWhy(); lockStack(); });
   document.addEventListener("scroll", () => { if (S.why) placeWhy(); }, { passive: true, capture: true });
