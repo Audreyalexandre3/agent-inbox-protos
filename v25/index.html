@@ -552,6 +552,7 @@ textarea.ed2 { flex:1; min-width:0; resize:none; overflow:hidden; min-height:64p
 .ap-status-card .upper > .ap-link { flex:none; }
 .tk7 .ap-status-card .flow { font-size:var(--sys-text-style-body-size); font-weight:var(--sys-text-style-body-weight); line-height:var(--sys-text-style-body-line-height); }
 .tk7 .ap-status-card .flow span { font-size:var(--sys-text-style-body-bold-size); font-weight:var(--sys-text-style-body-bold-weight); line-height:var(--sys-text-style-body-bold-line-height); }
+.tkdel-m { margin:0; color:var(--fg); font-size:var(--sys-text-style-body-size); line-height:var(--sys-text-style-body-line-height); }
 .tkfb .ap-dialog-content { display:flex; flex-direction:column; gap:16px; }
 .tkfb .tkfb-l { display:block; margin-bottom:8px; font-size:var(--sys-text-style-body-size); font-weight:600; color:var(--fg); }
 .tkfb .ap-textarea-field, .tkfb textarea { width:100%; } .tkfb textarea { resize:none; }
@@ -1598,6 +1599,19 @@ details.psel-d .pv-list { height:auto; max-height:412px; }
     if (sent) toast("Thanks. Your feedback helps the agent improve.");
     else if (f.back && f.back.isConnected) f.back.focus(); else document.querySelector("[data-tkfb]")?.focus();
   }
+  function tkdelOpen() {
+    const o = S.to, x = o.esc ? escAsItem(o.id) : items.find((i) => i.id === o.id), others = tkStaged(o).filter((k) => k !== "delete");
+    S.tkdel = { back: document.activeElement };
+    let ov = document.getElementById("tkdel"); if (!ov) { ov = document.createElement("div"); ov.id = "tkdel"; ov.className = "aaq-ov"; document.body.appendChild(ov); }
+    ov.innerHTML = `<div class="ap-dialog aaq" role="alertdialog" aria-modal="true" aria-labelledby="tkdel-t" aria-describedby="tkdel-d">
+      <div class="ap-dialog-header"><h2 class="ap-dialog-title" id="tkdel-t">Delete this comment?</h2></div>
+      <button class="ap-dialog-close" data-tkdelx="1" aria-label="Close"><i class="ap-icon-close"></i></button>
+      <div class="ap-dialog-content"><p class="tkdel-m" id="tkdel-d">The comment from ${esc(x.a)} will be permanently deleted. You won't be able to get it back.${others.length ? " Your other actions on this item will still be applied." : ""}</p></div>
+      <div class="ap-dialog-footer"><div class="ap-dialog-footer-right"><button class="ap-button ghost grey" data-tkdelx="1">Cancel</button><button class="ap-button primary orange" data-tkdone="${o.id}" data-tkdelok="1">Confirm deletion</button></div></div>
+    </div>`;
+    ov.hidden = false; ov.querySelector("[data-tkdelok]").focus();
+  }
+  function tkdelClose() { const ov = document.getElementById("tkdel"); if (ov) ov.hidden = true; const b = S.tkdel && S.tkdel.back; S.tkdel = null; if (b && b.isConnected) b.focus(); }
   function aaqOpen(k) {
     const w = waitingFor(k), n = w.length, none = w.filter((x) => !sugActs(x).length).length, a = AG[k], pl = (v, s) => `${v} ${s}${v > 1 ? "s" : ""}`;
     S.aaq = { k, pick: S.aaq && S.aaq.k === k ? S.aaq.pick : "new", back: document.activeElement };
@@ -2065,7 +2079,7 @@ details.psel-d .pv-list { height:auto; max-height:412px; }
     const nm = acts ? acts.filter((k) => k === "reply" || k === "dm").length : sent ? 1 : 0;
     const el = $("#esc-" + e.id);
     const fin = () => { e.st = "done"; const l = { lid: ++LID, ag: e.ag, prof: NETP[e.net], net: e.net, kind: e.k, a: e.a || `Your ${NETN[e.net]} post`, txt: e.t || e.why, act: "resolved", by: "you", t: Date.now(), why: sent ? `${ECASE[e.c].l} · replied` : ECASE[e.c].l, acts: acts && acts.length ? acts : null, esc: e.id, post: e.post || null }; S.log.push(l); S.flash = l.lid; render();
-      toast(sent ? `Reply sent to ${e.a} · escalation resolved` : `${ECASE[e.c].l} · marked as reviewed`, () => { e.st = "open"; e.msgs.splice(e.msgs.length - nm, nm); S.log = S.log.filter((x) => x.lid !== l.lid); render(); }); };
+      toast(sent ? `Reply sent to ${e.a} · escalation resolved` : `${ECASE[e.c].l} · marked as reviewed`, (acts || []).includes("delete") ? null : () => { e.st = "open"; e.msgs.splice(e.msgs.length - nm, nm); S.log = S.log.filter((x) => x.lid !== l.lid); render(); }); };
     if (el) { el.style.transition = "opacity .25s, transform .25s"; el.style.opacity = 0; el.style.transform = "translateY(-8px)"; setTimeout(fin, 250); } else fin();
   }
   // V24 (sync 10 Dec, Malek + Omar): take over happens in the card, in draft mode.
@@ -2176,7 +2190,7 @@ details.psel-d .pv-list { height:auto; max-height:412px; }
     const k = e.act, b = (attr, l, tip) => `<button class="ap-link standalone" ${attr} data-tip="${tip}">${l}</button>`;
     if ((k === "like" || k === "hide") && !UNDOK.has(e.lid + ":" + k)) return b(`data-unact="${e.lid}:${k}"`, k === "like" ? "Unlike" : "Unhide", k === "like" ? "Removes the like" : "Shows the comment again");
     if (["review", "refuse", "keep"].includes(k) && e.id && e.n === 1) return b(`data-undo="${e.lid}"`, "Back to queue", "Nothing was sent. The item goes back to the feed");
-    if (k === "resolved" && e.esc && !/ · replied$/.test(e.why || "") && !(e.acts || []).some((a) => a === "reply" || a === "dm") && (!e.acts || e.sub === e.n - 1)) return b(`data-reopen="${e.lid}"`, "Reopen", "Puts the escalation back in the feed");
+    if (k === "resolved" && e.esc && !/ · replied$/.test(e.why || "") && !(e.acts || []).some((a) => a === "reply" || a === "dm" || a === "delete") && (!e.acts || e.sub === e.n - 1)) return b(`data-reopen="${e.lid}"`, "Reopen", "Puts the escalation back in the feed");
     return "";
   }
   function logView() {
@@ -3139,7 +3153,7 @@ details.psel-d .pv-list { height:auto; max-height:412px; }
       if (S.panel === id) { S.panel = null; S.prsn = false; drawPanel(); }
       S.enter = S.view === "stack" && nxt ? S.cur : null;
       render(); S.enter = null;
-      toast(why === "took over" ? `${DONE[kind]} · ${AG[agOf(x)].name} learns from your version` : why ? `${DONE[kind]} · ${AG[agOf(x)].name} learns from it` : `${DONE[kind]} · ${esc(x.a)}`, () => undo(e.lid));
+      toast(why === "took over" ? `${DONE[kind]} · ${AG[agOf(x)].name} learns from your version` : why ? `${DONE[kind]} · ${AG[agOf(x)].name} learns from it` : `${DONE[kind]} · ${esc(x.a)}`, why === "took over" && kind.split("+").includes("delete") ? null : () => undo(e.lid));
     };
     if (!el) return go();
     if (S.view === "stack") {
@@ -3255,6 +3269,9 @@ details.psel-d .pv-list { height:auto; max-height:412px; }
     if (d.tkrmpub) { const o = S.to; o.showPub = false; o.pubQ = false; tkSave(); render(); return; }
     if (d.tkrmdm) { const o = S.to; o.showDm = false; o.dmQ = false; tkSave(); render(); return; }
     if (d.tkcancel) { S.to = null; tkSave(); render(); toast("Take over canceled. Nothing was sent"); return; }
+    if (d.tkdelx) { tkdelClose(); return; }
+    if (d.tkdone && S.to && S.to.deleted && !d.tkdelok) { tkdelOpen(); return; }
+    if (d.tkdelok) { const ov = document.getElementById("tkdel"); if (ov) ov.hidden = true; S.tkdel = null; }
     if (d.tkdone && S.to.esc) { const o = S.to, e = ESC.find((x) => x.id === o.id); S.to = null; delete S.ed2[e.id];
       if (o.pubQ && o.pub.trim()) e.msgs.push({ t: o.pub.trim(), at: Date.now() }); if (o.dmQ && o.dm.trim()) e.msgs.push({ t: o.dm.trim(), at: Date.now(), dm: true });
       escResolve(e, !!(o.pubQ || o.dmQ), tkStaged(o)); return; }
@@ -3358,7 +3375,7 @@ details.psel-d .pv-list { height:auto; max-height:412px; }
     document.querySelectorAll(`textarea[data-draft="${t.dataset.draft}"]`).forEach((o) => { if (o !== t) { o.value = t.value; fit(o); } });
     document.querySelectorAll(`[data-acc="${t.dataset.draft}"]`).forEach((btn) => { btn.disabled = !t.value.trim(); });
   });
-  document.addEventListener("keydown", (ev) => { if (S.tkfb) { if (ev.key === "Escape") { ev.preventDefault(); tkfbClose(false); } else if (ev.key === "Tab") { const f = [...document.querySelectorAll("#tkfb button:not([disabled]), #tkfb textarea")]; const i = f.indexOf(document.activeElement); if (ev.shiftKey && i <= 0) { ev.preventDefault(); f[f.length - 1].focus(); } else if (!ev.shiftKey && i === f.length - 1) { ev.preventDefault(); f[0].focus(); } } return; } if (S.aaq) { if (ev.key === "Escape") { ev.preventDefault(); aaqClose(); } else if (ev.key === "Tab") { const f = [...document.querySelectorAll("#aaq input:checked, #aaq button")]; const i = f.indexOf(document.activeElement); if (ev.shiftKey && i <= 0) { ev.preventDefault(); f[f.length - 1].focus(); } else if (!ev.shiftKey && i === f.length - 1) { ev.preventDefault(); f[0].focus(); } } return; } if (ev.key === "Escape" && S.agMenu) { S.agMenu = null; render(); return; } if (ev.key === "Escape" && S.why) { const id = S.why; S.why = null; render(); document.querySelector(`[data-why="${id}"]`)?.focus(); return; } if (ev.key === "Escape" && S.ppop) { const id = S.ppop; S.ppop = null; render(); document.querySelector(`[data-panel="${id}"]`)?.focus(); return; } if (ev.key === "Escape" && S.panel) { S.panel = null; S.to = null; drawPanel(); return; } if ((ev.key === "Enter" || ev.key === " ") && ev.target.matches && ev.target.matches(".agc")) { ev.preventDefault(); go("agent", ev.target.dataset.nav.split(":")[1]); return; } if (ev.key === "Escape") { if (S.pvOpen) { S.pvOpen = false; render(); } document.querySelectorAll("details.msel[open]").forEach((o) => { o.open = false; }); S.openSel = null; if (S.menu) { S.menu = null; render(); } } });
+  document.addEventListener("keydown", (ev) => { if (S.tkdel) { if (ev.key === "Escape") { ev.preventDefault(); tkdelClose(); } else if (ev.key === "Tab") { const f = [...document.querySelectorAll("#tkdel button")]; const i = f.indexOf(document.activeElement); if (ev.shiftKey && i <= 0) { ev.preventDefault(); f[f.length - 1].focus(); } else if (!ev.shiftKey && i === f.length - 1) { ev.preventDefault(); f[0].focus(); } } return; } if (S.tkfb) { if (ev.key === "Escape") { ev.preventDefault(); tkfbClose(false); } else if (ev.key === "Tab") { const f = [...document.querySelectorAll("#tkfb button:not([disabled]), #tkfb textarea")]; const i = f.indexOf(document.activeElement); if (ev.shiftKey && i <= 0) { ev.preventDefault(); f[f.length - 1].focus(); } else if (!ev.shiftKey && i === f.length - 1) { ev.preventDefault(); f[0].focus(); } } return; } if (S.aaq) { if (ev.key === "Escape") { ev.preventDefault(); aaqClose(); } else if (ev.key === "Tab") { const f = [...document.querySelectorAll("#aaq input:checked, #aaq button")]; const i = f.indexOf(document.activeElement); if (ev.shiftKey && i <= 0) { ev.preventDefault(); f[f.length - 1].focus(); } else if (!ev.shiftKey && i === f.length - 1) { ev.preventDefault(); f[0].focus(); } } return; } if (ev.key === "Escape" && S.agMenu) { S.agMenu = null; render(); return; } if (ev.key === "Escape" && S.why) { const id = S.why; S.why = null; render(); document.querySelector(`[data-why="${id}"]`)?.focus(); return; } if (ev.key === "Escape" && S.ppop) { const id = S.ppop; S.ppop = null; render(); document.querySelector(`[data-panel="${id}"]`)?.focus(); return; } if (ev.key === "Escape" && S.panel) { S.panel = null; S.to = null; drawPanel(); return; } if ((ev.key === "Enter" || ev.key === " ") && ev.target.matches && ev.target.matches(".agc")) { ev.preventDefault(); go("agent", ev.target.dataset.nav.split(":")[1]); return; } if (ev.key === "Escape") { if (S.pvOpen) { S.pvOpen = false; render(); } document.querySelectorAll("details.msel[open]").forEach((o) => { o.open = false; }); S.openSel = null; if (S.menu) { S.menu = null; render(); } } });
   $("#main").addEventListener("scroll", () => { stuck(); if (S.why) placeWhy(); }, { passive: true });
   addEventListener("resize", () => { if (S.why) placeWhy(); lockStack(); });
   document.addEventListener("scroll", () => { if (S.why) placeWhy(); }, { passive: true, capture: true });
